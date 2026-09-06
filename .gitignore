@@ -1,0 +1,6 @@
+# Secretos
+.env
+
+# Basura de C# (.NET)
+bin/
+obj/
