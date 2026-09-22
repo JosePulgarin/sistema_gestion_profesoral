@@ -1,6 +1,8 @@
 # Secretos
 .env
 
-# Basura de C# (.NET)
+# Compilación y basura de .NET
 bin/
 obj/
+*.user
+.vs/

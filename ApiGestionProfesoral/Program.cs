@@ -1,41 +1,55 @@
+using DotNetEnv;
+using Microsoft.AspNetCore.Mvc;
+
+Env.TraversePath().Load();
+
+var cadenaConexion = Environment.GetEnvironmentVariable("DB_CONNECTION_STRING");
+if (string.IsNullOrWhiteSpace(cadenaConexion))
+{
+    throw new InvalidOperationException("Falta DB_CONNECTION_STRING en .env.");
+}
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+builder.Services.AddControllers()
+    .ConfigureApiBehaviorOptions(opciones =>
+    {
+        opciones.InvalidModelStateResponseFactory = contexto =>
+        {
+            var errores = new List<string>();
+            foreach (var campo in contexto.ModelState)
+            {
+                foreach (var error in campo.Value!.Errors)
+                {
+                    errores.Add(error.ErrorMessage);
+                }
+            }
+
+            return new ObjectResult(new
+            {
+                estado = 422,
+                mensaje = "Datos inválidos.",
+                errores
+            })
+            { StatusCode = 422 };
+        };
+    });
+
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
 
-app.UseHttpsRedirection();
-
-var summaries = new[]
+app.MapGet("/", () => Results.Json(new
 {
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
+    mensaje = "API Gestión Profesoral funcionando",
+    version = "v1",
+    contratos = "docs/spec_kit/versiones/v1_gestion_profesoral/6_contracts.md"
+}));
 
-app.MapGet("/weatherforecast", () =>
-{
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
-})
-.WithName("GetWeatherForecast");
-
+app.MapControllers();
 app.Run();
-
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}
