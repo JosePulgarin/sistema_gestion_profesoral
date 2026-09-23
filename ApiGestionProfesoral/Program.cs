@@ -111,6 +111,20 @@ app.UseExceptionHandler(configuracion =>
             return;
         }
 
+        if (excepcion is ArgumentException)
+        {
+            contexto.Response.StatusCode =
+                StatusCodes.Status400BadRequest;
+
+            await contexto.Response.WriteAsJsonAsync(new
+            {
+                estado = 400,
+                mensaje = excepcion.Message
+            });
+
+            return;
+        }
+
         contexto.Response.StatusCode =
             StatusCodes.Status500InternalServerError;
 
