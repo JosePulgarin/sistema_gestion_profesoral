@@ -101,6 +101,7 @@ app.UseExceptionHandler(configuracion =>
         {
             contexto.Response.StatusCode =
                 StatusCodes.Status404NotFound;
+                contexto.Response.ContentType = "application/json";
 
             await contexto.Response.WriteAsJsonAsync(new
             {
@@ -115,6 +116,7 @@ app.UseExceptionHandler(configuracion =>
         {
             contexto.Response.StatusCode =
                 StatusCodes.Status400BadRequest;
+                contexto.Response.ContentType = "application/json";
 
             await contexto.Response.WriteAsJsonAsync(new
             {
@@ -127,6 +129,7 @@ app.UseExceptionHandler(configuracion =>
 
         contexto.Response.StatusCode =
             StatusCodes.Status500InternalServerError;
+            contexto.Response.ContentType = "application/json";
 
         await contexto.Response.WriteAsJsonAsync(new
         {
