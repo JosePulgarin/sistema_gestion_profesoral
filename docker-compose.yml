@@ -1,0 +1,14 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: gestion-profesoral-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "Paradigmas123!"
+    ports:
+      - "11467:1433"
+    volumes:
+      - sqlserver_gestion_profesoral:/var/opt/mssql
+
+volumes:
+  sqlserver_gestion_profesoral:
