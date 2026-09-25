@@ -1,3 +1,4 @@
+using System.Text.Json;
 using ApiGestionProfesoral.Excepciones;
 using ApiGestionProfesoral.Repositorios;
 using ApiGestionProfesoral.Servicios;
@@ -19,6 +20,11 @@ if (string.IsNullOrWhiteSpace(cadenaConexion))
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers()
+    .AddJsonOptions(opciones =>
+    {
+        opciones.JsonSerializerOptions.PropertyNamingPolicy =
+            JsonNamingPolicy.SnakeCaseLower;
+    })
     .ConfigureApiBehaviorOptions(opciones =>
     {
         opciones.InvalidModelStateResponseFactory = contexto =>
