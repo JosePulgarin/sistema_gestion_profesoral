@@ -4,7 +4,8 @@ services:
     container_name: gestion-profesoral-sqlserver
     environment:
       ACCEPT_EULA: "Y"
-      MSSQL_SA_PASSWORD: "Paradigmas123!"
+      # La contraseña se lee del .env (no versionado); docker-compose la sustituye
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD}"
     ports:
       - "11467:1433"
     volumes:
