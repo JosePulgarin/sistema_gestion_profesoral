@@ -129,7 +129,7 @@
     <header class="header">
       <div class="topbar-left">
         <h2 id="pageTitle">Área de conocimiento</h2>
-        <p id="pageSucbtitle">CRUD, filtros rápidos y borrado lógico.</p>
+        <p id="pageSubtitle">CRUD, filtros rápidos y borrado lógico.</p>
       </div>
       <div class="header-actions">
         <span class="chip small">API <span id="apiStatus">pendiente</span></span>
@@ -239,10 +239,11 @@
         endpoint: '/api/area_conocimiento',
         key: 'id',
         keyEditableOnCreate: true,
-        headers: ['id','nombre','disciplina'],
+        headers: ['id','gran_area','area','disciplina'],
         fields: [
           { name: 'id', label: 'ID', type: 'text', required: true },
-          { name: 'nombre', label: 'Nombre', type: 'text', required: true },
+          { name: 'gran_area', label: 'Gran área', type: 'text', required: true },
+          { name: 'area', label: 'Área', type: 'text', required: true },
           { name: 'disciplina', label: 'Disciplina', type: 'text', required: true }
         ]
       },
@@ -251,10 +252,10 @@
         endpoint: '/api/termino_clave',
         key: 'termino',
         keyEditableOnCreate: true,
-        headers: ['termino','descripcion'],
+        headers: ['termino','termino_ingles'],
         fields: [
           { name: 'termino', label: 'Término', type: 'text', required: true },
-          { name: 'descripcion', label: 'Descripción', type: 'textarea', required: true }
+          { name: 'termino_ingles', label: 'Término en inglés', type: 'text', required: false }
         ]
       },
       linea_investigacion: {
@@ -274,20 +275,19 @@
         endpoint: '/api/programa',
         key: 'id',
         keyEditableOnCreate: true,
-        headers: ['id','nombre','tipo','facultad','nivel','metodologia'],
+        headers: ['id','nombre','tipo','nivel','ciudad','facultad'],
         fields: [
           { name: 'id', label: 'ID', type: 'number', required: true },
           { name: 'nombre', label: 'Nombre', type: 'text', required: true },
           { name: 'tipo', label: 'Tipo', type: 'text', required: true },
-          { name: 'facultad', label: 'Facultad', type: 'text', required: true },
-          { name: 'nivel', label: 'Nivel', type: 'text', required: false },
-          { name: 'metodologia', label: 'Metodología', type: 'text', required: false },
-          { name: 'numero_creditos', label: 'Número de créditos', type: 'number', required: false },
-          { name: 'duracion_semestres', label: 'Duración semestres', type: 'number', required: false },
-          { name: 'titulo_otorgado', label: 'Título otorgado', type: 'text', required: false },
-          { name: 'estado', label: 'Estado', type: 'text', required: false },
-          { name: 'fecha_creacion', label: 'Fecha creación', type: 'date', required: false },
-          { name: 'fecha_cierre', label: 'Fecha cierre', type: 'date', required: false }
+          { name: 'nivel', label: 'Nivel', type: 'text', required: true },
+          { name: 'fecha_creacion', label: 'Fecha creación', type: 'text', required: true },
+          { name: 'numero_cohortes', label: 'Número de cohortes', type: 'text', required: true },
+          { name: 'cant_graduados', label: 'Cant. graduados', type: 'text', required: true },
+          { name: 'fecha_actualizacion', label: 'Fecha actualización', type: 'text', required: true },
+          { name: 'ciudad', label: 'Ciudad', type: 'text', required: true },
+          { name: 'facultad', label: 'Facultad', type: 'number', required: true },
+          { name: 'fecha_cierre', label: 'Fecha cierre', type: 'text', required: false }
         ]
       },
       red: {
@@ -295,11 +295,12 @@
         endpoint: '/api/red',
         key: 'idr',
         keyEditableOnCreate: true,
-        headers: ['idr','nombre','descripcion'],
+        headers: ['idr','nombre','url','pais'],
         fields: [
           { name: 'idr', label: 'IDR', type: 'number', required: true },
           { name: 'nombre', label: 'Nombre', type: 'text', required: true },
-          { name: 'descripcion', label: 'Descripción', type: 'textarea', required: true }
+          { name: 'url', label: 'URL', type: 'text', required: true },
+          { name: 'pais', label: 'País', type: 'text', required: true }
         ]
       }
     };
