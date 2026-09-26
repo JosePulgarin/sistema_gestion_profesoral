@@ -26,17 +26,6 @@ builder.Services.AddCors(opciones =>
     opciones.AddPolicy("FrontendLocal", politica =>
     {
         politica
-            .AllowAnyOrigin()
-            .AllowAnyHeader()
-            .AllowAnyMethod();
-    });
-});
-
-builder.Services.AddCors(opciones =>
-{
-    opciones.AddPolicy("FrontendLocal", politica =>
-    {
-        politica
             .WithOrigins(
                 "http://127.0.0.1:5500",
                 "http://localhost:5500")
@@ -77,39 +66,9 @@ builder.Services.AddControllers()
         };
     });
 
-builder.Services.AddControllers()
-    .AddJsonOptions(opciones =>
-    {
-        opciones.JsonSerializerOptions.PropertyNamingPolicy =
-            JsonNamingPolicy.SnakeCaseLower;
-    })
-    .ConfigureApiBehaviorOptions(opciones =>
-    {
-        opciones.InvalidModelStateResponseFactory = contexto =>
-        {
-            var errores = new List<string>();
-
-            foreach (var campo in contexto.ModelState)
-            {
-                foreach (var error in campo.Value!.Errors)
-                {
-                    errores.Add(error.ErrorMessage);
-                }
-            }
-
-            return new ObjectResult(new
-            {
-                estado = 422,
-                mensaje = "Datos inválidos.",
-                errores
-            })
-            {
-                StatusCode = StatusCodes.Status422UnprocessableEntity
-            };
-        };
-    });
-
 builder.Services.AddOpenApi();
+
+builder.Services.AddSwaggerGen();
 
 builder.Services.AddScoped<ILineaInvestigacionRepositorio>(
     _ => new RepositorioLineaInvestigacionSqlServer(
@@ -206,6 +165,9 @@ app.UseExceptionHandler(configuracion =>
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+
+    app.UseSwagger();
+    app.UseSwaggerUI();
 }
 
 app.MapGet("/", () => Results.Json(new
