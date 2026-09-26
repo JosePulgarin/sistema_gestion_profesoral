@@ -1,6 +1,330 @@
 @ApiGestionProfesoral_HostAddress = http://localhost:5156
 
+# =============================================================================
+# Kit de pruebas V1 - Módulo Gestión Profesoral
+# 30 endpoints (6 rutas x 5 entidades) segun 6_contracts.md
+# Ejecutar con la API corriendo: dotnet run --launch-profile http
+# =============================================================================
+
+# Diagnóstico ----------------------------------------------------------------
 GET {{ApiGestionProfesoral_HostAddress}}/
+Accept: application/json
+# Esperado: 200 {"mensaje","version","contratos"}
+
+###
+
+# =============================================================================
+# 1. area_conocimiento  (clave: id VARCHAR(10) enviada por el cliente)
+# =============================================================================
+
+# GET lista -> 200 (solo activos; semilla: 218)
+GET {{ApiGestionProfesoral_HostAddress}}/api/area_conocimiento
+Accept: application/json
+
+###
+
+# GET por id -> 200 o 404
+GET {{ApiGestionProfesoral_HostAddress}}/api/area_conocimiento/1A01
+Accept: application/json
+
+###
+
+# POST -> 201 (id va en el cuerpo, no es identity) o 400 si duplicado o 422 si inválido
+POST {{ApiGestionProfesoral_HostAddress}}/api/area_conocimiento
+Content-Type: application/json
+
+{
+  "id": "9Z99",
+  "gran_area": "Pruebas",
+  "area": "QA",
+  "disciplina": "Pruebas de software"
+}
+
+###
+
+# PUT -> 200 o 404 o 422 (obligatorios: gran_area, area, disciplina)
+PUT {{ApiGestionProfesoral_HostAddress}}/api/area_conocimiento/9Z99
+Content-Type: application/json
+
+{
+  "gran_area": "Pruebas",
+  "area": "QA Avanzada",
+  "disciplina": "Pruebas de software automatizadas"
+}
+
+###
+
+# PATCH -> 200 o 400 o 404 o 422 (solo campos presentes)
+PATCH {{ApiGestionProfesoral_HostAddress}}/api/area_conocimiento/9Z99
+Content-Type: application/json
+
+{
+  "disciplina": "Pruebas automatizadas"
+}
+
+###
+
+# PATCH con cuerpo vacío -> 400
+PATCH {{ApiGestionProfesoral_HostAddress}}/api/area_conocimiento/9Z99
+Content-Type: application/json
+
+{}
+
+###
+
+# DELETE -> 204 (borrado lógico) o 404
+DELETE {{ApiGestionProfesoral_HostAddress}}/api/area_conocimiento/9Z99
+Accept: application/json
+
+###
+
+# DELETE de clave inexistente -> 404
+DELETE {{ApiGestionProfesoral_HostAddress}}/api/area_conocimiento/ZZ99
+Accept: application/json
+
+###
+
+# =============================================================================
+# 2. termino_clave  (clave: termino VARCHAR(30) en la URL; sin id)
+# =============================================================================
+
+# GET lista -> 200 (semilla: 0 registros)
+GET {{ApiGestionProfesoral_HostAddress}}/api/termino_clave
+Accept: application/json
+
+###
+
+# GET por termino -> 200 o 404
+GET {{ApiGestionProfesoral_HostAddress}}/api/termino_clave/algoritmo
+Accept: application/json
+
+###
+
+# POST -> 201 o 400 o 422
+POST {{ApiGestionProfesoral_HostAddress}}/api/termino_clave
+Content-Type: application/json
+
+{
+  "termino": "algoritmo",
+  "termino_ingles": "algorithm"
+}
+
+###
+
+# PUT -> 200 o 404 o 422 (termino_ingles puede ir null)
+PUT {{ApiGestionProfesoral_HostAddress}}/api/termino_clave/algoritmo
+Content-Type: application/json
+
+{
+  "termino_ingles": "algorithm"
+}
+
+###
+
+# PATCH -> 200 o 400 o 404 o 422
+PATCH {{ApiGestionProfesoral_HostAddress}}/api/termino_clave/algoritmo
+Content-Type: application/json
+
+{
+  "termino_ingles": "algorithms"
+}
+
+###
+
+# DELETE -> 204 o 404
+DELETE {{ApiGestionProfesoral_HostAddress}}/api/termino_clave/algoritmo
+Accept: application/json
+
+###
+
+# =============================================================================
+# 3. linea_investigacion  (clave: id INT identity; el POST no envía id)
+# =============================================================================
+
+# GET lista -> 200 (semilla: 0 registros)
+GET {{ApiGestionProfesoral_HostAddress}}/api/linea_investigacion
+Accept: application/json
+
+###
+
+# GET por id -> 200 o 404
+GET {{ApiGestionProfesoral_HostAddress}}/api/linea_investigacion/1
+Accept: application/json
+
+###
+
+# POST -> 201 (retorna el id generado) o 422 si inválido
+POST {{ApiGestionProfesoral_HostAddress}}/api/linea_investigacion
+Content-Type: application/json
+
+{
+  "nombre": "Ingeniería de software",
+  "descripcion": "Métodos de construcción de software"
+}
+
+###
+
+# PUT -> 200 o 404 o 422 (nombre y descripcion obligatorios)
+PUT {{ApiGestionProfesoral_HostAddress}}/api/linea_investigacion/1
+Content-Type: application/json
+
+{
+  "nombre": "Ingeniería de software",
+  "descripcion": "Métodos de construcción y calidad de software"
+}
+
+###
+
+# PATCH -> 200 o 400 o 404 o 422
+PATCH {{ApiGestionProfesoral_HostAddress}}/api/linea_investigacion/1
+Content-Type: application/json
+
+{
+  "descripcion": "Métodos ágiles de construcción de software"
+}
+
+###
+
+# PUT parcial (falta campo) -> 422
+PUT {{ApiGestionProfesoral_HostAddress}}/api/linea_investigacion/1
+Content-Type: application/json
+
+{
+  "nombre": "Ingeniería de software"
+}
+
+###
+
+# DELETE -> 204 o 404
+DELETE {{ApiGestionProfesoral_HostAddress}}/api/linea_investigacion/1
+Accept: application/json
+
+###
+
+# =============================================================================
+# 4. programa  (clave: id INT enviada por el cliente; no identity)
+# =============================================================================
+
+# GET lista -> 200 (semilla: 191)
+GET {{ApiGestionProfesoral_HostAddress}}/api/programa
+Accept: application/json
+
+###
+
+# GET por id -> 200 o 404
+GET {{ApiGestionProfesoral_HostAddress}}/api/programa/10
+Accept: application/json
+
+###
+
+# POST -> 201 o 400 (duplicado) o 422 (inválido)
+POST {{ApiGestionProfesoral_HostAddress}}/api/programa
+Content-Type: application/json
+
+{
+  "id": 99999,
+  "nombre": "Ingeniería de Sistemas",
+  "tipo": "Pregrado",
+  "nivel": "Profesional",
+  "fecha_creacion": "2001",
+  "fecha_cierre": null,
+  "numero_cohortes": "20",
+  "cant_graduados": "500",
+  "fecha_actualizacion": "2026",
+  "ciudad": "Medellín",
+  "facultad": 1
+}
+
+###
+
+# PUT -> 200 o 404 o 422 (exige todas las columnas excepto id)
+PUT {{ApiGestionProfesoral_HostAddress}}/api/programa/99999
+Content-Type: application/json
+
+{
+  "nombre": "Ingeniería de Sistemas",
+  "tipo": "Pregrado",
+  "nivel": "Profesional",
+  "fecha_creacion": "2001",
+  "fecha_cierre": null,
+  "numero_cohortes": "21",
+  "cant_graduados": "510",
+  "fecha_actualizacion": "2026",
+  "ciudad": "Medellín",
+  "facultad": 1
+}
+
+###
+
+# PATCH -> 200 o 400 o 404 o 422
+PATCH {{ApiGestionProfesoral_HostAddress}}/api/programa/99999
+Content-Type: application/json
+
+{
+  "cant_graduados": "515"
+}
+
+###
+
+# DELETE -> 204 o 404
+DELETE {{ApiGestionProfesoral_HostAddress}}/api/programa/99999
+Accept: application/json
+
+###
+
+# =============================================================================
+# 5. red  (clave: idr INT en la URL, no id; enviada por el cliente)
+# =============================================================================
+
+# GET lista -> 200 (semilla: 0 registros)
+GET {{ApiGestionProfesoral_HostAddress}}/api/red
+Accept: application/json
+
+###
+
+# GET por idr -> 200 o 404
+GET {{ApiGestionProfesoral_HostAddress}}/api/red/1
+Accept: application/json
+
+###
+
+# POST -> 201 o 400 (duplicado) o 422 (inválido)
+POST {{ApiGestionProfesoral_HostAddress}}/api/red
+Content-Type: application/json
+
+{
+  "idr": 999,
+  "nombre": "IEEE",
+  "url": "https://www.ieee.org",
+  "pais": "Estados Unidos"
+}
+
+###
+
+# PUT -> 200 o 404 o 422 (nombre, url, pais obligatorios)
+PUT {{ApiGestionProfesoral_HostAddress}}/api/red/999
+Content-Type: application/json
+
+{
+  "nombre": "IEEE",
+  "url": "https://ieeexplore.ieee.org",
+  "pais": "Estados Unidos"
+}
+
+###
+
+# PATCH -> 200 o 400 o 404 o 422
+PATCH {{ApiGestionProfesoral_HostAddress}}/api/red/999
+Content-Type: application/json
+
+{
+  "pais": "Estados Unidos (IEEE)"
+}
+
+###
+
+# DELETE -> 204 o 404
+DELETE {{ApiGestionProfesoral_HostAddress}}/api/red/999
 Accept: application/json
 
 ###

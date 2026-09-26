@@ -1,0 +1,15 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: gestion-profesoral-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      # La contraseña se lee del .env (no versionado); docker-compose la sustituye
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD}"
+    ports:
+      - "11467:1433"
+    volumes:
+      - sqlserver_gestion_profesoral:/var/opt/mssql
+
+volumes:
+  sqlserver_gestion_profesoral:
