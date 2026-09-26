@@ -1,19 +1,9 @@
 using ApiGestionProfesoral.Modelos;
-<<<<<<< HEAD
-=======
 using ApiGestionProfesoral.Peticiones;
->>>>>>> main
 using Microsoft.Data.SqlClient;
 
 namespace ApiGestionProfesoral.Repositorios;
 
-<<<<<<< HEAD
-public class RepositorioLineaInvestigacionSqlServer : ILineaInvestigacionRepositorio
-{
-    private readonly string _cadenaConexion;
-
-    public RepositorioLineaInvestigacionSqlServer(string cadenaConexion)
-=======
 public sealed class RepositorioLineaInvestigacionSqlServer
     : ILineaInvestigacionRepositorio
 {
@@ -21,21 +11,10 @@ public sealed class RepositorioLineaInvestigacionSqlServer
 
     public RepositorioLineaInvestigacionSqlServer(
         string cadenaConexion)
->>>>>>> main
     {
         _cadenaConexion = cadenaConexion;
     }
 
-<<<<<<< HEAD
-    private SqlConnection CrearConexion() => new(_cadenaConexion);
-
-    public async Task<List<LineaInvestigacion>> ObtenerTodosAsync(int limite)
-    {
-        const string sql = @"SELECT TOP (@limite) id, nombre, descripcion, activo
-                             FROM linea_investigacion
-                             WHERE activo = 1
-                             ORDER BY id";
-=======
     private SqlConnection CrearConexion()
     {
         return new SqlConnection(_cadenaConexion);
@@ -49,26 +28,10 @@ public sealed class RepositorioLineaInvestigacionSqlServer
             WHERE activo = 1
             ORDER BY id;
             """;
->>>>>>> main
 
         await using var conexion = CrearConexion();
         await conexion.OpenAsync();
 
-<<<<<<< HEAD
-        await using var comando = new SqlCommand(sql, conexion);
-        comando.Parameters.AddWithValue("@limite", limite);
-
-        await using var lector = await comando.ExecuteReaderAsync();
-        var lineas = new List<LineaInvestigacion>();
-
-        while (await lector.ReadAsync())
-        {
-            lineas.Add(new LineaInvestigacion
-            {
-                Id = lector.GetInt32(0),
-                Nombre = lector.GetString(1),
-                Descripcion = lector.IsDBNull(2) ? string.Empty : lector.GetString(2),
-=======
         var resultados = new List<LineaInvestigacion>();
 
         await using var comando = new SqlCommand(sql, conexion);
@@ -81,97 +44,26 @@ public sealed class RepositorioLineaInvestigacionSqlServer
                 Id = lector.GetInt32(0),
                 Nombre = lector.GetString(1),
                 Descripcion = lector.GetString(2),
->>>>>>> main
                 Activo = lector.GetBoolean(3)
             });
         }
 
-<<<<<<< HEAD
-        return lineas;
-=======
         return resultados;
->>>>>>> main
     }
 
     public async Task<LineaInvestigacion?> ObtenerPorIdAsync(int id)
     {
-<<<<<<< HEAD
-        const string sql = @"SELECT id, nombre, descripcion, activo
-                             FROM linea_investigacion
-                             WHERE id = @id AND activo = 1";
-=======
         const string sql = """
             SELECT id, nombre, descripcion, activo
             FROM linea_investigacion
             WHERE id = @id
               AND activo = 1;
             """;
->>>>>>> main
 
         await using var conexion = CrearConexion();
         await conexion.OpenAsync();
 
         await using var comando = new SqlCommand(sql, conexion);
-<<<<<<< HEAD
-        comando.Parameters.AddWithValue("@id", id);
-
-        await using var lector = await comando.ExecuteReaderAsync();
-
-        if (await lector.ReadAsync())
-        {
-            return new LineaInvestigacion
-            {
-                Id = lector.GetInt32(0),
-                Nombre = lector.GetString(1),
-                Descripcion = lector.IsDBNull(2) ? string.Empty : lector.GetString(2),
-                Activo = lector.GetBoolean(3)
-            };
-        }
-
-        return null;
-    }
-
-    public async Task<int> CrearAsync(LineaInvestigacion linea)
-    {
-        const string sql = @"INSERT INTO linea_investigacion (nombre, descripcion, activo)
-                             VALUES (@Nombre, @Descripcion, @Activo);
-                             SELECT CAST(SCOPE_IDENTITY() AS INT);";
-
-        await using var conexion = CrearConexion();
-        await conexion.OpenAsync();
-
-        await using var comando = new SqlCommand(sql, conexion);
-        comando.Parameters.AddWithValue("@Nombre", linea.Nombre);
-        comando.Parameters.AddWithValue("@Descripcion", linea.Descripcion);
-        comando.Parameters.AddWithValue("@Activo", linea.Activo);
-
-        var id = await comando.ExecuteScalarAsync();
-        return Convert.ToInt32(id);
-    }
-
-    public async Task<int> ActualizarAsync(int id, Dictionary<string, object> datos)
-    {
-        var asignaciones = string.Join(", ", datos.Keys.Select(c => $"{c} = @{c}"));
-        var sql = $"UPDATE linea_investigacion SET {asignaciones} WHERE id = @id_clave";
-
-        await using var conexion = CrearConexion();
-        await conexion.OpenAsync();
-
-        await using var comando = new SqlCommand(sql, conexion);
-        comando.Parameters.AddWithValue("@id_clave", id);
-
-        foreach (var dato in datos)
-        {
-            comando.Parameters.AddWithValue($"@{dato.Key}", dato.Value);
-        }
-
-        return await comando.ExecuteNonQueryAsync();
-    }
-
-    public async Task<int> EliminarAsync(int id)
-    {
-        const string sql = @"UPDATE linea_investigacion SET activo = 0 WHERE id = @id AND activo = 1";
-=======
         comando.Parameters.Add("@id", System.Data.SqlDbType.Int).Value = id;
 
         await using var lector = await comando.ExecuteReaderAsync();
@@ -305,23 +197,16 @@ public sealed class RepositorioLineaInvestigacionSqlServer
             WHERE id = @id
               AND activo = 1;
             """;
->>>>>>> main
 
         await using var conexion = CrearConexion();
         await conexion.OpenAsync();
 
         await using var comando = new SqlCommand(sql, conexion);
-<<<<<<< HEAD
-        comando.Parameters.AddWithValue("@id", id);
-
-        return await comando.ExecuteNonQueryAsync();
-=======
         comando.Parameters.Add("@id", System.Data.SqlDbType.Int)
             .Value = id;
 
         var filas = await comando.ExecuteNonQueryAsync();
 
         return filas > 0;
->>>>>>> main
     }
 }
