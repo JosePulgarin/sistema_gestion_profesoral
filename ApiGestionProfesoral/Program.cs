@@ -8,16 +8,74 @@ using Microsoft.AspNetCore.Mvc;
 
 Env.TraversePath().Load();
 
-var cadenaConexion = Environment.GetEnvironmentVariable(
-    "DB_CONNECTION_STRING");
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Configuration.AddEnvironmentVariables();
+
+var cadenaConexion = builder.Configuration.GetConnectionString(
+    "DefaultConnection");
 
 if (string.IsNullOrWhiteSpace(cadenaConexion))
 {
     throw new InvalidOperationException(
-        "Falta DB_CONNECTION_STRING en .env.");
+        "Falta la cadena de conexión DefaultConnection.");
 }
 
-var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddCors(opciones =>
+{
+    opciones.AddPolicy("FrontendLocal", politica =>
+    {
+        politica
+            .AllowAnyOrigin()
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
+
+builder.Services.AddCors(opciones =>
+{
+    opciones.AddPolicy("FrontendLocal", politica =>
+    {
+        politica
+            .WithOrigins(
+                "http://127.0.0.1:5500",
+                "http://localhost:5500")
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
+
+builder.Services.AddControllers()
+    .AddJsonOptions(opciones =>
+    {
+        opciones.JsonSerializerOptions.PropertyNamingPolicy =
+            JsonNamingPolicy.SnakeCaseLower;
+    })
+    .ConfigureApiBehaviorOptions(opciones =>
+    {
+        opciones.InvalidModelStateResponseFactory = contexto =>
+        {
+            var errores = new List<string>();
+
+            foreach (var campo in contexto.ModelState)
+            {
+                foreach (var error in campo.Value!.Errors)
+                {
+                    errores.Add(error.ErrorMessage);
+                }
+            }
+
+            return new ObjectResult(new
+            {
+                estado = 422,
+                mensaje = "Datos inválidos.",
+                errores
+            })
+            {
+                StatusCode = StatusCodes.Status422UnprocessableEntity
+            };
+        };
+    });
 
 builder.Services.AddControllers()
     .AddJsonOptions(opciones =>
@@ -157,6 +215,8 @@ app.MapGet("/", () => Results.Json(new
     contratos =
         "docs/spec_kit/versiones/v1_gestion_profesoral/6_contracts.md"
 }));
+
+app.UseCors("FrontendLocal");
 
 app.MapControllers();
 
