@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestión Profesoral CRUD</title>
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
+  <style>
+    :root, [data-theme="light"] {
+      --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+      --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+      --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+      --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+      --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem;
+      --space-5: 1.25rem; --space-6: 1.5rem; --space-8: 2rem; --space-10: 2.5rem;
+      --space-12: 3rem; --space-16: 4rem;
+      --color-bg: #f7f6f2; --color-surface: #f9f8f5; --color-surface-2: #fbfbf9;
+      --color-surface-offset: #edeae5; --color-border: #d4d1ca; --color-divider: #dcd9d5;
+      --color-text: #28251d; --color-text-muted: #7a7974; --color-text-faint: #bab9b4;
+      --color-text-inverse: #f9f8f4; --color-primary: #01696f; --color-primary-hover: #0c4e54;
+      --color-success: #437a22; --color-warning: #964219; --color-error: #a12c7b;
+      --shadow-sm: 0 1px 2px rgba(40,37,29,.06); --shadow-md: 0 4px 12px rgba(40,37,29,.08);
+      --radius-sm: .375rem; --radius-md: .5rem; --radius-lg: .75rem; --radius-xl: 1rem;
+      --transition-interactive: 180ms cubic-bezier(0.16,1,0.3,1);
+      --font-body: 'Satoshi', Inter, sans-serif;
+    }
+    [data-theme="dark"] {
+      --color-bg: #171614; --color-surface: #1c1b19; --color-surface-2: #201f1d;
+      --color-surface-offset: #22211f; --color-border: #393836; --color-divider: #262523;
+      --color-text: #cdccca; --color-text-muted: #979590; --color-text-faint: #6b6966;
+      --color-text-inverse: #2b2a28; --color-primary: #4f98a3; --color-primary-hover: #227f8b;
+      --color-success: #6daa45; --color-warning: #bb653b; --color-error: #d163a7;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.25); --shadow-md: 0 4px 12px rgba(0,0,0,.35);
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;overflow:hidden}
+    body{font-family:var(--font-body);font-size:var(--text-base);background:var(--color-bg);color:var(--color-text);line-height:1.5}
+    button,input,textarea,select{font:inherit;color:inherit}
+    button{cursor:pointer;border:none;background:none}
+    table{border-collapse:collapse;width:100%}
+    a,button,input,textarea,select{transition:background var(--transition-interactive),color var(--transition-interactive),border-color var(--transition-interactive),box-shadow var(--transition-interactive)}
+    .dashboard{display:grid;grid-template-columns:290px 1fr;grid-template-rows:72px 1fr;height:100dvh}
+    .sidebar{grid-row:1/-1;background:var(--color-surface);border-right:1px solid var(--color-border);padding:var(--space-6);overflow-y:auto}
+    .header{grid-column:2;display:flex;align-items:center;justify-content:space-between;padding:0 var(--space-6);border-bottom:1px solid var(--color-border);background:color-mix(in srgb, var(--color-surface) 90%, transparent);backdrop-filter: blur(10px)}
+    .main{grid-column:2;overflow-y:auto;padding:var(--space-6)}
+    .brand{display:flex;gap:var(--space-3);align-items:center;margin-bottom:var(--space-8)}
+    .logo{width:40px;height:40px;border-radius:var(--radius-md);display:grid;place-items:center;background:var(--color-primary);color:var(--color-text-inverse);box-shadow:var(--shadow-md)}
+    .brand h1{font-size:var(--text-lg);line-height:1.1}
+    .brand p{font-size:var(--text-xs);color:var(--color-text-muted)}
+    .nav-group{display:grid;gap:var(--space-2)}
+    .nav-button{width:100%;text-align:left;padding:var(--space-3) var(--space-4);border-radius:var(--radius-lg);background:transparent;color:var(--color-text)}
+    .nav-button:hover{background:var(--color-surface-2)}
+    .nav-button.active{background:color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));color:var(--color-primary);font-weight:700}
+    .muted{color:var(--color-text-muted)}
+    .topbar-left h2{font-size:var(--text-lg)}
+    .topbar-left p{font-size:var(--text-xs);color:var(--color-text-muted)}
+    .header-actions{display:flex;gap:var(--space-3);align-items:center}
+    .chip,.theme-toggle,.toolbar-btn,.action-btn,.status-pill{display:inline-flex;align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-3);border:1px solid var(--color-border);border-radius:var(--radius-full);background:var(--color-surface-2)}
+    .theme-toggle:hover,.toolbar-btn:hover,.action-btn:hover{background:var(--color-surface-offset)}
+    .grid{display:grid;gap:var(--space-6)}
+    .hero{display:grid;grid-template-columns:1.3fr .9fr;gap:var(--space-6)}
+    .card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-xl);box-shadow:var(--shadow-sm)}
+    .card-body{padding:var(--space-6)}
+    .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-4)}
+    .kpi{padding:var(--space-5);border-radius:var(--radius-lg);background:var(--color-surface-2);border:1px solid var(--color-border)}
+    .kpi .label{font-size:var(--text-xs);color:var(--color-text-muted);margin-bottom:var(--space-2)}
+    .kpi .value{font-size:var(--text-xl);font-weight:700}
+    .section-head{display:flex;justify-content:space-between;align-items:center;gap:var(--space-4);margin-bottom:var(--space-4)}
+    .section-head p{font-size:var(--text-sm);color:var(--color-text-muted)}
+    .toolbar{display:flex;gap:var(--space-3);flex-wrap:wrap}
+    .layout{display:grid;grid-template-columns:1.2fr .8fr;gap:var(--space-6)}
+    .table-wrap{overflow:auto;border-radius:var(--radius-lg);border:1px solid var(--color-border)}
+    th,td{padding:var(--space-3) var(--space-4);text-align:left;border-bottom:1px solid var(--color-divider);vertical-align:top;font-size:var(--text-sm)}
+    th{font-size:var(--text-xs);text-transform:uppercase;letter-spacing:.08em;color:var(--color-text-muted);background:var(--color-surface-2);position:sticky;top:0}
+    tr:hover td{background:color-mix(in srgb, var(--color-primary) 4%, var(--color-surface))}
+    .cell-actions{display:flex;gap:var(--space-2);flex-wrap:wrap}
+    .btn-primary{background:var(--color-primary);color:var(--color-text-inverse);border-color:var(--color-primary)}
+    .btn-primary:hover{background:var(--color-primary-hover)}
+    .btn-danger{color:var(--color-error);border-color:color-mix(in srgb, var(--color-error) 30%, var(--color-border))}
+    .btn-success{color:var(--color-success);border-color:color-mix(in srgb, var(--color-success) 30%, var(--color-border))}
+    .form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--space-4)}
+    .field{display:grid;gap:var(--space-2)}
+    .field.full{grid-column:1/-1}
+    label{font-size:var(--text-xs);font-weight:700;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:.05em}
+    input,textarea,select{width:100%;padding:var(--space-3) var(--space-4);background:var(--color-surface-2);border:1px solid var(--color-border);border-radius:var(--radius-md)}
+    textarea{min-height:110px;resize:vertical}
+    input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}
+    .form-actions{display:flex;gap:var(--space-3);flex-wrap:wrap;margin-top:var(--space-4)}
+    .notice{padding:var(--space-4);border-radius:var(--radius-lg);font-size:var(--text-sm);border:1px solid var(--color-border);background:var(--color-surface-2)}
+    .notice.success{border-color:color-mix(in srgb, var(--color-success) 35%, var(--color-border));color:var(--color-success)}
+    .notice.error{border-color:color-mix(in srgb, var(--color-error) 35%, var(--color-border));color:var(--color-error)}
+    .notice.warn{border-color:color-mix(in srgb, var(--color-warning) 35%, var(--color-border));color:var(--color-warning)}
+    .legend{display:grid;gap:var(--space-2);font-size:var(--text-sm);color:var(--color-text-muted)}
+    .status-pill.active{color:var(--color-success)} .status-pill.inactive{color:var(--color-warning)}
+    .empty{padding:var(--space-8);text-align:center;color:var(--color-text-muted)}
+    .small{font-size:var(--text-xs)}
+    .mono{font-variant-numeric:tabular-nums lining-nums}
+    @media (max-width: 1100px){.dashboard{grid-template-columns:84px 1fr}.sidebar-copy,.sidebar-help,.nav-button span{display:none}.hero,.layout{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr 1fr}}
+    @media (max-width: 768px){html,body{overflow:auto}.dashboard{display:block;height:auto}.sidebar{position:sticky;top:0;z-index:20;border-right:none;border-bottom:1px solid var(--color-border);padding:var(--space-4)}.header{position:sticky;top:89px;z-index:19;padding:var(--space-4)}.main{padding:var(--space-4);overflow:visible}.kpis,.form-grid{grid-template-columns:1fr}.header-actions,.toolbar,.form-actions,.cell-actions{flex-direction:column;align-items:stretch}.theme-toggle,.toolbar-btn,.action-btn{justify-content:center}}
+  </style>
+</head>
+<body>
+  <div class="dashboard">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="Logo Gestión Profesoral">
+            <path d="M4 19V5h12l4 4v10H4Z"></path>
+            <path d="M8 9h8"></path>
+            <path d="M8 13h8"></path>
+            <path d="M8 17h5"></path>
+          </svg>
+        </div>
+        <div class="sidebar-copy">
+          <h1>Gestión Profesoral</h1>
+          <p>Panel CRUD de la V1</p>
+        </div>
+      </div>
+      <nav class="nav-group" id="entityNav"></nav>
+      <div class="sidebar-help" style="margin-top: var(--space-8);">
+        <div class="notice warn">
+          Este panel usa la API local en <span class="mono">http://localhost:5156</span>. Si falla la conexión, revisa que tu backend esté corriendo.
+        </div>
+      </div>
+    </aside>
+
+    <header class="header">
+      <div class="topbar-left">
+        <h2 id="pageTitle">Área de conocimiento</h2>
+        <p id="pageSucbtitle">CRUD, filtros rápidos y borrado lógico.</p>
+      </div>
+      <div class="header-actions">
+        <span class="chip small">API <span id="apiStatus">pendiente</span></span>
+        <button class="theme-toggle" type="button" id="themeToggle" aria-label="Cambiar tema">🌙</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <div class="grid">
+        <section class="hero">
+          <article class="card">
+            <div class="card-body">
+              <div class="section-head">
+                <div>
+                  <h3 style="font-size: var(--text-lg);">Resumen operativo</h3>
+                  <p>Consulta, crea, edita y elimina lógicamente los registros de las cinco tablas.</p>
+                </div>
+              </div>
+              <div class="kpis">
+                <div class="kpi">
+                  <div class="label">Entidad actual</div>
+                  <div class="value" id="kpiEntity">5</div>
+                </div>
+                <div class="kpi">
+                  <div class="label">Registros visibles</div>
+                  <div class="value mono" id="kpiVisible">0</div>
+                </div>
+                <div class="kpi">
+                  <div class="label">Modo de formulario</div>
+                  <div class="value" id="kpiMode" style="font-size: var(--text-lg);">Crear</div>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card-body">
+              <div class="section-head">
+                <div>
+                  <h3 style="font-size: var(--text-lg);">Reglas de la V1</h3>
+                  <p>Eliminación física no permitida.</p>
+                </div>
+              </div>
+              <div class="legend">
+                <div>- DELETE envía la ruta del backend y el backend marca <span class="mono">activo = 0</span>.</div>
+                <div>- GET lista solo muestra registros activos.</div>
+                <div>- PUT reemplaza todos los campos requeridos.</div>
+                <div>- PATCH actualiza solo lo enviado.</div>
+                <div>- El estado del request aparece abajo del formulario.</div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <section class="layout">
+          <article class="card">
+            <div class="card-body">
+              <div class="section-head">
+                <div>
+                  <h3 id="tableTitle" style="font-size: var(--text-lg);">Listado</h3>
+                  <p id="tableHint">Datos activos obtenidos desde la API.</p>
+                </div>
+                <div class="toolbar">
+                  <button class="toolbar-btn" type="button" id="refreshBtn">Actualizar</button>
+                  <button class="toolbar-btn" type="button" id="newBtn">Nuevo</button>
+                  <button class="toolbar-btn" type="button" id="reloadApiBtn">Probar API</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr id="tableHead"></tr></thead>
+                  <tbody id="tableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-body">
+              <div class="section-head">
+                <div>
+                  <h3 id="formTitle" style="font-size: var(--text-lg);">Crear registro</h3>
+                  <p id="formHint">Completa el formulario según la entidad seleccionada.</p>
+                </div>
+              </div>
+              <form id="entityForm">
+                <div class="form-grid" id="formFields"></div>
+                <div class="form-actions">
+                  <button class="action-btn btn-primary" type="submit" id="saveBtn">Guardar</button>
+                  <button class="action-btn" type="button" id="clearBtn">Limpiar</button>
+                  <button class="action-btn btn-success" type="button" id="patchBtn">PATCH parcial</button>
+                  <button class="action-btn btn-danger" type="button" id="deleteBtn" style="display:none;">Eliminar registro</button>
+                </div>
+              </form>
+              <div id="messageBox" style="margin-top: var(--space-4);"></div>
+            </div>
+          </article>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const API_BASE = '';
+
+    const entities = {
+      area_conocimiento: {
+        label: 'Área de conocimiento',
+        endpoint: '/api/area_conocimiento',
+        key: 'id',
+        keyEditableOnCreate: true,
+        headers: ['id','nombre','disciplina'],
+        fields: [
+          { name: 'id', label: 'ID', type: 'text', required: true },
+          { name: 'nombre', label: 'Nombre', type: 'text', required: true },
+          { name: 'disciplina', label: 'Disciplina', type: 'text', required: true }
+        ]
+      },
+      termino_clave: {
+        label: 'Término clave',
+        endpoint: '/api/termino_clave',
+        key: 'termino',
+        keyEditableOnCreate: true,
+        headers: ['termino','descripcion'],
+        fields: [
+          { name: 'termino', label: 'Término', type: 'text', required: true },
+          { name: 'descripcion', label: 'Descripción', type: 'textarea', required: true }
+        ]
+      },
+      linea_investigacion: {
+        label: 'Línea de investigación',
+        endpoint: '/api/linea_investigacion',
+        key: 'id',
+        keyEditableOnCreate: false,
+        headers: ['id','nombre','descripcion'],
+        fields: [
+          { name: 'id', label: 'ID', type: 'number', readonly: true },
+          { name: 'nombre', label: 'Nombre', type: 'text', required: true },
+          { name: 'descripcion', label: 'Descripción', type: 'textarea', required: true }
+        ]
+      },
+      programa: {
+        label: 'Programa',
+        endpoint: '/api/programa',
+        key: 'id',
+        keyEditableOnCreate: true,
+        headers: ['id','nombre','tipo','facultad','nivel','metodologia'],
+        fields: [
+          { name: 'id', label: 'ID', type: 'number', required: true },
+          { name: 'nombre', label: 'Nombre', type: 'text', required: true },
+          { name: 'tipo', label: 'Tipo', type: 'text', required: true },
+          { name: 'facultad', label: 'Facultad', type: 'text', required: true },
+          { name: 'nivel', label: 'Nivel', type: 'text', required: false },
+          { name: 'metodologia', label: 'Metodología', type: 'text', required: false },
+          { name: 'numero_creditos', label: 'Número de créditos', type: 'number', required: false },
+          { name: 'duracion_semestres', label: 'Duración semestres', type: 'number', required: false },
+          { name: 'titulo_otorgado', label: 'Título otorgado', type: 'text', required: false },
+          { name: 'estado', label: 'Estado', type: 'text', required: false },
+          { name: 'fecha_creacion', label: 'Fecha creación', type: 'date', required: false },
+          { name: 'fecha_cierre', label: 'Fecha cierre', type: 'date', required: false }
+        ]
+      },
+      red: {
+        label: 'Red',
+        endpoint: '/api/red',
+        key: 'idr',
+        keyEditableOnCreate: true,
+        headers: ['idr','nombre','descripcion'],
+        fields: [
+          { name: 'idr', label: 'IDR', type: 'number', required: true },
+          { name: 'nombre', label: 'Nombre', type: 'text', required: true },
+          { name: 'descripcion', label: 'Descripción', type: 'textarea', required: true }
+        ]
+      }
+    };
+
+    const state = {
+      currentEntity: 'area_conocimiento',
+      mode: 'create',
+      editingKey: null,
+      rows: []
+    };
+
+    const refs = {
+      entityNav: document.getElementById('entityNav'),
+      pageTitle: document.getElementById('pageTitle'),
+      pageSubtitle: document.getElementById('pageSubtitle'),
+      tableTitle: document.getElementById('tableTitle'),
+      tableHint: document.getElementById('tableHint'),
+      formTitle: document.getElementById('formTitle'),
+      formHint: document.getElementById('formHint'),
+      formFields: document.getElementById('formFields'),
+      entityForm: document.getElementById('entityForm'),
+      tableHead: document.getElementById('tableHead'),
+      tableBody: document.getElementById('tableBody'),
+      messageBox: document.getElementById('messageBox'),
+      kpiEntity: document.getElementById('kpiEntity'),
+      kpiVisible: document.getElementById('kpiVisible'),
+      kpiMode: document.getElementById('kpiMode'),
+      apiStatus: document.getElementById('apiStatus')
+    };
+
+    function initTheme(){
+      const root = document.documentElement;
+      let theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      root.setAttribute('data-theme', theme);
+      document.getElementById('themeToggle').textContent = theme === 'dark' ? '☀️' : '🌙';
+      document.getElementById('themeToggle').addEventListener('click', () => {
+        theme = theme === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', theme);
+        document.getElementById('themeToggle').textContent = theme === 'dark' ? '☀️' : '🌙';
+      });
+    }
+
+    function buildNav(){
+      refs.entityNav.innerHTML = '';
+      Object.entries(entities).forEach(([key, config]) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'nav-button' + (key === state.currentEntity ? ' active' : '');
+        btn.innerHTML = `<span>${config.label}</span>`;
+        btn.addEventListener('click', () => changeEntity(key));
+        refs.entityNav.appendChild(btn);
+      });
+    }
+
+    function changeEntity(entityKey){
+      state.currentEntity = entityKey;
+      resetForm();
+      buildNav();
+      renderStaticEntityUI();
+      fetchRows();
+    }
+
+    function renderStaticEntityUI(){
+      const config = entities[state.currentEntity];
+      refs.pageTitle.textContent = config.label;
+      refs.pageSubtitle.textContent = `CRUD completo para ${config.label.toLowerCase()} con borrado lógico.`;
+      refs.tableTitle.textContent = `Listado de ${config.label.toLowerCase()}`;
+      refs.tableHint.textContent = `Se muestran los registros activos obtenidos desde ${config.endpoint}.`;
+      refs.formHint.textContent = `El formulario usa ${state.mode === 'create' ? 'POST' : 'PUT'} y el botón PATCH hace actualización parcial.`;
+      refs.kpiEntity.textContent = config.label.split(' ').length;
+      refs.kpiMode.textContent = state.mode === 'create' ? 'Crear' : 'Editar';
+      renderForm();
+      renderTableHeader();
+    }
+
+    function renderForm(){
+      const config = entities[state.currentEntity];
+      refs.formFields.innerHTML = '';
+      config.fields.forEach(field => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'field' + (field.type === 'textarea' || config.fields.length > 6 ? ' full' : '');
+        const label = document.createElement('label');
+        label.setAttribute('for', field.name);
+        label.textContent = field.label;
+        let input;
+        if(field.type === 'textarea'){
+          input = document.createElement('textarea');
+        } else {
+          input = document.createElement('input');
+          input.type = field.type || 'text';
+        }
+        input.id = field.name;
+        input.name = field.name;
+        input.required = !!field.required && !(field.readonly && state.mode === 'create');
+        if(field.readonly){ input.readOnly = true; }
+        if(state.mode === 'create' && field.name === config.key && !config.keyEditableOnCreate){
+          input.placeholder = 'Se genera automáticamente';
+          input.readOnly = true;
+        }
+        wrapper.append(label, input);
+        refs.formFields.appendChild(wrapper);
+      });
+      refs.formTitle.textContent = state.mode === 'create' ? 'Crear registro' : 'Editar registro';
+    }
+
+    function renderTableHeader(){
+      const config = entities[state.currentEntity];
+      refs.tableHead.innerHTML = '';
+      [...config.headers, 'estado', 'acciones'].forEach(header => {
+        const th = document.createElement('th');
+        th.textContent = header;
+        refs.tableHead.appendChild(th);
+      });
+    }
+
+    function renderRows(){
+      const config = entities[state.currentEntity];
+      refs.tableBody.innerHTML = '';
+      refs.kpiVisible.textContent = String(state.rows.length);
+      if(!state.rows.length){
+        refs.tableBody.innerHTML = `<tr><td colspan="${config.headers.length + 2}"><div class="empty">No hay registros visibles en esta entidad.</div></td></tr>`;
+        return;
+      }
+      state.rows.forEach(row => {
+        const tr = document.createElement('tr');
+        config.headers.forEach(header => {
+          const td = document.createElement('td');
+          td.textContent = row[header] ?? '';
+          tr.appendChild(td);
+        });
+        const status = document.createElement('td');
+        status.innerHTML = `<span class="status-pill ${row.activo === false || row.activo === 0 ? 'inactive' : 'active'}">${row.activo === false || row.activo === 0 ? 'Inactivo' : 'Activo'}</span>`;
+        tr.appendChild(status);
+
+        const actions = document.createElement('td');
+        actions.className = 'cell-actions';
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'action-btn';
+        editBtn.textContent = 'Editar';
+        editBtn.addEventListener('click', () => loadIntoForm(row));
+
+        const patchBtn = document.createElement('button');
+        patchBtn.type = 'button';
+        patchBtn.className = 'action-btn btn-success';
+        patchBtn.textContent = 'Patch';
+        patchBtn.addEventListener('click', () => loadIntoForm(row, true));
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className = 'action-btn btn-danger';
+        deleteBtn.textContent = 'Borrado lógico';
+        deleteBtn.addEventListener('click', () => logicalDelete(row[config.key]));
+
+        actions.append(editBtn, patchBtn, deleteBtn);
+        tr.appendChild(actions);
+        refs.tableBody.appendChild(tr);
+      });
+    }
+
+    async function fetchRows(){
+      const config = entities[state.currentEntity];
+      setMessage('Cargando registros...', 'warn');
+      try {
+        const response = await fetch(API_BASE + config.endpoint);
+        if(!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        state.rows = Array.isArray(data) ? data : (data.datos || data.items || []);
+        renderRows();
+        setApiStatus(true);
+        setMessage(`Se cargaron ${state.rows.length} registros de ${config.label.toLowerCase()}.`, 'success');
+      } catch (error) {
+        state.rows = [];
+        renderRows();
+        setApiStatus(false);
+        setMessage('No fue posible conectar con la API. Verifica http://localhost:5156 y CORS.', 'error');
+      }
+    }
+
+    function setApiStatus(ok){
+      refs.apiStatus.textContent = ok ? 'conectada' : 'sin conexión';
+      refs.apiStatus.style.color = ok ? 'var(--color-success)' : 'var(--color-error)';
+    }
+
+    function loadIntoForm(row, patchOnly = false){
+      state.mode = 'edit';
+      state.editingKey = row[entities[state.currentEntity].key];
+      renderStaticEntityUI();
+      entities[state.currentEntity].fields.forEach(field => {
+        const input = document.getElementById(field.name);
+        if(input) input.value = row[field.name] ?? '';
+      });
+      refs.formTitle.textContent = patchOnly ? 'Preparado para PATCH' : 'Editar registro';
+      refs.formHint.textContent = patchOnly ? 'Modifica solo los campos necesarios y usa PATCH parcial.' : 'Edita todos los campos y guarda con PUT.';
+      refs.kpiMode.textContent = patchOnly ? 'Patch' : 'Editar';
+      document.getElementById('deleteBtn').style.display = 'inline-flex';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function collectFormData({ partial = false } = {}){
+      const config = entities[state.currentEntity];
+      const payload = {};
+      config.fields.forEach(field => {
+        const input = document.getElementById(field.name);
+        if(!input) return;
+        const rawValue = input.value;
+        if(partial){
+          if(rawValue === '' || (field.name === config.key && !config.keyEditableOnCreate)) return;
+        }
+        if(rawValue === '' && !partial){
+          payload[field.name] = rawValue;
+        } else if(field.type === 'number' && rawValue !== '') {
+          payload[field.name] = Number(rawValue);
+        } else {
+          payload[field.name] = rawValue;
+        }
+      });
+      if(state.mode === 'create' && !config.keyEditableOnCreate){ delete payload[config.key]; }
+      return payload;
+    }
+
+    async function createOrUpdate(event){
+      event.preventDefault();
+      const config = entities[state.currentEntity];
+      const method = state.mode === 'create' ? 'POST' : 'PUT';
+      const payload = collectFormData();
+      const url = state.mode === 'create' ? API_BASE + config.endpoint : `${API_BASE + config.endpoint}/${encodeURIComponent(state.editingKey)}`;
+      await sendRequest(url, method, payload, `${config.label} ${state.mode === 'create' ? 'creado' : 'actualizado'} correctamente.`);
+    }
+
+    async function partialUpdate(){
+      if(state.mode !== 'edit' || state.editingKey === null){
+        setMessage('Primero selecciona un registro para aplicar PATCH.', 'warn');
+        return;
+      }
+      const config = entities[state.currentEntity];
+      const payload = collectFormData({ partial: true });
+      delete payload[config.key];
+      if(!Object.keys(payload).length){
+        setMessage('PATCH debe incluir al menos un campo.', 'warn');
+        return;
+      }
+      await sendRequest(`${API_BASE + config.endpoint}/${encodeURIComponent(state.editingKey)}`, 'PATCH', payload, `${config.label} actualizado parcialmente.`);
+    }
+
+    async function logicalDelete(keyValue){
+      const config = entities[state.currentEntity];
+      if(!confirm(`Se enviará DELETE para ${config.label.toLowerCase()} ${keyValue}. El backend debe hacer borrado lógico. ¿Continuar?`)) return;
+      try {
+        const response = await fetch(`${API_BASE + config.endpoint}/${encodeURIComponent(keyValue)}`, { method: 'DELETE' });
+        if(!response.ok && response.status !== 204) {
+          const text = await response.text();
+          throw new Error(text || `HTTP ${response.status}`);
+        }
+        setMessage(`DELETE enviado correctamente. El backend debe dejar el registro inactivo.`, 'success');
+        resetForm();
+        fetchRows();
+      } catch (error) {
+        setMessage(`No se pudo eliminar lógicamente: ${error.message}`, 'error');
+      }
+    }
+
+    async function deleteFromForm(){
+      if(state.mode !== 'edit' || state.editingKey === null){
+        setMessage('Primero selecciona un registro de la tabla para eliminar.', 'warn');
+        return;
+      }
+      const config = entities[state.currentEntity];
+      await logicalDelete(state.editingKey);
+    }
+
+    async function sendRequest(url, method, payload, successMessage){
+      try {
+        const response = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const text = await response.text();
+        let data = null;
+        try { data = text ? JSON.parse(text) : null; } catch {}
+        if(!response.ok) {
+          throw new Error((data && (data.mensaje || JSON.stringify(data))) || text || `HTTP ${response.status}`);
+        }
+        setMessage(successMessage, 'success');
+        resetForm();
+        fetchRows();
+      } catch (error) {
+        setMessage(`Error en ${method}: ${error.message}`, 'error');
+      }
+    }
+
+    function resetForm(){
+      state.mode = 'create';
+      state.editingKey = null;
+      renderStaticEntityUI();
+      refs.entityForm.reset();
+      refs.kpiMode.textContent = 'Crear';
+      clearMessage();
+      document.getElementById('deleteBtn').style.display = 'none';
+      setMessage('Formulario listo para crear un nuevo registro.', 'success');
+      refs.formFields.querySelector('input, textarea')?.focus();
+    }
+
+    function setMessage(message, type = 'warn'){
+      refs.messageBox.innerHTML = `<div class="notice ${type}">${message}</div>`;
+    }
+
+    function clearMessage(){ refs.messageBox.innerHTML = ''; }
+
+    async function checkApi(){
+      try {
+        const response = await fetch(API_BASE + '/');
+        if(!response.ok) throw new Error();
+        setApiStatus(true);
+        setMessage('La API respondió correctamente en el endpoint raíz.', 'success');
+      } catch {
+        setApiStatus(false);
+        setMessage('La API no respondió en el endpoint raíz. Verifica dotnet run y la configuración de CORS.', 'error');
+      }
+    }
+
+    document.getElementById('refreshBtn').addEventListener('click', fetchRows);
+    document.getElementById('newBtn').addEventListener('click', resetForm);
+    document.getElementById('reloadApiBtn').addEventListener('click', checkApi);
+    document.getElementById('clearBtn').addEventListener('click', resetForm);
+    document.getElementById('patchBtn').addEventListener('click', partialUpdate);
+    document.getElementById('deleteBtn').addEventListener('click', deleteFromForm);
+    refs.entityForm.addEventListener('submit', createOrUpdate);
+
+    initTheme();
+    buildNav();
+    renderStaticEntityUI();
+    checkApi();
+    fetchRows();
+  </script>
+</body>
+</html>

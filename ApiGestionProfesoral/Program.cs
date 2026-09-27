@@ -20,12 +20,10 @@ if (string.IsNullOrWhiteSpace(cadenaConexion))
 
 builder.Services.AddCors(opciones =>
 {
-    opciones.AddPolicy("FrontendLocal", politica =>
+    opciones.AddPolicy("PermitirTodo", politica =>
     {
         politica
-            .WithOrigins(
-                "http://127.0.0.1:5500",
-                "http://localhost:5500")
+            .AllowAnyOrigin()
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
@@ -157,15 +155,21 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-app.MapGet("/", () => Results.Json(new
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
+app.MapGet("/api", () => Results.Json(new
 {
     mensaje = "API Gestión Profesoral funcionando",
     version = "v1",
+    frontend = "http://localhost:5156/index.html",
     contratos =
         "docs/spec_kit/versiones/v1_gestion_profesoral/6_contracts.md"
 }));
 
-app.UseCors("FrontendLocal");
+app.MapGet("/", () => Results.Redirect("/index.html"));
+
+app.UseCors("PermitirTodo");
 
 app.MapControllers();
 
