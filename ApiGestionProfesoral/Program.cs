@@ -10,20 +10,17 @@ Env.TraversePath().Load();
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Configuration.AddEnvironmentVariables();
-
-var cadenaConexion = builder.Configuration.GetConnectionString(
-    "DefaultConnection");
+var cadenaConexion = Environment.GetEnvironmentVariable("DB_CONNECTION_STRING");
 
 if (string.IsNullOrWhiteSpace(cadenaConexion))
 {
     throw new InvalidOperationException(
-        "Falta la cadena de conexión DefaultConnection.");
+        "Falta la variable de entorno DB_CONNECTION_STRING en .env");
 }
 
 builder.Services.AddCors(opciones =>
 {
-    opciones.AddPolicy("FrontendLocal", politica =>
+    opciones.AddPolicy("PermitirTodo", politica =>
     {
         politica
             .AllowAnyOrigin()
@@ -31,51 +28,6 @@ builder.Services.AddCors(opciones =>
             .AllowAnyMethod();
     });
 });
-
-builder.Services.AddCors(opciones =>
-{
-    opciones.AddPolicy("FrontendLocal", politica =>
-    {
-        politica
-            .WithOrigins(
-                "http://127.0.0.1:5500",
-                "http://localhost:5500")
-            .AllowAnyHeader()
-            .AllowAnyMethod();
-    });
-});
-
-builder.Services.AddControllers()
-    .AddJsonOptions(opciones =>
-    {
-        opciones.JsonSerializerOptions.PropertyNamingPolicy =
-            JsonNamingPolicy.SnakeCaseLower;
-    })
-    .ConfigureApiBehaviorOptions(opciones =>
-    {
-        opciones.InvalidModelStateResponseFactory = contexto =>
-        {
-            var errores = new List<string>();
-
-            foreach (var campo in contexto.ModelState)
-            {
-                foreach (var error in campo.Value!.Errors)
-                {
-                    errores.Add(error.ErrorMessage);
-                }
-            }
-
-            return new ObjectResult(new
-            {
-                estado = 422,
-                mensaje = "Datos inválidos.",
-                errores
-            })
-            {
-                StatusCode = StatusCodes.Status422UnprocessableEntity
-            };
-        };
-    });
 
 builder.Services.AddControllers()
     .AddJsonOptions(opciones =>
@@ -112,40 +64,35 @@ builder.Services.AddControllers()
 builder.Services.AddOpenApi();
 
 builder.Services.AddScoped<ILineaInvestigacionRepositorio>(
-    _ => new RepositorioLineaInvestigacionSqlServer(
-        cadenaConexion));
+    _ => new RepositorioLineaInvestigacionSqlServer(cadenaConexion));
 
 builder.Services.AddScoped<
     ILineaInvestigacionServicio,
     ServicioLineaInvestigacion>();
 
 builder.Services.AddScoped<IAreaConocimientoRepositorio>(
-    _ => new RepositorioAreaConocimientoSqlServer(
-        cadenaConexion));
+    _ => new RepositorioAreaConocimientoSqlServer(cadenaConexion));
 
 builder.Services.AddScoped<
     IAreaConocimientoServicio,
     ServicioAreaConocimiento>();
 
 builder.Services.AddScoped<ITerminoClaveRepositorio>(
-    _ => new RepositorioTerminoClaveSqlServer(
-        cadenaConexion));
+    _ => new RepositorioTerminoClaveSqlServer(cadenaConexion));
 
 builder.Services.AddScoped<
     ITerminoClaveServicio,
     ServicioTerminoClave>();
 
 builder.Services.AddScoped<IProgramaRepositorio>(
-    _ => new RepositorioProgramaSqlServer(
-        cadenaConexion));
+    _ => new RepositorioProgramaSqlServer(cadenaConexion));
 
 builder.Services.AddScoped<
     IProgramaServicio,
     ServicioPrograma>();
 
 builder.Services.AddScoped<IRedRepositorio>(
-    _ => new RepositorioRedSqlServer(
-        cadenaConexion));
+    _ => new RepositorioRedSqlServer(cadenaConexion));
 
 builder.Services.AddScoped<
     IRedServicio,
@@ -165,7 +112,7 @@ app.UseExceptionHandler(configuracion =>
         {
             contexto.Response.StatusCode =
                 StatusCodes.Status404NotFound;
-                contexto.Response.ContentType = "application/json";
+            contexto.Response.ContentType = "application/json";
 
             await contexto.Response.WriteAsJsonAsync(new
             {
@@ -180,7 +127,7 @@ app.UseExceptionHandler(configuracion =>
         {
             contexto.Response.StatusCode =
                 StatusCodes.Status400BadRequest;
-                contexto.Response.ContentType = "application/json";
+            contexto.Response.ContentType = "application/json";
 
             await contexto.Response.WriteAsJsonAsync(new
             {
@@ -193,7 +140,7 @@ app.UseExceptionHandler(configuracion =>
 
         contexto.Response.StatusCode =
             StatusCodes.Status500InternalServerError;
-            contexto.Response.ContentType = "application/json";
+        contexto.Response.ContentType = "application/json";
 
         await contexto.Response.WriteAsJsonAsync(new
         {
@@ -208,15 +155,21 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-app.MapGet("/", () => Results.Json(new
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
+app.MapGet("/api", () => Results.Json(new
 {
     mensaje = "API Gestión Profesoral funcionando",
     version = "v1",
+    frontend = "http://localhost:5156/index.html",
     contratos =
         "docs/spec_kit/versiones/v1_gestion_profesoral/6_contracts.md"
 }));
 
-app.UseCors("FrontendLocal");
+app.MapGet("/", () => Results.Redirect("/index.html"));
+
+app.UseCors("PermitirTodo");
 
 app.MapControllers();
 
