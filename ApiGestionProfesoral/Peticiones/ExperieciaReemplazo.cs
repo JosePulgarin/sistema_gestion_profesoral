@@ -17,8 +17,10 @@ public class ExperieciaReemplazo
     public string Tipo { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "La fecha de inicio es obligatoria.")]
+    [RegularExpression(@"^\d{4}-\d{2}-\d{2}$", ErrorMessage = "La fecha de inicio debe tener el formato AAAA-MM-DD.")]
     public string FechaInicio { get; set; } = string.Empty;
 
+    [RegularExpression(@"^\d{4}-\d{2}-\d{2}$", ErrorMessage = "La fecha de fin debe tener el formato AAAA-MM-DD.")]
     public string? FechaFin { get; set; }
 
     [Required(ErrorMessage = "El docente es obligatorio.")]

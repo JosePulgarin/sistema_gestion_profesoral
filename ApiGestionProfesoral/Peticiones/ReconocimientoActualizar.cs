@@ -7,6 +7,7 @@ public class ReconocimientoActualizar
     [StringLength(45, ErrorMessage = "El tipo no puede superar 45 caracteres.")]
     public string? Tipo { get; set; }
 
+    [RegularExpression(@"^\d{4}-\d{2}-\d{2}$", ErrorMessage = "La fecha debe tener el formato AAAA-MM-DD.")]
     public string? Fecha { get; set; }
 
     [StringLength(45, ErrorMessage = "La institución no puede superar 45 caracteres.")]

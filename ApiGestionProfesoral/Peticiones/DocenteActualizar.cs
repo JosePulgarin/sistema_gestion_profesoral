@@ -16,6 +16,7 @@ public class DocenteActualizar
     [StringLength(30, ErrorMessage = "El cargo no puede superar 30 caracteres.")]
     public string? Cargo { get; set; }
 
+    [RegularExpression(@"^\d{4}-\d{2}-\d{2}$", ErrorMessage = "La fecha de nacimiento debe tener el formato AAAA-MM-DD.")]
     public string? FechaNacimiento { get; set; }
 
     [StringLength(70, ErrorMessage = "El correo no puede superar 70 caracteres.")]
@@ -28,6 +29,7 @@ public class DocenteActualizar
     [StringLength(128, ErrorMessage = "La URL de CvLAC no puede superar 128 caracteres.")]
     public string? UrlCvlac { get; set; }
 
+    [RegularExpression(@"^\d{4}-\d{2}-\d{2}$", ErrorMessage = "La fecha de actualización debe tener el formato AAAA-MM-DD.")]
     public string? FechaActualizacion { get; set; }
 
     [StringLength(45, ErrorMessage = "El escalafón no puede superar 45 caracteres.")]

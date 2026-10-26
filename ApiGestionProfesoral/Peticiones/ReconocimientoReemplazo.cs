@@ -9,6 +9,7 @@ public class ReconocimientoReemplazo
     public string Tipo { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "La fecha es obligatoria.")]
+    [RegularExpression(@"^\d{4}-\d{2}-\d{2}$", ErrorMessage = "La fecha debe tener el formato AAAA-MM-DD.")]
     public string Fecha { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "La institución es obligatoria.")]

@@ -21,6 +21,7 @@ public class DocenteReemplazo
     public string Cargo { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "La fecha de nacimiento es obligatoria.")]
+    [RegularExpression(@"^\d{4}-\d{2}-\d{2}$", ErrorMessage = "La fecha de nacimiento debe tener el formato AAAA-MM-DD.")]
     public string FechaNacimiento { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "El correo es obligatorio.")]
@@ -37,6 +38,7 @@ public class DocenteReemplazo
     public string UrlCvlac { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "La fecha de actualización es obligatoria.")]
+    [RegularExpression(@"^\d{4}-\d{2}-\d{2}$", ErrorMessage = "La fecha de actualización debe tener el formato AAAA-MM-DD.")]
     public string FechaActualizacion { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "El escalafón es obligatorio.")]

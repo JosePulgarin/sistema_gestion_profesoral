@@ -8,10 +8,14 @@ namespace ApiGestionProfesoral.Servicios;
 public class ServicioEvaluacionDocente : IEvaluacionDocenteServicio
 {
     private readonly IEvaluacionDocenteRepositorio _repositorio;
+    private readonly IDocenteRepositorio _docenteRepositorio;
 
-    public ServicioEvaluacionDocente(IEvaluacionDocenteRepositorio repositorio)
+    public ServicioEvaluacionDocente(
+        IEvaluacionDocenteRepositorio repositorio,
+        IDocenteRepositorio docenteRepositorio)
     {
         _repositorio = repositorio;
+        _docenteRepositorio = docenteRepositorio;
     }
 
     public async Task<List<EvaluacionDocente>> ObtenerTodosAsync()
@@ -34,11 +38,25 @@ public class ServicioEvaluacionDocente : IEvaluacionDocenteServicio
 
     public async Task<int> CrearAsync(EvaluacionDocenteCrear peticion)
     {
+        var doc = await _docenteRepositorio.ObtenerPorCedulaAsync(peticion.Docente!.Value);
+        if (doc is null)
+        {
+            throw new ArgumentException(
+                $"El docente con cédula {peticion.Docente.Value} no existe o no está activo.");
+        }
+
         return await _repositorio.CrearAsync(peticion);
     }
 
     public async Task ReemplazarAsync(int id, EvaluacionDocenteReemplazo peticion)
     {
+        var doc = await _docenteRepositorio.ObtenerPorCedulaAsync(peticion.Docente!.Value);
+        if (doc is null)
+        {
+            throw new ArgumentException(
+                $"El docente con cédula {peticion.Docente.Value} no existe o no está activo.");
+        }
+
         var actualizado = await _repositorio.ReemplazarAsync(id, peticion);
 
         if (!actualizado)
@@ -55,6 +73,16 @@ public class ServicioEvaluacionDocente : IEvaluacionDocenteServicio
             && !peticion.Docente.HasValue)
         {
             throw new ArgumentException("PATCH debe incluir al menos un campo.");
+        }
+
+        if (peticion.Docente.HasValue)
+        {
+            var doc = await _docenteRepositorio.ObtenerPorCedulaAsync(peticion.Docente.Value);
+            if (doc is null)
+            {
+                throw new ArgumentException(
+                    $"El docente con cédula {peticion.Docente.Value} no existe o no está activo.");
+            }
         }
 
         var actualizado = await _repositorio.ActualizarAsync(id, peticion);

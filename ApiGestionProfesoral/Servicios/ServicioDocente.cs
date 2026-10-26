@@ -9,10 +9,14 @@ namespace ApiGestionProfesoral.Servicios;
 public class ServicioDocente : IDocenteServicio
 {
     private readonly IDocenteRepositorio _repositorio;
+    private readonly ILineaInvestigacionRepositorio _lineaRepositorio;
 
-    public ServicioDocente(IDocenteRepositorio repositorio)
+    public ServicioDocente(
+        IDocenteRepositorio repositorio,
+        ILineaInvestigacionRepositorio lineaRepositorio)
     {
         _repositorio = repositorio;
+        _lineaRepositorio = lineaRepositorio;
     }
 
     public async Task<List<Docente>> ObtenerTodosAsync()
@@ -35,6 +39,18 @@ public class ServicioDocente : IDocenteServicio
 
     public async Task CrearAsync(DocenteCrear peticion)
     {
+        if (peticion.LineaInvestigacionPrincipal.HasValue)
+        {
+            var linea = await _lineaRepositorio.ObtenerPorIdAsync(
+                peticion.LineaInvestigacionPrincipal.Value);
+
+            if (linea is null)
+            {
+                throw new ArgumentException(
+                    $"La línea de investigación con id {peticion.LineaInvestigacionPrincipal.Value} no existe o no está activa.");
+            }
+        }
+
         try
         {
             await _repositorio.CrearAsync(peticion);
@@ -49,6 +65,18 @@ public class ServicioDocente : IDocenteServicio
 
     public async Task ReemplazarAsync(int cedula, DocenteReemplazo peticion)
     {
+        if (peticion.LineaInvestigacionPrincipal.HasValue)
+        {
+            var linea = await _lineaRepositorio.ObtenerPorIdAsync(
+                peticion.LineaInvestigacionPrincipal.Value);
+
+            if (linea is null)
+            {
+                throw new ArgumentException(
+                    $"La línea de investigación con id {peticion.LineaInvestigacionPrincipal.Value} no existe o no está activa.");
+            }
+        }
+
         var actualizado = await _repositorio.ReemplazarAsync(cedula, peticion);
 
         if (!actualizado)
@@ -77,6 +105,18 @@ public class ServicioDocente : IDocenteServicio
             && !peticion.LineaInvestigacionPrincipal.HasValue)
         {
             throw new ArgumentException("PATCH debe incluir al menos un campo.");
+        }
+
+        if (peticion.LineaInvestigacionPrincipal.HasValue)
+        {
+            var linea = await _lineaRepositorio.ObtenerPorIdAsync(
+                peticion.LineaInvestigacionPrincipal.Value);
+
+            if (linea is null)
+            {
+                throw new ArgumentException(
+                    $"La línea de investigación con id {peticion.LineaInvestigacionPrincipal.Value} no existe o no está activa.");
+            }
         }
 
         var actualizado = await _repositorio.ActualizarAsync(cedula, peticion);

@@ -13,8 +13,10 @@ public class ExperieciaActualizar
     [StringLength(45, ErrorMessage = "El tipo no puede superar 45 caracteres.")]
     public string? Tipo { get; set; }
 
+    [RegularExpression(@"^\d{4}-\d{2}-\d{2}$", ErrorMessage = "La fecha de inicio debe tener el formato AAAA-MM-DD.")]
     public string? FechaInicio { get; set; }
 
+    [RegularExpression(@"^\d{4}-\d{2}-\d{2}$", ErrorMessage = "La fecha de fin debe tener el formato AAAA-MM-DD.")]
     public string? FechaFin { get; set; }
 
     public int? Docente { get; set; }
