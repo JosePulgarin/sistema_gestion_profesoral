@@ -599,10 +599,13 @@
       renderStaticEntityUI();
       refs.entityForm.reset();
       refs.kpiMode.textContent = 'Crear';
-      clearMessage();
       document.getElementById('deleteBtn').style.display = 'none';
-      setMessage('Formulario listo para crear un nuevo registro.', 'success');
-      refs.formFields.querySelector('input, textarea')?.focus();
+      refs.messageBox.innerHTML = `<div class="notice success">Formulario limpio. Llena los campos y presiona <strong>Guardar</strong> para crear un nuevo registro.</div>`;
+      const primerCampo = refs.formFields.querySelector('input:not([readonly]), textarea');
+      if(primerCampo){
+        primerCampo.focus();
+        primerCampo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
     }
 
     function setMessage(message, type = 'warn'){
