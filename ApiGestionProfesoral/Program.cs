@@ -5,6 +5,7 @@ using ApiGestionProfesoral.Servicios;
 using DotNetEnv;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
 
 Env.TraversePath().Load();
 
@@ -98,6 +99,31 @@ builder.Services.AddScoped<
     IRedServicio,
     ServicioRed>();
 
+// V2 - Entidad Corazón y Tablas 1:N Directas
+builder.Services.AddScoped<IDocenteRepositorio>(
+    _ => new RepositorioDocenteSqlServer(cadenaConexion));
+builder.Services.AddScoped<
+    IDocenteServicio,
+    ServicioDocente>();
+
+builder.Services.AddScoped<IEvaluacionDocenteRepositorio>(
+    _ => new RepositorioEvaluacionDocenteSqlServer(cadenaConexion));
+builder.Services.AddScoped<
+    IEvaluacionDocenteServicio,
+    ServicioEvaluacionDocente>();
+
+builder.Services.AddScoped<IReconocimientoRepositorio>(
+    _ => new RepositorioReconocimientoSqlServer(cadenaConexion));
+builder.Services.AddScoped<
+    IReconocimientoServicio,
+    ServicioReconocimiento>();
+
+builder.Services.AddScoped<IExperieciaRepositorio>(
+    _ => new RepositorioExperieciaSqlServer(cadenaConexion));
+builder.Services.AddScoped<
+    IExperieciaServicio,
+    ServicioExperiecia>();
+
 var app = builder.Build();
 
 app.UseExceptionHandler(configuracion =>
@@ -133,6 +159,21 @@ app.UseExceptionHandler(configuracion =>
             {
                 estado = 400,
                 mensaje = excepcion.Message
+            });
+
+            return;
+        }
+
+        if (excepcion is SqlException sqlEx && sqlEx.Number == 547)
+        {
+            contexto.Response.StatusCode =
+                StatusCodes.Status400BadRequest;
+            contexto.Response.ContentType = "application/json";
+
+            await contexto.Response.WriteAsJsonAsync(new
+            {
+                estado = 400,
+                mensaje = "Violación de integridad referencial: la entidad foránea especificada no existe o tiene registros relacionados."
             });
 
             return;
