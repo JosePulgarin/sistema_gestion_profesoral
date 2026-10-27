@@ -124,6 +124,33 @@ builder.Services.AddScoped<
     IExperieciaServicio,
     ServicioExperiecia>();
 
+// V2 - Fase 2: estudios_realizados
+builder.Services.AddScoped<IEstudiosRealizadosRepositorio>(
+    _ => new RepositorioEstudiosRealizadosSqlServer(cadenaConexion));
+builder.Services.AddScoped<
+    IEstudiosRealizadosServicio,
+    ServicioEstudiosRealizados>();
+
+// V2 - Fase 3: apoyo_profesoral y beca (1:1)
+builder.Services.AddScoped<IApoyoProfesoralRepositorio>(
+    _ => new RepositorioApoyoProfesoralSqlServer(cadenaConexion));
+builder.Services.AddScoped<
+    IApoyoProfesoralServicio,
+    ServicioApoyoProfesoral>();
+
+builder.Services.AddScoped<IBecaRepositorio>(
+    _ => new RepositorioBecaSqlServer(cadenaConexion));
+builder.Services.AddScoped<
+    IBecaServicio,
+    ServicioBeca>();
+
+// V2 - Fase 4: estudio_ac (N:M, PK compuesta, area_conocimiento VARCHAR(10))
+builder.Services.AddScoped<IEstudioAcRepositorio>(
+    _ => new RepositorioEstudioAcSqlServer(cadenaConexion));
+builder.Services.AddScoped<
+    IEstudioAcServicio,
+    ServicioEstudioAc>();
+
 var app = builder.Build();
 
 app.UseExceptionHandler(configuracion =>
