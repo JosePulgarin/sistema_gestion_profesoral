@@ -220,6 +220,7 @@
                   <button class="action-btn btn-primary" type="submit" id="saveBtn">Guardar</button>
                   <button class="action-btn" type="button" id="clearBtn">Limpiar</button>
                   <button class="action-btn btn-success" type="button" id="patchBtn">PATCH parcial</button>
+                  <button class="action-btn btn-danger" type="button" id="deleteBtn" style="display:none;">Eliminar registro</button>
                 </div>
               </form>
               <div id="messageBox" style="margin-top: var(--space-4);"></div>
@@ -231,7 +232,7 @@
   </div>
 
   <script>
-    const API_BASE = 'http://localhost:5156';
+    const API_BASE = '';
 
     const entities = {
       area_conocimiento: {
@@ -496,6 +497,7 @@
       refs.formTitle.textContent = patchOnly ? 'Preparado para PATCH' : 'Editar registro';
       refs.formHint.textContent = patchOnly ? 'Modifica solo los campos necesarios y usa PATCH parcial.' : 'Edita todos los campos y guarda con PUT.';
       refs.kpiMode.textContent = patchOnly ? 'Patch' : 'Editar';
+      document.getElementById('deleteBtn').style.display = 'inline-flex';
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -562,6 +564,15 @@
       }
     }
 
+    async function deleteFromForm(){
+      if(state.mode !== 'edit' || state.editingKey === null){
+        setMessage('Primero selecciona un registro de la tabla para eliminar.', 'warn');
+        return;
+      }
+      const config = entities[state.currentEntity];
+      await logicalDelete(state.editingKey);
+    }
+
     async function sendRequest(url, method, payload, successMessage){
       try {
         const response = await fetch(url, {
@@ -589,7 +600,13 @@
       renderStaticEntityUI();
       refs.entityForm.reset();
       refs.kpiMode.textContent = 'Crear';
-      clearMessage();
+      document.getElementById('deleteBtn').style.display = 'none';
+      refs.messageBox.innerHTML = `<div class="notice success">Formulario limpio. Llena los campos y presiona <strong>Guardar</strong> para crear un nuevo registro.</div>`;
+      const primerCampo = refs.formFields.querySelector('input:not([readonly]), textarea');
+      if(primerCampo){
+        primerCampo.focus();
+        primerCampo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
     }
 
     function setMessage(message, type = 'warn'){
@@ -615,6 +632,7 @@
     document.getElementById('reloadApiBtn').addEventListener('click', checkApi);
     document.getElementById('clearBtn').addEventListener('click', resetForm);
     document.getElementById('patchBtn').addEventListener('click', partialUpdate);
+    document.getElementById('deleteBtn').addEventListener('click', deleteFromForm);
     refs.entityForm.addEventListener('submit', createOrUpdate);
 
     initTheme();

@@ -328,3 +328,161 @@ DELETE {{ApiGestionProfesoral_HostAddress}}/api/red/999
 Accept: application/json
 
 ###
+
+
+# =============================================================================
+# V2 DÍA 1 (JOSÉ) - Entidad Corazón y Tablas 1:N Directas
+# =============================================================================
+
+# =============================================================================
+# 6. docente (clave: cedula INT en la URL; enviada por el cliente)
+# =============================================================================
+
+# GET lista -> 200 (solo activos)
+GET {{ApiGestionProfesoral_HostAddress}}/api/docente
+Accept: application/json
+
+###
+
+# GET por cedula -> 200 o 404
+GET {{ApiGestionProfesoral_HostAddress}}/api/docente/71223344
+Accept: application/json
+
+###
+
+# POST -> 201 o 400 (cedula duplicada o linea inexistente) o 422
+POST {{ApiGestionProfesoral_HostAddress}}/api/docente
+Content-Type: application/json
+
+{
+  "cedula": 88776655,
+  "nombres": "Laura Patricia",
+  "apellidos": "Morales Zapata",
+  "genero": "Femenino",
+  "cargo": "Docente Asistente",
+  "fecha_nacimiento": "1988-09-22",
+  "correo": "laura.morales@itm.edu.co",
+  "telefono": "3014445566",
+  "url_cvlac": "https://scienti.minciencias.gov.co/cvlac/88776655",
+  "fecha_actualizacion": "2026-02-15",
+  "escalafon": "Asistente",
+  "perfil": "Docente e investigadora en ciencia de datos.",
+  "cat_minciencia": "Junior",
+  "conv_minciencia": "Convocatoria 894",
+  "nacionalidaad": "Colombiana",
+  "linea_investigacion_principal": null
+}
+
+###
+
+# PUT -> 200 o 404 o 422
+PUT {{ApiGestionProfesoral_HostAddress}}/api/docente/88776655
+Content-Type: application/json
+
+{
+  "nombres": "Laura Patricia",
+  "apellidos": "Morales Zapata",
+  "genero": "Femenino",
+  "cargo": "Docente Asociada",
+  "fecha_nacimiento": "1988-09-22",
+  "correo": "laura.morales@itm.edu.co",
+  "telefono": "3014445566",
+  "url_cvlac": "https://scienti.minciencias.gov.co/cvlac/88776655",
+  "fecha_actualizacion": "2026-03-01",
+  "escalafon": "Asociado",
+  "perfil": "Investigadora en computación inteligente.",
+  "cat_minciencia": "Asociado",
+  "conv_minciencia": "Convocatoria 894",
+  "nacionalidaad": "Colombiana",
+  "linea_investigacion_principal": null
+}
+
+###
+
+# PATCH -> 200 o 400 o 404 o 422
+PATCH {{ApiGestionProfesoral_HostAddress}}/api/docente/88776655
+Content-Type: application/json
+
+{
+  "telefono": "3027778899"
+}
+
+###
+
+# DELETE -> 204 o 404
+DELETE {{ApiGestionProfesoral_HostAddress}}/api/docente/88776655
+Accept: application/json
+
+###
+
+# =============================================================================
+# 7. evaluacion_docente (clave: id INT identity; no se envia en POST)
+# =============================================================================
+
+# GET lista -> 200
+GET {{ApiGestionProfesoral_HostAddress}}/api/evaluacion_docente
+Accept: application/json
+
+###
+
+# POST -> 201 o 400 (docente no existe/inactivo) o 422
+POST {{ApiGestionProfesoral_HostAddress}}/api/evaluacion_docente
+Content-Type: application/json
+
+{
+  "calificacion": 4.85,
+  "semestre": "2025-2",
+  "docente": 71223344
+}
+
+###
+
+# =============================================================================
+# 8. reconocimiento (clave: id INT identity; no se envia en POST)
+# =============================================================================
+
+# GET lista -> 200
+GET {{ApiGestionProfesoral_HostAddress}}/api/reconocimiento
+Accept: application/json
+
+###
+
+# POST -> 201 o 400 (docente no existe/inactivo) o 422
+POST {{ApiGestionProfesoral_HostAddress}}/api/reconocimiento
+Content-Type: application/json
+
+{
+  "tipo": "Docencia",
+  "fecha": "2025-11-20",
+  "institucion": "ITM",
+  "nombre": "Excelencia Académica",
+  "ambito": "Institucional",
+  "docente": 71223344
+}
+
+###
+
+# =============================================================================
+# 9. experiecia (clave: id INT identity; no se envia en POST)
+# =============================================================================
+
+# GET lista -> 200
+GET {{ApiGestionProfesoral_HostAddress}}/api/experiecia
+Accept: application/json
+
+###
+
+# POST -> 201 o 400 (docente no existe/inactivo) o 422
+POST {{ApiGestionProfesoral_HostAddress}}/api/experiecia
+Content-Type: application/json
+
+{
+  "nombre_cargo": "Líder de Línea de Investigación",
+  "institucion": "ITM",
+  "tipo": "Investigador",
+  "fecha_inicio": "2020-01-15",
+  "fecha_fin": null,
+  "docente": 71223344
+}
+
+###

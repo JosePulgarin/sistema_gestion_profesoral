@@ -1,34 +1,30 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using ApiGestionProfesoral.Excepciones;
 using ApiGestionProfesoral.Repositorios;
 using ApiGestionProfesoral.Servicios;
 using DotNetEnv;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
 
 Env.TraversePath().Load();
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Configuration.AddEnvironmentVariables();
-
-var cadenaConexion = builder.Configuration.GetConnectionString(
-    "DefaultConnection");
+var cadenaConexion = Environment.GetEnvironmentVariable("DB_CONNECTION_STRING");
 
 if (string.IsNullOrWhiteSpace(cadenaConexion))
 {
     throw new InvalidOperationException(
-        "Falta la cadena de conexión DefaultConnection.");
+        "Falta la variable de entorno DB_CONNECTION_STRING en .env");
 }
 
 builder.Services.AddCors(opciones =>
 {
-    opciones.AddPolicy("FrontendLocal", politica =>
+    opciones.AddPolicy("PermitirTodo", politica =>
     {
         politica
-            .WithOrigins(
-                "http://127.0.0.1:5500",
-                "http://localhost:5500")
+            .AllowAnyOrigin()
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
@@ -57,7 +53,7 @@ builder.Services.AddControllers()
             return new ObjectResult(new
             {
                 estado = 422,
-                mensaje = "Datos inválidos.",
+                mensaje = "Datos invÃ¡lidos.",
                 errores
             })
             {
@@ -71,44 +67,91 @@ builder.Services.AddOpenApi();
 builder.Services.AddSwaggerGen();
 
 builder.Services.AddScoped<ILineaInvestigacionRepositorio>(
-    _ => new RepositorioLineaInvestigacionSqlServer(
-        cadenaConexion));
+    _ => new RepositorioLineaInvestigacionSqlServer(cadenaConexion));
 
 builder.Services.AddScoped<
     ILineaInvestigacionServicio,
     ServicioLineaInvestigacion>();
 
 builder.Services.AddScoped<IAreaConocimientoRepositorio>(
-    _ => new RepositorioAreaConocimientoSqlServer(
-        cadenaConexion));
+    _ => new RepositorioAreaConocimientoSqlServer(cadenaConexion));
 
 builder.Services.AddScoped<
     IAreaConocimientoServicio,
     ServicioAreaConocimiento>();
 
 builder.Services.AddScoped<ITerminoClaveRepositorio>(
-    _ => new RepositorioTerminoClaveSqlServer(
-        cadenaConexion));
+    _ => new RepositorioTerminoClaveSqlServer(cadenaConexion));
 
 builder.Services.AddScoped<
     ITerminoClaveServicio,
     ServicioTerminoClave>();
 
 builder.Services.AddScoped<IProgramaRepositorio>(
-    _ => new RepositorioProgramaSqlServer(
-        cadenaConexion));
+    _ => new RepositorioProgramaSqlServer(cadenaConexion));
 
 builder.Services.AddScoped<
     IProgramaServicio,
     ServicioPrograma>();
 
 builder.Services.AddScoped<IRedRepositorio>(
-    _ => new RepositorioRedSqlServer(
-        cadenaConexion));
+    _ => new RepositorioRedSqlServer(cadenaConexion));
 
 builder.Services.AddScoped<
     IRedServicio,
     ServicioRed>();
+
+// V2 - Entidad CorazÃ³n y Tablas 1:N Directas
+builder.Services.AddScoped<IDocenteRepositorio>(
+    _ => new RepositorioDocenteSqlServer(cadenaConexion));
+builder.Services.AddScoped<
+    IDocenteServicio,
+    ServicioDocente>();
+
+builder.Services.AddScoped<IEvaluacionDocenteRepositorio>(
+    _ => new RepositorioEvaluacionDocenteSqlServer(cadenaConexion));
+builder.Services.AddScoped<
+    IEvaluacionDocenteServicio,
+    ServicioEvaluacionDocente>();
+
+builder.Services.AddScoped<IReconocimientoRepositorio>(
+    _ => new RepositorioReconocimientoSqlServer(cadenaConexion));
+builder.Services.AddScoped<
+    IReconocimientoServicio,
+    ServicioReconocimiento>();
+
+builder.Services.AddScoped<IExperieciaRepositorio>(
+    _ => new RepositorioExperieciaSqlServer(cadenaConexion));
+builder.Services.AddScoped<
+    IExperieciaServicio,
+    ServicioExperiecia>();
+
+// V2 - Fase 2: estudios_realizados
+builder.Services.AddScoped<IEstudiosRealizadosRepositorio>(
+    _ => new RepositorioEstudiosRealizadosSqlServer(cadenaConexion));
+builder.Services.AddScoped<
+    IEstudiosRealizadosServicio,
+    ServicioEstudiosRealizados>();
+
+// V2 - Fase 3: apoyo_profesoral y beca (1:1)
+builder.Services.AddScoped<IApoyoProfesoralRepositorio>(
+    _ => new RepositorioApoyoProfesoralSqlServer(cadenaConexion));
+builder.Services.AddScoped<
+    IApoyoProfesoralServicio,
+    ServicioApoyoProfesoral>();
+
+builder.Services.AddScoped<IBecaRepositorio>(
+    _ => new RepositorioBecaSqlServer(cadenaConexion));
+builder.Services.AddScoped<
+    IBecaServicio,
+    ServicioBeca>();
+
+// V2 - Fase 4: estudio_ac (N:M, PK compuesta, area_conocimiento VARCHAR(10))
+builder.Services.AddScoped<IEstudioAcRepositorio>(
+    _ => new RepositorioEstudioAcSqlServer(cadenaConexion));
+builder.Services.AddScoped<
+    IEstudioAcServicio,
+    ServicioEstudioAc>();
 
 var app = builder.Build();
 
@@ -124,7 +167,7 @@ app.UseExceptionHandler(configuracion =>
         {
             contexto.Response.StatusCode =
                 StatusCodes.Status404NotFound;
-                contexto.Response.ContentType = "application/json";
+            contexto.Response.ContentType = "application/json";
 
             await contexto.Response.WriteAsJsonAsync(new
             {
@@ -139,7 +182,7 @@ app.UseExceptionHandler(configuracion =>
         {
             contexto.Response.StatusCode =
                 StatusCodes.Status400BadRequest;
-                contexto.Response.ContentType = "application/json";
+            contexto.Response.ContentType = "application/json";
 
             await contexto.Response.WriteAsJsonAsync(new
             {
@@ -150,14 +193,29 @@ app.UseExceptionHandler(configuracion =>
             return;
         }
 
+        if (excepcion is SqlException sqlEx && sqlEx.Number == 547)
+        {
+            contexto.Response.StatusCode =
+                StatusCodes.Status400BadRequest;
+            contexto.Response.ContentType = "application/json";
+
+            await contexto.Response.WriteAsJsonAsync(new
+            {
+                estado = 400,
+                mensaje = "ViolaciÃ³n de integridad referencial: la entidad forÃ¡nea especificada no existe o tiene registros relacionados."
+            });
+
+            return;
+        }
+
         contexto.Response.StatusCode =
             StatusCodes.Status500InternalServerError;
-            contexto.Response.ContentType = "application/json";
+        contexto.Response.ContentType = "application/json";
 
         await contexto.Response.WriteAsJsonAsync(new
         {
             estado = 500,
-            mensaje = "Ocurrió un error interno."
+            mensaje = "OcurriÃ³ un error interno."
         });
     });
 });
@@ -170,15 +228,21 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.MapGet("/", () => Results.Json(new
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
+app.MapGet("/api", () => Results.Json(new
 {
-    mensaje = "API Gestión Profesoral funcionando",
+    mensaje = "API GestiÃ³n Profesoral funcionando",
     version = "v1",
+    frontend = "http://localhost:5156/index.html",
     contratos =
         "docs/spec_kit/versiones/v1_gestion_profesoral/6_contracts.md"
 }));
 
-app.UseCors("FrontendLocal");
+app.MapGet("/", () => Results.Redirect("/index.html"));
+
+app.UseCors("PermitirTodo");
 
 app.MapControllers();
 
