@@ -124,6 +124,13 @@ builder.Services.AddScoped<
     IExperieciaServicio,
     ServicioExperiecia>();
 
+// V2 - Fase 2: estudios_realizados
+builder.Services.AddScoped<IEstudiosRealizadosRepositorio>(
+    _ => new RepositorioEstudiosRealizadosSqlServer(cadenaConexion));
+builder.Services.AddScoped<
+    IEstudiosRealizadosServicio,
+    ServicioEstudiosRealizados>();
+
 var app = builder.Build();
 
 app.UseExceptionHandler(configuracion =>
