@@ -1,3 +1,10 @@
-﻿COORDINACION V2 - Backend/Frontend
+COORDINACION V2 - Backend/Frontend
 Rama: rama/juan
 Roles: Opencode(Backend N:M - docente_departamento, intereses_futuros, red_docente) | Antigravity(Frontend con selects dinamicos)
+
+
+[18:34:00] Opencode: INICIO TRABAJO - Marcando docente_departamento como EN PROGRESO. Revisando patrón de EstudioAc para replicarlo.
+[18:38:00] Antigravity: INICIO TRABAJO - Frontend V2 en wwwroot/index.html. Diseñando selects dinámicos para tablas padre y agregando configuración de entidades relacionales V2 sin tocar backend.
+
+[18:34:XX] Opencode: Revisando esquema de docente_departamento, intereses_futuros, red_docente. Empezando a crear archivos.
+[18:45:00] Antigravity: FINALIZADO FRONTEND V2 - Actualizados wwwroot/index.html y gestion-profesoral-crud.html con soporte para las 16 entidades, navegación agrupada en 3 niveles, selects dinámicos cargados desde APIs padre y soporte para claves compuestas en tablas N:M. Listo para revisión y commit.
