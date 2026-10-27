@@ -131,6 +131,19 @@ builder.Services.AddScoped<
     IEstudiosRealizadosServicio,
     ServicioEstudiosRealizados>();
 
+// V2 - Fase 3: apoyo_profesoral y beca (1:1)
+builder.Services.AddScoped<IApoyoProfesoralRepositorio>(
+    _ => new RepositorioApoyoProfesoralSqlServer(cadenaConexion));
+builder.Services.AddScoped<
+    IApoyoProfesoralServicio,
+    ServicioApoyoProfesoral>();
+
+builder.Services.AddScoped<IBecaRepositorio>(
+    _ => new RepositorioBecaSqlServer(cadenaConexion));
+builder.Services.AddScoped<
+    IBecaServicio,
+    ServicioBeca>();
+
 var app = builder.Build();
 
 app.UseExceptionHandler(configuracion =>
