@@ -153,6 +153,13 @@ builder.Services.AddScoped<
     IEstudioAcServicio,
     ServicioEstudioAc>();
 
+builder.Services.AddScoped<IDocenteDepartamentoRepositorio>(_ => new RepositorioDocenteDepartamentoSqlServer(cadenaConexion));
+builder.Services.AddScoped<IDocenteDepartamentoServicio, ServicioDocenteDepartamento>();
+builder.Services.AddScoped<IInteresesFuturosRepositorio>(_ => new RepositorioInteresesFuturosSqlServer(cadenaConexion));
+builder.Services.AddScoped<IInteresesFuturosServicio, ServicioInteresesFuturos>();
+builder.Services.AddScoped<IRedDocenteRepositorio>(_ => new RepositorioRedDocenteSqlServer(cadenaConexion));
+builder.Services.AddScoped<IRedDocenteServicio, ServicioRedDocente>();
+
 var app = builder.Build();
 
 app.UseExceptionHandler(configuracion =>
