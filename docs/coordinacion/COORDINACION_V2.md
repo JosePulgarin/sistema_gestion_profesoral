@@ -13,3 +13,4 @@ Roles: Opencode(Backend N:M - docente_departamento, intereses_futuros, red_docen
 [19:03:00] Opencode: COMPLETADO BLOQUE BACKEND - Implementados modelos, peticiones, repositorios, servicios, controladores y DI para docente_departamento, intereses_futuros, red_docente. Commit 0772ab1, pusheado a origin/rama/juan. Build limpio. Listo para integración con frontend.
 
 [19:08:00] Opencode: SEPARADOS EN 3 COMMITS - 1) modelos/peticiones (e7bdcb0), 2) repositorios/servicios con validaciones (d1db994), 3) controladores/DI/coordinación (dcfbea4). Push pendiente (--force-with-lease). Build limpio. Revisar integración con frontend.
+[19:28:00] Antigravity: AJUSTE DE SDK Y BUILD - TargetFramework ajustado a net9.0 en ApiGestionProfesoral.csproj para compatibilidad con el SDK local. 'dotnet build' completado con 0 errores y 0 advertencias. Solución lista para correr con 'dotnet run'.
