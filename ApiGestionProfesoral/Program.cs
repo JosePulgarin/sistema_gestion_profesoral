@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using ApiGestionProfesoral.Excepciones;
 using ApiGestionProfesoral.Repositorios;
 using ApiGestionProfesoral.Servicios;
@@ -53,7 +53,7 @@ builder.Services.AddControllers()
             return new ObjectResult(new
             {
                 estado = 422,
-                mensaje = "Datos inválidos.",
+                mensaje = "Datos invÃ¡lidos.",
                 errores
             })
             {
@@ -63,6 +63,8 @@ builder.Services.AddControllers()
     });
 
 builder.Services.AddOpenApi();
+
+builder.Services.AddSwaggerGen();
 
 builder.Services.AddScoped<ILineaInvestigacionRepositorio>(
     _ => new RepositorioLineaInvestigacionSqlServer(cadenaConexion));
@@ -99,7 +101,7 @@ builder.Services.AddScoped<
     IRedServicio,
     ServicioRed>();
 
-// V2 - Entidad Corazón y Tablas 1:N Directas
+// V2 - Entidad CorazÃ³n y Tablas 1:N Directas
 builder.Services.AddScoped<IDocenteRepositorio>(
     _ => new RepositorioDocenteSqlServer(cadenaConexion));
 builder.Services.AddScoped<
@@ -151,6 +153,13 @@ builder.Services.AddScoped<
     IEstudioAcServicio,
     ServicioEstudioAc>();
 
+builder.Services.AddScoped<IDocenteDepartamentoRepositorio>(_ => new RepositorioDocenteDepartamentoSqlServer(cadenaConexion));
+builder.Services.AddScoped<IDocenteDepartamentoServicio, ServicioDocenteDepartamento>();
+builder.Services.AddScoped<IInteresesFuturosRepositorio>(_ => new RepositorioInteresesFuturosSqlServer(cadenaConexion));
+builder.Services.AddScoped<IInteresesFuturosServicio, ServicioInteresesFuturos>();
+builder.Services.AddScoped<IRedDocenteRepositorio>(_ => new RepositorioRedDocenteSqlServer(cadenaConexion));
+builder.Services.AddScoped<IRedDocenteServicio, ServicioRedDocente>();
+
 var app = builder.Build();
 
 app.UseExceptionHandler(configuracion =>
@@ -200,7 +209,7 @@ app.UseExceptionHandler(configuracion =>
             await contexto.Response.WriteAsJsonAsync(new
             {
                 estado = 400,
-                mensaje = "Violación de integridad referencial: la entidad foránea especificada no existe o tiene registros relacionados."
+                mensaje = "ViolaciÃ³n de integridad referencial: la entidad forÃ¡nea especificada no existe o tiene registros relacionados."
             });
 
             return;
@@ -213,7 +222,7 @@ app.UseExceptionHandler(configuracion =>
         await contexto.Response.WriteAsJsonAsync(new
         {
             estado = 500,
-            mensaje = "Ocurrió un error interno."
+            mensaje = "OcurriÃ³ un error interno."
         });
     });
 });
@@ -221,6 +230,9 @@ app.UseExceptionHandler(configuracion =>
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+
+    app.UseSwagger();
+    app.UseSwaggerUI();
 }
 
 app.UseDefaultFiles();
@@ -228,7 +240,7 @@ app.UseStaticFiles();
 
 app.MapGet("/api", () => Results.Json(new
 {
-    mensaje = "API Gestión Profesoral funcionando",
+    mensaje = "API GestiÃ³n Profesoral funcionando",
     version = "v1",
     frontend = "http://localhost:5156/index.html",
     contratos =
