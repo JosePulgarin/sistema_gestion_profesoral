@@ -1,15 +1,15 @@
 @ApiGestionProfesoral_HostAddress = http://localhost:5156
 
 # =============================================================================
-# Kit de pruebas V1 - Módulo Gestión Profesoral
-# 30 endpoints (6 rutas x 5 entidades) segun 6_contracts.md
+# Kit de pruebas V1 y V2 - Módulo Gestión Profesoral (16 Entidades)
+# Cobertura completa: 5 catálogos V1 + 11 tablas con FK V2 segun 6_contracts.md
 # Ejecutar con la API corriendo: dotnet run --launch-profile http
 # =============================================================================
 
 # Diagnóstico ----------------------------------------------------------------
-GET {{ApiGestionProfesoral_HostAddress}}/
+GET {{ApiGestionProfesoral_HostAddress}}/api
 Accept: application/json
-# Esperado: 200 {"mensaje","version","contratos"}
+# Esperado: 200 {"mensaje","version":"v2","frontend","contratos"}
 
 ###
 
@@ -483,6 +483,384 @@ Content-Type: application/json
   "fecha_inicio": "2020-01-15",
   "fecha_fin": null,
   "docente": 71223344
+}
+
+###
+
+# =============================================================================
+# V2 DÍA 2 (CRISTIAN) - Submódulo Académico, Relaciones 1:1 y Puente N:M
+# =============================================================================
+
+# =============================================================================
+# 10. estudios_realizados (clave: id INT enviada por el cliente)
+# =============================================================================
+
+# GET lista -> 200
+GET {{ApiGestionProfesoral_HostAddress}}/api/estudios_realizados
+Accept: application/json
+
+###
+
+# GET por id -> 200 o 404
+GET {{ApiGestionProfesoral_HostAddress}}/api/estudios_realizados/501
+Accept: application/json
+
+###
+
+# POST -> 201 o 400 (docente inexistente) o 422
+POST {{ApiGestionProfesoral_HostAddress}}/api/estudios_realizados
+Content-Type: application/json
+
+{
+  "id": 501,
+  "titulo": "Maestría en TI y Gestión de Software",
+  "universidad": "ITM",
+  "fecha": "2020-11-20",
+  "tipo": "Maestría",
+  "ciudad": "Medellín",
+  "docente": 71223344,
+  "ins_acreditada": 1,
+  "metodologia": "Presencial",
+  "perfil_egresado": "Líder de arquitectura y gestión tecnológica.",
+  "pais": "Colombia"
+}
+
+###
+
+# PUT -> 200 o 404 o 422
+PUT {{ApiGestionProfesoral_HostAddress}}/api/estudios_realizados/501
+Content-Type: application/json
+
+{
+  "titulo": "Maestría en Ingeniería de Software Avanzada",
+  "universidad": "ITM",
+  "fecha": "2020-11-20",
+  "tipo": "Maestría",
+  "ciudad": "Medellín",
+  "docente": 71223344,
+  "ins_acreditada": 1,
+  "metodologia": "Presencial",
+  "perfil_egresado": "Investigador en ingeniería y aseguramiento de software.",
+  "pais": "Colombia"
+}
+
+###
+
+# PATCH -> 200 o 400 o 404
+PATCH {{ApiGestionProfesoral_HostAddress}}/api/estudios_realizados/501
+Content-Type: application/json
+
+{
+  "metodologia": "Híbrida"
+}
+
+###
+
+# DELETE -> 204 o 404
+DELETE {{ApiGestionProfesoral_HostAddress}}/api/estudios_realizados/501
+Accept: application/json
+
+###
+
+# =============================================================================
+# 11. apoyo_profesoral (relación 1:1; clave: estudios INT PK/FK)
+# =============================================================================
+
+# GET lista -> 200
+GET {{ApiGestionProfesoral_HostAddress}}/api/apoyo_profesoral
+Accept: application/json
+
+###
+
+# GET por estudios -> 200 o 404
+GET {{ApiGestionProfesoral_HostAddress}}/api/apoyo_profesoral/501
+Accept: application/json
+
+###
+
+# POST -> 201 o 400 (estudio no existe o ya tiene apoyo) o 422
+POST {{ApiGestionProfesoral_HostAddress}}/api/apoyo_profesoral
+Content-Type: application/json
+
+{
+  "estudios": 501,
+  "con_apoyo": 1,
+  "institucion": "ITM",
+  "tipo": "Comisión de Estudios"
+}
+
+###
+
+# PUT -> 200 o 404 o 422
+PUT {{ApiGestionProfesoral_HostAddress}}/api/apoyo_profesoral/501
+Content-Type: application/json
+
+{
+  "con_apoyo": 1,
+  "institucion": "ITM - Vicerrectoría de Investigación",
+  "tipo": "Comisión Remunerada"
+}
+
+###
+
+# PATCH -> 200 o 400 o 404
+PATCH {{ApiGestionProfesoral_HostAddress}}/api/apoyo_profesoral/501
+Content-Type: application/json
+
+{
+  "tipo": "Apoyo Económico Parcial"
+}
+
+###
+
+# DELETE -> 204 o 404
+DELETE {{ApiGestionProfesoral_HostAddress}}/api/apoyo_profesoral/501
+Accept: application/json
+
+###
+
+# =============================================================================
+# 12. beca (relación 1:1; clave: estudios INT PK/FK)
+# =============================================================================
+
+# GET lista -> 200
+GET {{ApiGestionProfesoral_HostAddress}}/api/beca
+Accept: application/json
+
+###
+
+# GET por estudios -> 200 o 404
+GET {{ApiGestionProfesoral_HostAddress}}/api/beca/501
+Accept: application/json
+
+###
+
+# POST -> 201 o 400 (estudio no existe o ya tiene beca) o 422
+POST {{ApiGestionProfesoral_HostAddress}}/api/beca
+Content-Type: application/json
+
+{
+  "estudios": 501,
+  "tipo": "Beca de Maestría Nacional",
+  "institucion": "Sapiencia Medellín",
+  "fecha_inicio": "2018-02-01",
+  "fecha_fin": "2020-11-20"
+}
+
+###
+
+# PUT -> 200 o 404 o 422
+PUT {{ApiGestionProfesoral_HostAddress}}/api/beca/501
+Content-Type: application/json
+
+{
+  "tipo": "Beca Excelencia de Maestría",
+  "institucion": "Sapiencia Medellín - Alcaldía",
+  "fecha_inicio": "2018-02-01",
+  "fecha_fin": "2020-11-20"
+}
+
+###
+
+# PATCH -> 200 o 400 o 404
+PATCH {{ApiGestionProfesoral_HostAddress}}/api/beca/501
+Content-Type: application/json
+
+{
+  "tipo": "Beca Total de Posgrado"
+}
+
+###
+
+# DELETE -> 204 o 404
+DELETE {{ApiGestionProfesoral_HostAddress}}/api/beca/501
+Accept: application/json
+
+###
+
+# =============================================================================
+# 13. estudio_ac (puente N:M; clave: estudio INT, area_conocimiento VARCHAR(10))
+# =============================================================================
+
+# GET lista -> 200
+GET {{ApiGestionProfesoral_HostAddress}}/api/estudio_ac
+Accept: application/json
+
+###
+
+# GET por clave compuesta -> 200 o 404
+GET {{ApiGestionProfesoral_HostAddress}}/api/estudio_ac/501/1A01
+Accept: application/json
+
+###
+
+# POST -> 201 o 400 o 422
+POST {{ApiGestionProfesoral_HostAddress}}/api/estudio_ac
+Content-Type: application/json
+
+{
+  "estudio": 501,
+  "area_conocimiento": "1A01"
+}
+
+###
+
+# DELETE por clave compuesta -> 204 o 404
+DELETE {{ApiGestionProfesoral_HostAddress}}/api/estudio_ac/501/1A01
+Accept: application/json
+
+###
+
+# =============================================================================
+# V2 DÍA 3 (JUAN) - Tablas Puente N:M con Claves Compuestas
+# =============================================================================
+
+# =============================================================================
+# 14. docente_departamento (puente N:M; clave: docente INT, departamento INT)
+# =============================================================================
+
+# GET lista -> 200
+GET {{ApiGestionProfesoral_HostAddress}}/api/docente_departamento
+Accept: application/json
+
+###
+
+# GET por clave compuesta -> 200 o 404
+GET {{ApiGestionProfesoral_HostAddress}}/api/docente_departamento/71223344/1
+Accept: application/json
+
+###
+
+# POST -> 201 o 400 o 422
+POST {{ApiGestionProfesoral_HostAddress}}/api/docente_departamento
+Content-Type: application/json
+
+{
+  "docente": 71223344,
+  "departamento": 1,
+  "dedicacion": "Tiempo Completo",
+  "modalidad": "Presencial",
+  "fecha_ingreso": "2019-02-01",
+  "fecha_salida": null
+}
+
+###
+
+# PATCH por clave compuesta -> 200 o 400 o 404
+PATCH {{ApiGestionProfesoral_HostAddress}}/api/docente_departamento/71223344/1
+Content-Type: application/json
+
+{
+  "dedicacion": "Medio Tiempo"
+}
+
+###
+
+# DELETE por clave compuesta -> 204 o 404
+DELETE {{ApiGestionProfesoral_HostAddress}}/api/docente_departamento/71223344/1
+Accept: application/json
+
+###
+
+# =============================================================================
+# 15. intereses_futuros (puente N:M; clave: docente INT, termino_clave VARCHAR(30))
+# =============================================================================
+
+# GET lista -> 200
+GET {{ApiGestionProfesoral_HostAddress}}/api/intereses_futuros
+Accept: application/json
+
+###
+
+# GET por clave compuesta -> 200 o 404
+GET {{ApiGestionProfesoral_HostAddress}}/api/intereses_futuros/71223344/algoritmo
+Accept: application/json
+
+###
+
+# POST -> 201 o 400 o 422
+POST {{ApiGestionProfesoral_HostAddress}}/api/intereses_futuros
+Content-Type: application/json
+
+{
+  "docente": 71223344,
+  "termino_clave": "algoritmo"
+}
+
+###
+
+# DELETE por clave compuesta -> 204 o 404
+DELETE {{ApiGestionProfesoral_HostAddress}}/api/intereses_futuros/71223344/algoritmo
+Accept: application/json
+
+###
+
+# =============================================================================
+# 16. red_docente (puente N:M; clave: red INT, docente INT)
+# =============================================================================
+
+# GET lista -> 200
+GET {{ApiGestionProfesoral_HostAddress}}/api/red_docente
+Accept: application/json
+
+###
+
+# GET por clave compuesta -> 200 o 404
+GET {{ApiGestionProfesoral_HostAddress}}/api/red_docente/1/71223344
+Accept: application/json
+
+###
+
+# POST -> 201 o 400 o 422
+POST {{ApiGestionProfesoral_HostAddress}}/api/red_docente
+Content-Type: application/json
+
+{
+  "red": 1,
+  "docente": 71223344,
+  "fecha_inicio": "2021-03-10",
+  "fecha_fin": null,
+  "act_destacadas": "Ponente en el simposio iberoamericano de software."
+}
+
+###
+
+# PATCH por clave compuesta -> 200 o 400 o 404
+PATCH {{ApiGestionProfesoral_HostAddress}}/api/red_docente/1/71223344
+Content-Type: application/json
+
+{
+  "act_destacadas": "Coordinador temático y ponente internacional."
+}
+
+###
+
+# DELETE por clave compuesta -> 204 o 404
+DELETE {{ApiGestionProfesoral_HostAddress}}/api/red_docente/1/71223344
+Accept: application/json
+
+###
+
+# =============================================================================
+# 17. Verificación de Violación de Integridad Referencial (Error 400 FK)
+# =============================================================================
+
+# Intento de crear estudio para docente inexistente -> Esperado: 400 Bad Request
+POST {{ApiGestionProfesoral_HostAddress}}/api/estudios_realizados
+Content-Type: application/json
+
+{
+  "id": 9999,
+  "titulo": "Estudio Fantasma",
+  "universidad": "Universidad Inexistente",
+  "fecha": "2024-01-01",
+  "tipo": "Pregrado",
+  "ciudad": "Medellín",
+  "docente": 99999999,
+  "ins_acreditada": 1,
+  "metodologia": "Virtual",
+  "perfil_egresado": "Test FK",
+  "pais": "Colombia"
 }
 
 ###

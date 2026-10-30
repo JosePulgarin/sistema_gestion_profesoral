@@ -412,10 +412,10 @@
         label: 'Estudios Realizados',
         endpoint: '/api/estudios_realizados',
         key: 'id',
-        keyEditableOnCreate: false,
+        keyEditableOnCreate: true,
         headers: ['id','titulo','universidad','fecha','tipo','ciudad','pais','docente'],
         fields: [
-          { name: 'id', label: 'ID', type: 'number', readonly: true },
+          { name: 'id', label: 'ID (PK)', type: 'number', required: true },
           { name: 'docente', label: 'Docente (FK)', type: 'select', required: true,
             parent: 'docente', valueKey: 'cedula',
             displayFn: d => `${d.cedula} - ${d.nombres} ${d.apellidos}` },
@@ -647,7 +647,7 @@
         return parentCache[parentEntityKey];
       } catch (err) {
         console.warn(`No se pudieron cargar opciones padre para ${parentEntityKey}:`, err);
-        return [];
+        return null;
       }
     }
 
@@ -690,10 +690,15 @@
             loadParentOptions(field.parent).then(items => {
               input.innerHTML = '';
               input.appendChild(defaultOpt);
-              if (!items || items.length === 0) {
+              if (items === null) {
+                const errOpt = document.createElement('option');
+                errOpt.disabled = true;
+                errOpt.textContent = `(Error al cargar opciones desde ${entities[field.parent]?.label || field.parent})`;
+                input.appendChild(errOpt);
+              } else if (!items || items.length === 0) {
                 const emptyOpt = document.createElement('option');
                 emptyOpt.disabled = true;
-                emptyOpt.textContent = '(No hay registros activos disponibles en la tabla padre)';
+                emptyOpt.textContent = `(No hay registros activos en ${entities[field.parent]?.label || field.parent})`;
                 input.appendChild(emptyOpt);
               } else {
                 items.forEach(item => {
@@ -722,6 +727,10 @@
         
         if (state.mode === 'create' && field.name === config.key && !config.keyEditableOnCreate) {
           input.placeholder = 'Generado automáticamente';
+          input.readOnly = true;
+        }
+
+        if (state.mode === 'edit' && field.name === config.key) {
           input.readOnly = true;
         }
 

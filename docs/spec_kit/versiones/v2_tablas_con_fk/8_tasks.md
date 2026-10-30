@@ -49,43 +49,43 @@
 ---
 
 ## Fase 4 — Posta 2 (Cristian): Submódulo Académico y Manejo de Errores FK
-- [ ] Sincronizar cambios de `rama-jose` en `rama-cristian`.
-- [ ] **`estudios_realizados`**: Capas completas para títulos vinculados a `docente(cedula)`.
-- [ ] **`apoyo_profesoral`** (1:1): Capas completas con PK/FK `estudios`.
-- [ ] **`beca`** (1:1): Capas completas con PK/FK `estudios`.
-- [ ] **`estudio_ac`** (Puente N:M): Capas completas con PK compuesta `(estudio, area_conocimiento)` (`VARCHAR(10)`).
-- [ ] Configurar middleware o filtro de excepciones en `Program.cs` para traducir `SqlException` 547 a `400 Bad Request`.
-- [ ] Verificar compilación y pruebas de integridad referencial.
-- [ ] **Pase de estafeta a Juan (`rama/juan`)**: Commit y push en `rama-cristian`.
+- [x] Sincronizar cambios de `rama-jose` en `rama-cristian`.
+- [x] **`estudios_realizados`**: Capas completas para títulos vinculados a `docente(cedula)`.
+- [x] **`apoyo_profesoral`** (1:1): Capas completas con PK/FK `estudios`.
+- [x] **`beca`** (1:1): Capas completas con PK/FK `estudios`.
+- [x] **`estudio_ac`** (Puente N:M): Capas completas con PK compuesta `(estudio, area_conocimiento)` (`VARCHAR(10)`).
+- [x] Configurar middleware o filtro de excepciones en `Program.cs` para traducir `SqlException` 547 a `400 Bad Request`.
+- [x] Verificar compilación y pruebas de integridad referencial.
+- [x] **Pase de estafeta a Juan (`rama/juan`)**: Commit y push en `rama-cristian`.
 
 ---
 
 ## Fase 5 — Posta 3 (Juan): Tablas N:M Compuestas Restantes
-- [ ] Sincronizar cambios de `rama-cristian` en `rama/juan`.
-- [ ] **`docente_departamento`**: Capas con PK `(docente, departamento)` apuntando a `programa(id)`.
-- [ ] **`intereses_futuros`**: Capas con PK `(docente, termino_clave)` apuntando a `termino_clave(termino)`.
-- [ ] **`red_docente`**: Capas con PK `(red, docente)` apuntando a `red(idr)`.
-- [ ] Registrar dependencias en `Program.cs`.
-- [ ] Verificar compilación limpia de los 11 controladores.
+- [x] Sincronizar cambios de `rama-cristian` en `rama/juan`.
+- [x] **`docente_departamento`**: Capas con PK `(docente, departamento)` apuntando a `programa(id)`.
+- [x] **`intereses_futuros`**: Capas con PK `(docente, termino_clave)` apuntando a `termino_clave(termino)`.
+- [x] **`red_docente`**: Capas con PK `(red, docente)` apuntando a `red(idr)`.
+- [x] Registrar dependencias en `Program.cs`.
+- [x] Verificar compilación limpia de los 11 controladores.
 
 ---
 
 ## Fase 6 — Posta 3 (Juan): Frontend con Selectores Dinámicos
-- [ ] Actualizar navegación lateral en `ApiGestionProfesoral/wwwroot/index.html` para incluir las 11 entidades.
-- [ ] Sustituir campos de texto de claves foráneas por elementos `<select>` en los formularios.
-- [ ] Implementar la carga asíncrona (`fetch`) de opciones para:
+- [x] Actualizar navegación lateral en `ApiGestionProfesoral/wwwroot/index.html` para incluir las 11 entidades.
+- [x] Sustituir campos de texto de claves foráneas por elementos `<select>` en los formularios.
+- [x] Implementar la carga asíncrona (`fetch`) de opciones para:
   - Select de docentes.
   - Select de líneas de investigación.
   - Select de programas académicos.
   - Select de redes.
   - Select de áreas de conocimiento.
   - Select de estudios realizados.
-- [ ] Validar experiencia de usuario y feedback visual ante errores 400/422.
+- [x] Validar experiencia de usuario y feedback visual ante errores 400/422.
 
 ---
 
 ## Fase 7 — Posta 3 (Juan): Regresión, Cierre y Tag v2
-- [ ] Ejecutar la suite de regresión completa de la V1 (5 tablas operando sin regresión).
-- [ ] Ejecutar el smoke test completo de la V2 (11 tablas creadas, leídas y borradas lógicamente).
-- [ ] Validar la lista de chequeo final en `9_checklist.md`.
-- [ ] Crear Pull Request a `main`, fusionar y crear el **tag `v2`**.
+- [x] Ejecutar la suite de regresión completa de la V1 (5 tablas operando sin regresión).
+- [x] Ejecutar el smoke test completo de la V2 (11 tablas creadas, leídas y borradas lógicamente).
+- [x] Validar la lista de chequeo final en `9_checklist.md`.
+- [x] Crear Pull Request a `main`, fusionar y crear el **tag `v2`**.

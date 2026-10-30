@@ -1,7 +1,7 @@
 # Especificación Versión 2 (v2): Tablas Relacionales con Claves Foráneas
 
 > **Módulo:** Gestión Profesoral  
-> **Estado:** En curso  
+> **Estado:** Cerrada (tag v2)  
 > **Metodología:** Spec-Driven Development (SDD)  
 
 ---
@@ -54,11 +54,11 @@ Para preservar la disciplina de desarrollo y acotar el riesgo, queda estrictamen
 
 Para declarar la V2 terminada, aprobar la compuerta final y generar el tag `v2` en `main`, el software debe satisfacer:
 
-- [ ] **11 Endpoints REST Específicos:** Cada una de las 11 entidades tiene su controlador propio (`/api/docente`, `/api/estudios_realizados`, etc.). No existen rutas comodín ni controladores genéricos.
-- [ ] **Soporte de Claves Compuestas:** Las operaciones individuales sobre tablas intermedias admiten sus identificadores en la URL (p. ej., `GET /api/docente-departamento/{docente}/{departamento}`).
-- [ ] **Integridad Referencial Controlada:** Si un cliente envía una FK inexistente (p. ej., un estudio para un docente no registrado), la API captura el error del motor y responde con un código semántico `400 Bad Request` indicando la violación de clave foránea de forma comprensible.
-- [ ] **Borrado Lógico Estricto:** Toda eliminación ejecuta `UPDATE tabla SET activo = 0` y responde `204 No Content`. Las listas `GET` excluyen inactivos y el `GET` individual sobre un registro inactivo responde `404 Not Found`.
-- [ ] **Frontend con Selectores Dinámicos:** En la interfaz de usuario, ningún campo que sea clave foránea se ingresa mediante texto libre. Todos los formularios emplean desplegables `<select>` alimentados asíncronamente desde los endpoints de la API.
-- [ ] **No Regresión de la V1:** La suite de pruebas de las 5 entidades maestras de la V1 continúa ejecutándose al 100% con éxito.
-- [ ] **Compilación sin Errores:** La solución compila limpiamente (`dotnet build ApiGestionProfesoral/ApiGestionProfesoral.csproj` con 0 errores).
-- [ ] **Cero Credenciales Expuestas:** No se incluyen cadenas de conexión ni contraseñas en el código fuente. Se utiliza `.env` ignorado por Git y documentado con `.env.example`.
+- [x] **11 Endpoints REST Específicos:** Cada una de las 11 entidades tiene su controlador propio (`/api/docente`, `/api/estudios_realizados`, etc.). No existen rutas comodín ni controladores genéricos.
+- [x] **Soporte de Claves Compuestas:** Las operaciones individuales sobre tablas intermedias admiten sus identificadores en la URL (p. ej., `GET /api/docente_departamento/{docente}/{departamento}`).
+- [x] **Integridad Referencial Controlada:** Si un cliente envía una FK inexistente (p. ej., un estudio para un docente no registrado), la API captura el error del motor y responde con un código semántico `400 Bad Request` indicando la violación de clave foránea de forma comprensible.
+- [x] **Borrado Lógico Estricto:** Toda eliminación ejecuta `UPDATE tabla SET activo = 0` y responde `204 No Content`. Las listas `GET` excluyen inactivos y el `GET` individual sobre un registro inactivo responde `404 Not Found`.
+- [x] **Frontend con Selectores Dinámicos:** En la interfaz de usuario, ningún campo que sea clave foránea se ingresa mediante texto libre. Todos los formularios emplean desplegables `<select>` alimentados asíncronamente desde los endpoints de la API.
+- [x] **No Regresión de la V1:** La suite de pruebas de las 5 entidades maestras de la V1 continúa ejecutándose al 100% con éxito.
+- [x] **Compilación sin Errores:** La solución compila limpiamente (`dotnet build ApiGestionProfesoral/ApiGestionProfesoral.csproj` con 0 errores).
+- [x] **Cero Credenciales Expuestas:** No se incluyen cadenas de conexión ni contraseñas en el código fuente. Se utiliza `.env` ignorado por Git y documentado con `.env.example`.
