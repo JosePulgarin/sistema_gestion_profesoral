@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using ApiGestionProfesoral.Excepciones;
 using ApiGestionProfesoral.Repositorios;
 using ApiGestionProfesoral.Servicios;
@@ -53,7 +53,7 @@ builder.Services.AddControllers()
             return new ObjectResult(new
             {
                 estado = 422,
-                mensaje = "Datos invÃ¡lidos.",
+                mensaje = "Datos inválidos.",
                 errores
             })
             {
@@ -101,7 +101,7 @@ builder.Services.AddScoped<
     IRedServicio,
     ServicioRed>();
 
-// V2 - Entidad CorazÃ³n y Tablas 1:N Directas
+// V2 - Entidad Corazón y Tablas 1:N Directas
 builder.Services.AddScoped<IDocenteRepositorio>(
     _ => new RepositorioDocenteSqlServer(cadenaConexion));
 builder.Services.AddScoped<
@@ -209,7 +209,7 @@ app.UseExceptionHandler(configuracion =>
             await contexto.Response.WriteAsJsonAsync(new
             {
                 estado = 400,
-                mensaje = "ViolaciÃ³n de integridad referencial: la entidad forÃ¡nea especificada no existe o tiene registros relacionados."
+                mensaje = "Violación de integridad referencial: la entidad foránea especificada no existe o tiene registros relacionados."
             });
 
             return;
@@ -222,7 +222,7 @@ app.UseExceptionHandler(configuracion =>
         await contexto.Response.WriteAsJsonAsync(new
         {
             estado = 500,
-            mensaje = "OcurriÃ³ un error interno."
+            mensaje = "Ocurrió un error interno."
         });
     });
 });
@@ -240,11 +240,11 @@ app.UseStaticFiles();
 
 app.MapGet("/api", () => Results.Json(new
 {
-    mensaje = "API GestiÃ³n Profesoral funcionando",
-    version = "v1",
+    mensaje = "API Gestión Profesoral funcionando",
+    version = "v2",
     frontend = "http://localhost:5156/index.html",
     contratos =
-        "docs/spec_kit/versiones/v1_gestion_profesoral/6_contracts.md"
+        "docs/spec_kit/versiones/v2_tablas_con_fk/6_contracts.md"
 }));
 
 app.MapGet("/", () => Results.Redirect("/index.html"));

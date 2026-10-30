@@ -113,26 +113,26 @@ Implementar la versión 2 del módulo de **Gestión Profesoral**, incorporando e
 ### Objetivos Específicos
 
 #### 1. Especificación y Metodología (Spec Kit v2)
-* [ ] Redactar el spec kit completo de la versión en `docs/spec_kit/versiones/v2_tablas_con_fk/` (documentos del 2 al 8) antes de programar.
-* [ ] Actualizar `0_mapa_versiones.md` reflejando el cierre de la v1 y el estado en curso de la v2.
-* [ ] Aprobar la compuerta 3 validando todos los criterios en `9_checklist.md`.
-* [ ] Mantener la exclusión deliberada de seguridad y usuarios (YAGNI: cero JWT en v2).
+* [x] Redactar el spec kit completo de la versión en `docs/spec_kit/versiones/v2_tablas_con_fk/` (documentos del 2 al 8) antes de programar.
+* [x] Actualizar `0_mapa_versiones.md` reflejando el cierre de la v1 y el estado en curso de la v2.
+* [x] Aprobar la compuerta 3 validando todos los criterios en `9_checklist.md`.
+* [x] Mantener la exclusión deliberada de seguridad y usuarios (YAGNI: cero JWT en v2).
 
 #### 2. Backend (API REST)
-* [ ] Construir los modelos, peticiones de validación, interfaces, servicios y repositorios específicos para las 11 tablas con FK.
-* [ ] Implementar los controladores REST específicos para cada una de las 11 entidades (rutas tipo `/api/docente`, `/api/estudios-realizados`, etc.; nada de rutas genéricas).
-* [ ] Soportar rutas y operaciones para entidades con claves compuestas (p. ej. `DELETE /api/docente-departamento/{docente}/{departamento}`).
-* [ ] Gestionar las excepciones de clave foránea de la base de datos traduciéndolas a respuestas HTTP claras (400/422).
-* [ ] Mantener el borrado lógico en las entidades que corresponda, filtrando registros inactivos en las consultas.
+* [x] Construir los modelos, peticiones de validación, interfaces, servicios y repositorios específicos para las 11 tablas con FK.
+* [x] Implementar los controladores REST específicos para cada una de las 11 entidades (rutas tipo `/api/docente`, `/api/estudios_realizados`, etc.; nada de rutas genéricas).
+* [x] Soportar rutas y operaciones para entidades con claves compuestas (p. ej. `DELETE /api/docente_departamento/{docente}/{departamento}`).
+* [x] Gestionar las excepciones de clave foránea de la base de datos traduciéndolas a respuestas HTTP claras (400/422).
+* [x] Mantener el borrado lógico en las entidades que corresponda, filtrando registros inactivos en las consultas.
 
 #### 3. Frontend (Interfaz de Usuario)
-* [ ] Desarrollar las interfaces de usuario (CRUD) para las 11 tablas nuevas, consumiendo exclusivamente la API REST (sin conexión a BD).
-* [ ] Implementar listas desplegables (`<select>`) en los formularios que consuman los endpoints `GET` de las tablas padre (ej. seleccionar docente por nombre en lugar de escribir su cédula manual; seleccionar línea de investigación, etc.).
-* [ ] Manejar la carga asíncrona y los estados de carga o error en los selectores foráneos.
+* [x] Desarrollar las interfaces de usuario (CRUD) para las 11 tablas nuevas, consumiendo exclusivamente la API REST (sin conexión a BD).
+* [x] Implementar listas desplegables (`<select>`) en los formularios que consuman los endpoints `GET` de las tablas padre (ej. seleccionar docente por nombre en lugar de escribir su cédula manual; seleccionar línea de investigación, etc.).
+* [x] Manejar la carga asíncrona y los estados de carga o error en los selectores foráneos.
 
 #### 4. Calidad, Regresión y Git
-* [ ] Ejecutar exitosamente la **suite de regresión de la v1** (demostrar que las 5 tablas originales siguen respondiendo y operando sin fallos).
-* [ ] Correr el smoke test de la v2 verificando el ciclo completo en las 11 tablas.
-* [ ] Trabajar en ramas individuales por integrante con Pull Requests revisados exclusivamente por el encargado de `main`.
-* [ ] Garantizar que no existan secretos ni credenciales en el código (uso estricto de variables de entorno y `.env.example`).
-* [ ] Cerrar formalmente la entrega con el **tag `v2` en `main`**.
+* [x] Ejecutar exitosamente la **suite de regresión de la v1** (demostrar que las 5 tablas originales siguen respondiendo y operando sin fallos).
+* [x] Correr el smoke test de la v2 verificando el ciclo completo en las 11 tablas.
+* [x] Trabajar en ramas individuales por integrante con Pull Requests revisados exclusivamente por el encargado de `main`.
+* [x] Garantizar que no existan secretos ni credenciales en el código (uso estricto de variables de entorno y `.env.example`).
+* [x] Cerrar formalmente la entrega con el **tag `v2` en `main`**.
