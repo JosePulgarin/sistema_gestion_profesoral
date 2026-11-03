@@ -18,23 +18,13 @@ public class RepositorioDocenteSqlServer : IDocenteRepositorio
 
     public async Task<List<Docente>> ObtenerTodosAsync()
     {
-        const string sql = """
-            SELECT cedula, nombres, apellidos, genero, cargo,
-                   fecha_nacimiento, correo, telefono, url_cvlac,
-                   fecha_actualizacion, escalafon, perfil,
-                   cat_minciencia, conv_minciencia, nacionalidaad,
-                   linea_investigacion_principal, activo
-            FROM docente
-            WHERE activo = 1
-            ORDER BY cedula;
-            """;
-
         var docentes = new List<Docente>();
 
         await using var conexion = CrearConexion();
         await conexion.OpenAsync();
 
-        await using var comando = new SqlCommand(sql, conexion);
+        await using var comando = new SqlCommand("dbo.sp_ObtenerDocentesActivos", conexion);
+        comando.CommandType = CommandType.StoredProcedure;
         await using var lector = await comando.ExecuteReaderAsync();
 
         while (await lector.ReadAsync())
@@ -47,21 +37,11 @@ public class RepositorioDocenteSqlServer : IDocenteRepositorio
 
     public async Task<Docente?> ObtenerPorCedulaAsync(int cedula)
     {
-        const string sql = """
-            SELECT cedula, nombres, apellidos, genero, cargo,
-                   fecha_nacimiento, correo, telefono, url_cvlac,
-                   fecha_actualizacion, escalafon, perfil,
-                   cat_minciencia, conv_minciencia, nacionalidaad,
-                   linea_investigacion_principal, activo
-            FROM docente
-            WHERE cedula = @cedula
-              AND activo = 1;
-            """;
-
         await using var conexion = CrearConexion();
         await conexion.OpenAsync();
 
-        await using var comando = new SqlCommand(sql, conexion);
+        await using var comando = new SqlCommand("dbo.sp_ObtenerDocentePorCedula", conexion);
+        comando.CommandType = CommandType.StoredProcedure;
         comando.Parameters.Add("@cedula", SqlDbType.Int).Value = cedula;
 
         await using var lector = await comando.ExecuteReaderAsync();
