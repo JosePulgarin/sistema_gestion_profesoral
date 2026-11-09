@@ -1,11 +1,15 @@
+using System.Text;
 using System.Text.Json;
 using ApiGestionProfesoral.Excepciones;
 using ApiGestionProfesoral.Repositorios;
 using ApiGestionProfesoral.Servicios;
 using DotNetEnv;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
 
 Env.TraversePath().Load();
 
@@ -19,6 +23,10 @@ if (string.IsNullOrWhiteSpace(cadenaConexion))
         "Falta la variable de entorno DB_CONNECTION_STRING en .env");
 }
 
+var jwtSecret = Environment.GetEnvironmentVariable("JWT_SECRET") ?? "clave_secreta_super_segura_de_mas_de_32_caracteres_itm_2026!";
+var jwtIssuer = Environment.GetEnvironmentVariable("JWT_ISSUER") ?? "ApiGestionProfesoral";
+var jwtAudience = Environment.GetEnvironmentVariable("JWT_AUDIENCE") ?? "GestionProfesoralApp";
+
 builder.Services.AddCors(opciones =>
 {
     opciones.AddPolicy("PermitirTodo", politica =>
@@ -29,6 +37,54 @@ builder.Services.AddCors(opciones =>
             .AllowAnyMethod();
     });
 });
+
+builder.Services.AddAuthentication(opciones =>
+{
+    opciones.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    opciones.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(opciones =>
+{
+    opciones.RequireHttpsMetadata = false;
+    opciones.SaveToken = true;
+    opciones.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret)),
+        ValidateIssuer = true,
+        ValidIssuer = jwtIssuer,
+        ValidateAudience = true,
+        ValidAudience = jwtAudience,
+        ValidateLifetime = true,
+        ClockSkew = TimeSpan.Zero
+    };
+    opciones.Events = new JwtBearerEvents
+    {
+        OnChallenge = contexto =>
+        {
+            contexto.HandleResponse();
+            contexto.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            contexto.Response.ContentType = "application/json";
+            return contexto.Response.WriteAsJsonAsync(new
+            {
+                estado = 401,
+                mensaje = "Token no provisto o inválido."
+            });
+        },
+        OnForbidden = contexto =>
+        {
+            contexto.Response.StatusCode = StatusCodes.Status403Forbidden;
+            contexto.Response.ContentType = "application/json";
+            return contexto.Response.WriteAsJsonAsync(new
+            {
+                estado = 403,
+                mensaje = "Acceso denegado: su rol no tiene los privilegios necesarios para ejecutar esta acción."
+            });
+        }
+    };
+});
+
+builder.Services.AddAuthorization();
 
 builder.Services.AddControllers()
     .AddJsonOptions(opciones =>
@@ -64,7 +120,46 @@ builder.Services.AddControllers()
 
 builder.Services.AddOpenApi();
 
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "API Gestión Profesoral",
+        Version = "v3",
+        Description = "API REST del Módulo Gestión Profesoral con Autenticación JWT y Roles (RBAC)"
+    });
+
+    c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Description = "Autenticación JWT mediante encabezado Bearer. Ejemplo: 'Bearer {token}'",
+        Name = "Authorization",
+        In = ParameterLocation.Header,
+        Type = SecuritySchemeType.ApiKey,
+        Scheme = "Bearer"
+    });
+
+    c.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
+                {
+                    Type = ReferenceType.SecurityScheme,
+                    Id = "Bearer"
+                }
+            },
+            Array.Empty<string>()
+        }
+    });
+});
+
+// V3 - Servicio de Autenticación y JWT (Jose)
+builder.Services.AddScoped<IServicioAuth>(_ => new ServicioAuth(
+    cadenaConexion,
+    jwtSecret,
+    jwtIssuer,
+    jwtAudience));
 
 builder.Services.AddScoped<ILineaInvestigacionRepositorio>(
     _ => new RepositorioLineaInvestigacionSqlServer(cadenaConexion));
@@ -241,15 +336,18 @@ app.UseStaticFiles();
 app.MapGet("/api", () => Results.Json(new
 {
     mensaje = "API Gestión Profesoral funcionando",
-    version = "v2",
+    version = "v3",
     frontend = "http://localhost:5156/index.html",
     contratos =
-        "docs/spec_kit/versiones/v2_tablas_con_fk/6_contracts.md"
+        "docs/spec_kit/versiones/v3_seguridad_jwt_roles/6_contracts.md"
 }));
 
 app.MapGet("/", () => Results.Redirect("/index.html"));
 
 app.UseCors("PermitirTodo");
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapControllers();
 
