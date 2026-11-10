@@ -11,9 +11,9 @@ public class AuthController : ControllerBase
 {
     private readonly IServicioAuth _servicioAuth;
 
-    public AuthController(IServicioAuth _servicioAuth)
+    public AuthController(IServicioAuth servicioAuth)
     {
-        this._servicioAuth = _servicioAuth;
+        _servicioAuth = servicioAuth;
     }
 
     [HttpPost("login")]
