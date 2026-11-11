@@ -23,7 +23,7 @@ El objetivo central de la **v3** es blindar y gobernar el sistema mediante **Seg
 
 | Capa / Componente | Tecnología Seleccionada | Lineamientos Clave |
 |---|---|---|
-| **Backend (API REST)** | **C# / ASP.NET Core (.NET 9 / SDK .NET 10)** | Arquitectura en capas limpia (`Controllers` → `Servicios` → `Repositorios` con interfaces), Dapper / SQL parametrizado con `Microsoft.Data.SqlClient` (sin ORM), inyección de dependencias nativa, endpoints específicos por entidad (nada de APIs genéricas). |
+| **Backend (API REST)** | **C# / ASP.NET Core (.NET 9 / SDK .NET 10)** | Arquitectura en capas limpia (`Controllers` → `Servicios` → `Repositorios` con interfaces), SQL parametrizado mediante `Microsoft.Data.SqlClient` (ADO.NET, sin Dapper ni ORM), inyección de dependencias nativa, endpoints específicos por entidad (nada de APIs genéricas). |
 | **Seguridad Backend** | `Microsoft.AspNetCore.Authentication.JwtBearer` + `BCrypt.Net-Next` | Manejo de tokens JWT firmados con clave secreta (`HMAC-SHA256`) y hashing seguro con salt para contraseñas. Configuración de Swagger UI con soporte `Bearer` token para pruebas interactivas. |
 | **Base de Datos** | **SQL Server** (Base: `gestion_profesoral`) | 19 tablas en total (16 de gestión profesoral + 3 de usuarios). Script base en `db/gestion_profesoral_v3.sql`. |
 | **Frontend** | SPA Vanilla HTML/CSS/JS (`wwwroot/index.html` y `gestion-profesoral-crud.html`) | Consumo estricto por HTTP a la API REST (el front **NUNCA** se conecta a la BD). Manejo de token JWT en cabecera `Authorization: Bearer <token>`, persistencia en `localStorage`, interceptor global en `fetch`, renderizado condicional de menú y formularios. |
@@ -267,47 +267,47 @@ Implementar la versión 3 del módulo **Gestión Profesoral**, dotando al sistem
 
 ## 9. Smoke Test Diario para la Terminal (Comandos `curl`)
 
-Utiliza estos comandos en tu terminal para validar el backend en cualquier momento durante la construcción:
+Utiliza estos comandos en tu terminal para validar el backend en cualquier momento durante la construcción. Para la suite estricta que recorre las 16 entidades y falla si un endpoint no responde `200`, consulta [`7_quickstart.md`](spec_kit/versiones/v3_seguridad_jwt_roles/7_quickstart.md). La API local debe ejecutarse en `http://localhost:5156`.
 
 ```bash
 # 1. Login exitoso como Administrador
-ADMIN_TOKEN=$(curl -s -X POST http://localhost:8036/api/login \
+ADMIN_TOKEN=$(curl -s -X POST http://localhost:5156/api/login \
   -H "Content-Type: application/json" \
   -d '{"username":"admin","password":"PasswordSegura123!"}' | jq -r .token)
 
 echo "Token Admin: $ADMIN_TOKEN"
 
 # 2. Login como Usuario Consulta
-CONSULTA_TOKEN=$(curl -s -X POST http://localhost:8036/api/login \
+CONSULTA_TOKEN=$(curl -s -X POST http://localhost:5156/api/login \
   -H "Content-Type: application/json" \
   -d '{"username":"lector","password":"PasswordSegura123!"}' | jq -r .token)
 
 echo "Token Consulta: $CONSULTA_TOKEN"
 
 # 3. Usuario Consulta lee datos de v1 (Debe responder 200 OK)
-curl -s -X GET http://localhost:8036/api/programa \
+curl -s -X GET http://localhost:5156/api/programa \
   -H "Authorization: Bearer $CONSULTA_TOKEN"
 
 # 4. Usuario Consulta intenta escribir en v2 (DEBE responder 403 Forbidden)
-curl -s -o /dev/null -w "%{http_code}\n" -X POST http://localhost:8036/api/docente \
+curl -s -o /dev/null -w "%{http_code}\n" -X POST http://localhost:5156/api/docente \
   -H "Authorization: Bearer $CONSULTA_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"cedula":999999,"nombres":"Infiltrado"}'
 # Esperado: 403
 
 # 5. Usuario Consulta intenta ver usuarios (DEBE responder 403 Forbidden)
-curl -s -o /dev/null -w "%{http_code}\n" -X GET http://localhost:8036/api/usuario \
+curl -s -o /dev/null -w "%{http_code}\n" -X GET http://localhost:5156/api/usuario \
   -H "Authorization: Bearer $CONSULTA_TOKEN"
 # Esperado: 403
 
 # 6. Administrador gestiona usuarios (Debe responder 200 OK)
-curl -s -X GET http://localhost:8036/api/usuario \
+curl -s -X GET http://localhost:5156/api/usuario \
   -H "Authorization: Bearer $ADMIN_TOKEN"
 
 # 7. Regresión v1 y v2 con Admin (Debe responder 200 OK)
-curl -s -X GET http://localhost:8036/api/area-conocimiento \
+curl -s -X GET http://localhost:5156/api/area_conocimiento \
   -H "Authorization: Bearer $ADMIN_TOKEN"
-curl -s -X GET http://localhost:8036/api/docente \
+curl -s -X GET http://localhost:5156/api/docente \
   -H "Authorization: Bearer $ADMIN_TOKEN"
 ```
 
