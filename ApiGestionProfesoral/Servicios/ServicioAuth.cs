@@ -107,7 +107,7 @@ public class ServicioAuth : IServicioAuth
 
             // Generación de token JWT firmado
             var expiracion = DateTime.UtcNow.AddHours(8);
-            var tokenString = GenerarJwtToken(usuarioId, username, email, roles, expiracion);
+            var tokenString = GenerarJwtToken(usuarioId, username, email, nombreCompleto, roles, expiracion);
 
             return new LoginRespuesta
             {
@@ -147,17 +147,19 @@ public class ServicioAuth : IServicioAuth
             .Distinct()
             .ToList();
 
+        var nombreCompleto = usuarioPrincipal.FindFirst("nombre_completo")?.Value ?? username;
+
         return new UsuarioPerfilRespuesta
         {
             Id = id,
             Username = username,
             Email = email,
-            NombreCompleto = username,
+            NombreCompleto = nombreCompleto,
             Roles = roles
         };
     }
 
-    private string GenerarJwtToken(int id, string username, string email, List<string> roles, DateTime expiracion)
+    private string GenerarJwtToken(int id, string username, string email, string? nombreCompleto, List<string> roles, DateTime expiracion)
     {
         var llaveSeguridad = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtSecret));
         var credenciales = new SigningCredentials(llaveSeguridad, SecurityAlgorithms.HmacSha256);
@@ -169,7 +171,8 @@ public class ServicioAuth : IServicioAuth
             new Claim(JwtRegisteredClaimNames.Email, email),
             new Claim(ClaimTypes.NameIdentifier, id.ToString()),
             new Claim(ClaimTypes.Name, username),
-            new Claim(ClaimTypes.Email, email)
+            new Claim(ClaimTypes.Email, email),
+            new Claim("nombre_completo", nombreCompleto ?? username)
         };
 
         foreach (var rol in roles)
