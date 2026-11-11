@@ -1,11 +1,13 @@
 using ApiGestionProfesoral.Peticiones;
 using ApiGestionProfesoral.Servicios;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ApiGestionProfesoral.Controllers;
 
 [ApiController]
 [Route("api/programa")]
+[Authorize(Roles = "Administrador,Consulta")]
 public class ProgramaController : ControllerBase
 {
     private readonly IProgramaServicio _servicio;
@@ -31,6 +33,7 @@ public class ProgramaController : ControllerBase
         return Ok(programa);
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpPost]
     public async Task<IActionResult> Crear(
         [FromBody] ProgramaCrear peticion)
@@ -43,6 +46,7 @@ public class ProgramaController : ControllerBase
             new { id = peticion.Id });
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Reemplazar(
         int id,
@@ -53,6 +57,7 @@ public class ProgramaController : ControllerBase
         return Ok();
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpPatch("{id:int}")]
     public async Task<IActionResult> Actualizar(
         int id,
@@ -63,6 +68,7 @@ public class ProgramaController : ControllerBase
         return Ok();
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Eliminar(int id)
     {

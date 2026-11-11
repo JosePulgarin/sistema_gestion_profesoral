@@ -52,22 +52,23 @@
 ---
 
 ## Fase 3 — Bloque de Integrante 2: Módulo Administrativo de Usuarios y Roles (PR 2)
-- [ ] Implementar modelos de entidad `Usuario`, `Rol`, `RolUsuario`.
-- [ ] Crear DTOs de creación y actualización para usuarios y roles.
-- [ ] Implementar `IRepositorioUsuario` / `RepositorioUsuarioSqlServer` e `IRepositorioRol` / `RepositorioRolSqlServer`.
-- [ ] Implementar `IServicioUsuario` / `ServicioUsuario` asegurando el hasheo de contraseñas con `BCrypt.HashPassword` al crear usuarios.
-- [ ] Crear `UsuarioController` y `RolController` protegidos con `[Authorize(Roles = "Administrador")]`.
-- [ ] Implementar endpoints de asignación y remoción de roles (`POST/DELETE /api/usuario/{id}/roles/{rolId}`).
-- [ ] **Frontend (Integrante 2):**
+- [x] Implementar modelos de entidad `Usuario`, `Rol`, `RolUsuario`.
+- [x] Crear DTOs de creación y actualización para usuarios y roles.
+- [x] Implementar `IRepositorioUsuario` / `RepositorioUsuarioSqlServer` e `IRepositorioRol` / `RepositorioRolSqlServer` con SQL parametrizado mediante ADO.NET.
+- [x] Implementar `IServicioUsuario` / `ServicioUsuario` asegurando el hasheo de contraseñas con `BCrypt.HashPassword` al crear usuarios.
+- [x] Crear `UsuarioController` y `RolController` protegidos con `[Authorize(Roles = "Administrador")]`.
+- [x] Implementar endpoints de asignación y remoción de roles (`POST/DELETE /api/usuario/{id}/roles/{rolId}`).
+- [x] **Frontend (Integrante 2):**
   - Construir pantallas de administración de usuarios (listado, creación, edición, asignación de roles).
+- [ ] Verificar el CRUD y las restricciones por rol con SQL Server y pruebas HTTP.
 - [ ] Abrir Pull Request hacia `main` (PR 2: Módulo Administrativo).
 
 ---
 
 ## Fase 4 — Bloque de Integrante 3: RBAC 16 Tablas, Menú Dinámico y Regresión (PR 3)
-- [ ] Proteger los 16 controladores de negocio con `[Authorize]`.
-- [ ] Configurar restricción en operaciones de escritura (`POST`, `PUT`, `PATCH`, `DELETE`) para responder estrictamente **`403 Forbidden`** al rol `Consulta`.
-- [ ] **Frontend (Integrante 3):**
+- [x] Proteger los 16 controladores de negocio con `[Authorize]`.
+- [x] Configurar restricción en operaciones de escritura (`POST`, `PUT`, `PATCH`, `DELETE`) para responder estrictamente **`403 Forbidden`** al rol `Consulta`.
+- [x] **Frontend (Integrante 3):**
   - Adaptar menú de navegación para ocultar módulo de usuarios a usuarios con rol `Consulta`.
   - Ocultar o deshabilitar botones de crear, editar y eliminar para el rol `Consulta`.
   - Manejo amigable de alertas ante errores `401` y `403`.

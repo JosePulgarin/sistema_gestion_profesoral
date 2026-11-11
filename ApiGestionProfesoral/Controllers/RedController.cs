@@ -1,11 +1,13 @@
 using ApiGestionProfesoral.Peticiones;
 using ApiGestionProfesoral.Servicios;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ApiGestionProfesoral.Controllers;
 
 [ApiController]
 [Route("api/red")]
+[Authorize(Roles = "Administrador,Consulta")]
 public class RedController : ControllerBase
 {
     private readonly IRedServicio _servicio;
@@ -31,6 +33,7 @@ public class RedController : ControllerBase
         return Ok(red);
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpPost]
     public async Task<IActionResult> Crear(
         [FromBody] RedCrear peticion)
@@ -43,6 +46,7 @@ public class RedController : ControllerBase
             new { idr = peticion.Idr });
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpPut("{idr:int}")]
     public async Task<IActionResult> Reemplazar(
         int idr,
@@ -53,6 +57,7 @@ public class RedController : ControllerBase
         return Ok();
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpPatch("{idr:int}")]
     public async Task<IActionResult> Actualizar(
         int idr,
@@ -63,6 +68,7 @@ public class RedController : ControllerBase
         return Ok();
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpDelete("{idr:int}")]
     public async Task<IActionResult> Eliminar(int idr)
     {

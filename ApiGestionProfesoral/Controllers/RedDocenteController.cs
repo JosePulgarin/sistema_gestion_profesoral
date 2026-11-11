@@ -1,11 +1,13 @@
 using ApiGestionProfesoral.Peticiones;
 using ApiGestionProfesoral.Servicios;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ApiGestionProfesoral.Controllers;
 
 [ApiController]
 [Route("api/red_docente")]
+[Authorize(Roles = "Administrador,Consulta")]
 public class RedDocenteController : ControllerBase
 {
     private readonly IRedDocenteServicio _servicio;
@@ -29,6 +31,7 @@ public class RedDocenteController : ControllerBase
         return Ok(registro);
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpPost]
     public async Task<IActionResult> Crear([FromBody] RedDocenteCrear peticion)
     {
@@ -40,6 +43,7 @@ public class RedDocenteController : ControllerBase
             new { red = peticion.Red, docente = peticion.Docente });
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpPatch("{red:int}/{docente:int}")]
     public async Task<IActionResult> Actualizar(int red, int docente, [FromBody] RedDocenteActualizar peticion)
     {
@@ -47,6 +51,7 @@ public class RedDocenteController : ControllerBase
         return Ok(new { mensaje = "Relación actualizada correctamente." });
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpDelete("{red:int}/{docente:int}")]
     public async Task<IActionResult> Eliminar(int red, int docente)
     {

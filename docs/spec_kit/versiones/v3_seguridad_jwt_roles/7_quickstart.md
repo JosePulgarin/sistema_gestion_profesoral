@@ -141,10 +141,27 @@ ENTIDADES=(
   "estudio_ac"
 )
 
-for entidad in "${ENTIDADES[@]}"; do
-  CODIGO=$(curl -s -o /dev/null -w "%{http_code}" -X GET "http://localhost:5156/api/$entidad" \
-    -H "Authorization: Bearer $ADMIN_TOKEN")
-  echo "Regresión /api/$entidad -> Código HTTP: $CODIGO"
-done
 ```
-*Todas las entidades deben responder estrictamente con `200 OK`.*
+La suite debe fallar si alguna entidad no responde `200 OK`:
+
+```bash
+set -e
+FALLOS=0
+
+for entidad in "${ENTIDADES[@]}"; do
+  CODIGO=$(curl -s -o /dev/null -w "%{http_code}" \
+    "http://localhost:5156/api/$entidad" \
+    -H "Authorization: Bearer $ADMIN_TOKEN")
+  echo "/api/$entidad -> $CODIGO"
+  if [ "$CODIGO" != "200" ]; then
+    FALLOS=$((FALLOS + 1))
+  fi
+done
+
+if [ "$FALLOS" -ne 0 ]; then
+  echo "Regresión fallida: $FALLOS de ${#ENTIDADES[@]} endpoints."
+  exit 1
+fi
+
+echo "Regresión correcta: ${#ENTIDADES[@]} endpoints respondieron 200."
+```

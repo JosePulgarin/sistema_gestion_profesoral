@@ -1,11 +1,13 @@
 using ApiGestionProfesoral.Peticiones;
 using ApiGestionProfesoral.Servicios;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ApiGestionProfesoral.Controllers;
 
 [ApiController]
 [Route("api/estudio_ac")]
+[Authorize(Roles = "Administrador,Consulta")]
 public class EstudioAcController : ControllerBase
 {
     private readonly IEstudioAcServicio _servicio;
@@ -29,6 +31,7 @@ public class EstudioAcController : ControllerBase
         return Ok(registro);
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpPost]
     public async Task<IActionResult> Crear([FromBody] EstudioAcCrear peticion)
     {
@@ -40,6 +43,7 @@ public class EstudioAcController : ControllerBase
             new { estudio = peticion.Estudio, area_conocimiento = peticion.AreaConocimiento });
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpDelete("{estudio:int}/{areaConocimiento}")]
     public async Task<IActionResult> Eliminar(int estudio, string areaConocimiento)
     {

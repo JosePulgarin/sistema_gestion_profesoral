@@ -276,7 +276,7 @@
             </div>
           </article>
 
-          <article class="card">
+          <article class="card" id="entityEditorCard">
             <div class="card-body">
               <div class="section-head">
                 <div>
@@ -318,9 +318,28 @@
     }
 
     function tieneRol(nombreRol) {
-      const user = getStoredUser();
-      if (!user || !Array.isArray(user.roles)) return false;
-      return user.roles.some(r => String(r).toLowerCase() === String(nombreRol).toLowerCase());
+      const token = getStoredToken();
+      if (!token) return false;
+
+      try {
+        const payloadSegment = token.split('.')[1];
+        if (!payloadSegment) return false;
+
+        const payloadBase64 = payloadSegment
+          .replace(/-/g, '+')
+          .replace(/_/g, '/')
+          .padEnd(Math.ceil(payloadSegment.length / 4) * 4, '=');
+        const payloadBytes = Uint8Array.from(atob(payloadBase64), character => character.charCodeAt(0));
+        const payload = JSON.parse(new TextDecoder().decode(payloadBytes));
+        const roleClaim = 'http://schemas.microsoft.com/ws/2008/06/identity/claims/role';
+        const roles = [payload.role, payload[roleClaim], payload.roles]
+          .flatMap(value => Array.isArray(value) ? value : value ? [value] : []);
+
+        return roles.some(role =>
+          String(role).toLowerCase() === String(nombreRol).toLowerCase());
+      } catch {
+        return false;
+      }
     }
 
     function setStoredSession(token, usuario) {
@@ -336,21 +355,19 @@
     }
 
     async function authFetch(url, options = {}) {
-      options.headers = options.headers || {};
+      const headers = new Headers(options.headers || {});
       const token = getStoredToken();
       if (token) {
-        if (options.headers instanceof Headers) {
-          options.headers.set('Authorization', `Bearer ${token}`);
-        } else {
-          options.headers['Authorization'] = `Bearer ${token}`;
-        }
+        headers.set('Authorization', `Bearer ${token}`);
       }
 
-      const response = await fetch(url, options);
+      const response = await fetch(url, { ...options, headers });
 
       if (response.status === 401 && !url.includes('/api/login')) {
         clearStoredSession();
         openLoginModal('Tu sesión ha expirado o el token es inválido. Por favor inicia sesión nuevamente.', 'warn');
+      } else if (response.status === 403) {
+        setMessage('No tienes permisos para realizar esta acción.', 'error');
       }
 
       return response;
@@ -397,6 +414,14 @@
         if (loginOpenBtn) loginOpenBtn.style.display = 'inline-flex';
       }
 
+      const puedeEscribir = Boolean(token && tieneRol('Administrador'));
+      const editorCard = document.getElementById('entityEditorCard');
+      if (editorCard) editorCard.style.display = puedeEscribir ? '' : 'none';
+      for (const id of ['newBtn', 'saveBtn', 'clearBtn', 'patchBtn', 'deleteBtn']) {
+        const button = document.getElementById(id);
+        if (button) button.style.display = puedeEscribir ? '' : 'none';
+      }
+
       // El menú depende del rol: un usuario sin privilegios no ve Seguridad (V3).
       if (typeof buildNav === 'function' && refs && refs.entityNav) {
         const config = entities[state.currentEntity];
@@ -409,6 +434,10 @@
           if (typeof renderStaticEntityUI === 'function') renderStaticEntityUI();
         }
         buildNav();
+      }
+
+      if (typeof renderRows === 'function' && refs && refs.tableBody) {
+        renderRows();
       }
     }
 
@@ -792,7 +821,7 @@
           { name: 'id', label: 'ID', type: 'number', readonly: true },
           { name: 'username', label: 'Username', type: 'text', required: true, readonlyOnEdit: true },
           { name: 'password', label: 'Contraseña', type: 'password', required: true },
-          { name: 'email', label: 'Email', type: 'text', required: true },
+          { name: 'email', label: 'Email', type: 'email', required: true },
           { name: 'nombre_completo', label: 'Nombre completo', type: 'text', required: false },
           { name: 'rol_id', label: 'Rol inicial (opcional)', type: 'select', required: false, createOnly: true,
             parent: 'rol', valueKey: 'id',
@@ -1091,8 +1120,8 @@
         const actions = document.createElement('td');
         actions.className = 'cell-actions';
 
-        if (!config.compositeKey) {
-          if (state.currentEntity === 'usuario') {
+        if (tieneRol('Administrador')) {
+          if (!config.compositeKey && state.currentEntity === 'usuario') {
             const rolesBtn = document.createElement('button');
             rolesBtn.type = 'button';
             rolesBtn.className = 'action-btn btn-primary';
@@ -1101,28 +1130,30 @@
             actions.appendChild(rolesBtn);
           }
 
-          const editBtn = document.createElement('button');
-          editBtn.type = 'button';
-          editBtn.className = 'action-btn';
-          editBtn.textContent = 'Editar';
-          editBtn.addEventListener('click', () => loadIntoForm(row));
+          if (!config.compositeKey) {
+            const editBtn = document.createElement('button');
+            editBtn.type = 'button';
+            editBtn.className = 'action-btn';
+            editBtn.textContent = 'Editar';
+            editBtn.addEventListener('click', () => loadIntoForm(row));
 
-          const patchBtn = document.createElement('button');
-          patchBtn.type = 'button';
-          patchBtn.className = 'action-btn btn-success';
-          patchBtn.textContent = 'Patch';
-          patchBtn.addEventListener('click', () => loadIntoForm(row, true));
+            const patchBtn = document.createElement('button');
+            patchBtn.type = 'button';
+            patchBtn.className = 'action-btn btn-success';
+            patchBtn.textContent = 'Patch';
+            patchBtn.addEventListener('click', () => loadIntoForm(row, true));
 
-          actions.append(editBtn, patchBtn);
+            actions.append(editBtn, patchBtn);
+          }
+
+          const deleteBtn = document.createElement('button');
+          deleteBtn.type = 'button';
+          deleteBtn.className = 'action-btn btn-danger';
+          deleteBtn.textContent = 'Eliminar';
+          deleteBtn.addEventListener('click', () => logicalDelete(row));
+
+          actions.appendChild(deleteBtn);
         }
-
-        const deleteBtn = document.createElement('button');
-        deleteBtn.type = 'button';
-        deleteBtn.className = 'action-btn btn-danger';
-        deleteBtn.textContent = 'Eliminar';
-        deleteBtn.addEventListener('click', () => logicalDelete(row));
-
-        actions.appendChild(deleteBtn);
         tr.appendChild(actions);
         refs.tableBody.appendChild(tr);
       });
