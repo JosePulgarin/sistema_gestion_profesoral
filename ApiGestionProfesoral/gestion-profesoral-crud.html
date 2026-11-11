@@ -1,40 +1,42 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gesti├│n Profesoral CRUD - V2</title>
+  <title>Gestión Profesoral CRUD - V3</title>
   <link rel="preconnect" href="https://api.fontshare.com" />
   <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
   <style>
+    /* ── Design tokens ───────────────────────────────────────────── */
     :root, [data-theme="light"] {
       --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
       --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
       --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
       --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
       --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
-      --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem;
-      --space-5: 1.25rem; --space-6: 1.5rem; --space-8: 2rem; --space-10: 2.5rem;
-      --space-12: 3rem; --space-16: 4rem;
-      --color-bg: #f7f6f2; --color-surface: #f9f8f5; --color-surface-2: #fbfbf9;
-      --color-surface-offset: #edeae5; --color-border: #d4d1ca; --color-divider: #dcd9d5;
-      --color-text: #28251d; --color-text-muted: #7a7974; --color-text-faint: #bab9b4;
-      --color-text-inverse: #f9f8f4; --color-primary: #01696f; --color-primary-hover: #0c4e54;
-      --color-success: #437a22; --color-warning: #964219; --color-error: #a12c7b;
-      --shadow-sm: 0 1px 2px rgba(40,37,29,.06); --shadow-md: 0 4px 12px rgba(40,37,29,.08);
-      --radius-sm: .375rem; --radius-md: .5rem; --radius-lg: .75rem; --radius-xl: 1rem;
-      --radius-full: 9999px;
-      --transition-interactive: 180ms cubic-bezier(0.16,1,0.3,1);
-      --font-body: 'Satoshi', Inter, sans-serif;
+      --space-1:.25rem;--space-2:.5rem;--space-3:.75rem;--space-4:1rem;
+      --space-5:1.25rem;--space-6:1.5rem;--space-8:2rem;--space-10:2.5rem;
+      --color-bg:#f7f6f2;--color-surface:#f9f8f5;--color-surface-2:#fbfbf9;
+      --color-surface-offset:#edeae5;--color-border:#d4d1ca;--color-divider:#dcd9d5;
+      --color-text:#28251d;--color-text-muted:#7a7974;--color-text-faint:#bab9b4;
+      --color-text-inverse:#f9f8f4;--color-primary:#01696f;--color-primary-hover:#0c4e54;
+      --color-success:#437a22;--color-warning:#964219;--color-error:#a12c7b;
+      --shadow-sm:0 1px 2px rgba(40,37,29,.06);--shadow-md:0 4px 12px rgba(40,37,29,.08);
+      --radius-sm:.375rem;--radius-md:.5rem;--radius-lg:.75rem;--radius-xl:1rem;
+      --radius-full:9999px;
+      --transition-interactive:180ms cubic-bezier(0.16,1,0.3,1);
+      --font-body:'Satoshi',Inter,sans-serif;
     }
     [data-theme="dark"] {
-      --color-bg: #171614; --color-surface: #1c1b19; --color-surface-2: #201f1d;
-      --color-surface-offset: #22211f; --color-border: #393836; --color-divider: #262523;
-      --color-text: #cdccca; --color-text-muted: #979590; --color-text-faint: #6b6966;
-      --color-text-inverse: #2b2a28; --color-primary: #4f98a3; --color-primary-hover: #227f8b;
-      --color-success: #6daa45; --color-warning: #bb653b; --color-error: #d163a7;
-      --shadow-sm: 0 1px 2px rgba(0,0,0,.25); --shadow-md: 0 4px 12px rgba(0,0,0,.35);
+      --color-bg:#171614;--color-surface:#1c1b19;--color-surface-2:#201f1d;
+      --color-surface-offset:#22211f;--color-border:#393836;--color-divider:#262523;
+      --color-text:#cdccca;--color-text-muted:#979590;--color-text-faint:#6b6966;
+      --color-text-inverse:#2b2a28;--color-primary:#4f98a3;--color-primary-hover:#227f8b;
+      --color-success:#6daa45;--color-warning:#bb653b;--color-error:#d163a7;
+      --shadow-sm:0 1px 2px rgba(0,0,0,.25);--shadow-md:0 4px 12px rgba(0,0,0,.35);
     }
+
+    /* ── Reset & base ────────────────────────────────────────────── */
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
     html,body{height:100%;overflow:hidden}
     body{font-family:var(--font-body);font-size:var(--text-base);background:var(--color-bg);color:var(--color-text);line-height:1.5}
@@ -42,162 +44,279 @@
     button{cursor:pointer;border:none;background:none}
     table{border-collapse:collapse;width:100%}
     a,button,input,textarea,select{transition:background var(--transition-interactive),color var(--transition-interactive),border-color var(--transition-interactive),box-shadow var(--transition-interactive)}
-    .dashboard{display:grid;grid-template-columns:310px 1fr;grid-template-rows:72px 1fr;height:100dvh}
-    .sidebar{grid-row:1/-1;background:var(--color-surface);border-right:1px solid var(--color-border);padding:var(--space-5);overflow-y:auto;display:flex;flex-direction:column;gap:var(--space-4)}
-    .header{grid-column:2;display:flex;align-items:center;justify-content:space-between;padding:0 var(--space-6);border-bottom:1px solid var(--color-border);background:color-mix(in srgb, var(--color-surface) 90%, transparent);backdrop-filter: blur(10px)}
+
+    /* ── Layout ──────────────────────────────────────────────────── */
+    .dashboard{display:grid;grid-template-columns:300px 1fr;grid-template-rows:68px 1fr;height:100dvh}
+    .sidebar{grid-row:1/-1;background:var(--color-surface);border-right:1px solid var(--color-border);padding:var(--space-5) var(--space-4);overflow-y:auto;display:flex;flex-direction:column;gap:var(--space-3)}
+    .header{grid-column:2;display:flex;align-items:center;justify-content:space-between;padding:0 var(--space-6);border-bottom:1px solid var(--color-border);background:color-mix(in srgb, var(--color-surface) 90%, transparent);backdrop-filter:blur(10px)}
     .main{grid-column:2;overflow-y:auto;padding:var(--space-6)}
-    .brand{display:flex;gap:var(--space-3);align-items:center;margin-bottom:var(--space-2)}
-    .logo{width:40px;height:40px;border-radius:var(--radius-md);display:grid;place-items:center;background:var(--color-primary);color:var(--color-text-inverse);box-shadow:var(--shadow-md);flex-shrink:0}
-    .brand h1{font-size:var(--text-base);font-weight:700;line-height:1.1}
-    .brand p{font-size:var(--text-xs);color:var(--color-text-muted)}
-    .nav-section-title{font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--color-text-muted);margin:var(--space-3) 0 var(--space-1);padding-left:var(--space-2)}
-    .nav-group{display:grid;gap:var(--space-1)}
-    .nav-button{width:100%;text-align:left;padding:var(--space-2) var(--space-3);border-radius:var(--radius-md);background:transparent;color:var(--color-text);font-size:var(--text-sm);display:flex;align-items:center;justify-content:space-between}
+
+    /* ── Brand / sidebar ─────────────────────────────────────────── */
+    .brand{display:flex;gap:var(--space-3);align-items:center;padding-bottom:var(--space-3);border-bottom:1px solid var(--color-border)}
+    .logo{width:38px;height:38px;border-radius:var(--radius-md);display:grid;place-items:center;background:var(--color-primary);color:var(--color-text-inverse);box-shadow:var(--shadow-md);flex-shrink:0}
+    .brand h1{font-size:var(--text-sm);font-weight:700;line-height:1.2}
+    .brand p{font-size:10px;color:var(--color-text-muted)}
+
+    /* ── Nav ─────────────────────────────────────────────────────── */
+    .nav-section-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--color-text-faint);margin:var(--space-3) 0 var(--space-1);padding-left:var(--space-2)}
+    .nav-group{display:grid;gap:2px}
+    .nav-button{width:100%;text-align:left;padding:var(--space-2) var(--space-3);border-radius:var(--radius-md);background:transparent;color:var(--color-text);font-size:var(--text-sm);display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}
     .nav-button:hover{background:var(--color-surface-2)}
     .nav-button.active{background:color-mix(in srgb, var(--color-primary) 14%, var(--color-surface));color:var(--color-primary);font-weight:700}
-    .nav-badge{font-size:10px;padding:2px 6px;border-radius:var(--radius-full);background:var(--color-surface-offset);color:var(--color-text-muted)}
+    .nav-badge{font-size:10px;padding:1px 6px;border-radius:var(--radius-full);background:var(--color-surface-offset);color:var(--color-text-muted);white-space:nowrap;flex-shrink:0}
     .nav-button.active .nav-badge{background:var(--color-primary);color:var(--color-text-inverse)}
-    .muted{color:var(--color-text-muted)}
-    .topbar-left h2{font-size:var(--text-lg)}
+    .sidebar-footer{margin-top:auto;padding-top:var(--space-3);border-top:1px solid var(--color-border)}
+
+    /* ── Header / topbar ─────────────────────────────────────────── */
+    .topbar-left h2{font-size:var(--text-lg);font-weight:700}
     .topbar-left p{font-size:var(--text-xs);color:var(--color-text-muted)}
-    .header-actions{display:flex;gap:var(--space-3);align-items:center}
+    .header-actions{display:flex;gap:var(--space-2);align-items:center;flex-wrap:wrap}
+
+    /* ── Chips & buttons ─────────────────────────────────────────── */
     .chip,.theme-toggle,.toolbar-btn,.action-btn,.status-pill{display:inline-flex;align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-3);border:1px solid var(--color-border);border-radius:var(--radius-full);background:var(--color-surface-2)}
     .theme-toggle:hover,.toolbar-btn:hover,.action-btn:hover{background:var(--color-surface-offset)}
-    .grid{display:grid;gap:var(--space-6)}
-    .hero{display:grid;grid-template-columns:1.3fr .9fr;gap:var(--space-6)}
-    .card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-xl);box-shadow:var(--shadow-sm)}
-    .card-body{padding:var(--space-6)}
-    .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-4)}
-    .kpi{padding:var(--space-4);border-radius:var(--radius-lg);background:var(--color-surface-2);border:1px solid var(--color-border)}
-    .kpi .label{font-size:var(--text-xs);color:var(--color-text-muted);margin-bottom:var(--space-1)}
-    .kpi .value{font-size:var(--text-lg);font-weight:700}
-    .section-head{display:flex;justify-content:space-between;align-items:center;gap:var(--space-4);margin-bottom:var(--space-4)}
-    .section-head p{font-size:var(--text-sm);color:var(--color-text-muted)}
-    .toolbar{display:flex;gap:var(--space-2);flex-wrap:wrap}
-    .layout{display:grid;grid-template-columns:1.25fr .75fr;gap:var(--space-6)}
-    .table-wrap{overflow:auto;max-height:550px;border-radius:var(--radius-lg);border:1px solid var(--color-border)}
-    th,td{padding:var(--space-3) var(--space-4);text-align:left;border-bottom:1px solid var(--color-divider);vertical-align:top;font-size:var(--text-sm);white-space:nowrap}
-    th{font-size:var(--text-xs);text-transform:uppercase;letter-spacing:.08em;color:var(--color-text-muted);background:var(--color-surface-2);position:sticky;top:0;z-index:2}
-    tr:hover td{background:color-mix(in srgb, var(--color-primary) 4%, var(--color-surface))}
-    .cell-actions{display:flex;gap:var(--space-2);flex-wrap:nowrap}
     .btn-primary{background:var(--color-primary);color:var(--color-text-inverse);border-color:var(--color-primary)}
     .btn-primary:hover{background:var(--color-primary-hover)}
     .btn-danger{color:var(--color-error);border-color:color-mix(in srgb, var(--color-error) 30%, var(--color-border))}
     .btn-success{color:var(--color-success);border-color:color-mix(in srgb, var(--color-success) 30%, var(--color-border))}
+    .small{font-size:var(--text-xs)}
+
+    /* ── Cards / grid ────────────────────────────────────────────── */
+    .grid{display:grid;gap:var(--space-6)}
+    .card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-xl);box-shadow:var(--shadow-sm)}
+    .card-body{padding:var(--space-6)}
+
+    /* ── KPI strip ───────────────────────────────────────────────── */
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-3)}
+    .kpi{padding:var(--space-3) var(--space-4);border-radius:var(--radius-lg);background:var(--color-surface-2);border:1px solid var(--color-border)}
+    .kpi .label{font-size:var(--text-xs);color:var(--color-text-muted);margin-bottom:2px}
+    .kpi .value{font-size:var(--text-base);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+    /* ── Section header / toolbar ────────────────────────────────── */
+    .section-head{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--space-4);margin-bottom:var(--space-4)}
+    .section-head p{font-size:var(--text-sm);color:var(--color-text-muted)}
+    .toolbar{display:flex;gap:var(--space-2);flex-wrap:wrap}
+
+    /* ── Main layout (table + form) ──────────────────────────────── */
+    .layout{display:grid;grid-template-columns:1.3fr .7fr;gap:var(--space-6)}
+
+    /* ── Table ───────────────────────────────────────────────────── */
+    .table-wrap{overflow:auto;max-height:520px;border-radius:var(--radius-lg);border:1px solid var(--color-border)}
+    th,td{padding:var(--space-3) var(--space-4);text-align:left;border-bottom:1px solid var(--color-divider);vertical-align:top;font-size:var(--text-sm);white-space:nowrap}
+    th{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--color-text-muted);background:var(--color-surface-2);position:sticky;top:0;z-index:2}
+    tr:hover td{background:color-mix(in srgb, var(--color-primary) 4%, var(--color-surface))}
+    .cell-actions{display:flex;gap:var(--space-2);flex-wrap:nowrap}
+    .status-pill.active{color:var(--color-success)}
+    .status-pill.inactive{color:var(--color-warning)}
+    .empty{padding:var(--space-8);text-align:center;color:var(--color-text-muted)}
+
+    /* ── Form ────────────────────────────────────────────────────── */
     .form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--space-3)}
     .field{display:grid;gap:var(--space-1)}
     .field.full{grid-column:1/-1}
-    label{font-size:var(--text-xs);font-weight:700;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:.05em}
+    label{font-size:10px;font-weight:700;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:.05em}
     input,textarea,select{width:100%;padding:var(--space-2) var(--space-3);background:var(--color-surface-2);border:1px solid var(--color-border);border-radius:var(--radius-md);font-size:var(--text-sm)}
-    textarea{min-height:90px;resize:vertical}
+    textarea{min-height:80px;resize:vertical}
     input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}
-    .form-actions{display:flex;gap:var(--space-2);flex-wrap:wrap;margin-top:var(--space-4)}
+    .form-actions{display:flex;gap:var(--space-2);flex-wrap:wrap;margin-top:var(--space-4);padding-top:var(--space-4);border-top:1px solid var(--color-border)}
+
+    /* ── Notices ─────────────────────────────────────────────────── */
     .notice{padding:var(--space-3) var(--space-4);border-radius:var(--radius-lg);font-size:var(--text-sm);border:1px solid var(--color-border);background:var(--color-surface-2)}
     .notice.success{border-color:color-mix(in srgb, var(--color-success) 35%, var(--color-border));color:var(--color-success)}
     .notice.error{border-color:color-mix(in srgb, var(--color-error) 35%, var(--color-border));color:var(--color-error)}
     .notice.warn{border-color:color-mix(in srgb, var(--color-warning) 35%, var(--color-border));color:var(--color-warning)}
-    .legend{display:grid;gap:var(--space-2);font-size:var(--text-sm);color:var(--color-text-muted)}
-    .status-pill.active{color:var(--color-success)} .status-pill.inactive{color:var(--color-warning)}
-    .empty{padding:var(--space-8);text-align:center;color:var(--color-text-muted)}
-    .small{font-size:var(--text-xs)}
+
+    /* ── Misc ────────────────────────────────────────────────────── */
     .mono{font-variant-numeric:tabular-nums lining-nums;font-family:monospace}
-    @media (max-width: 1200px){.dashboard{grid-template-columns:250px 1fr}.layout{grid-template-columns:1fr}}
-    @media (max-width: 768px){html,body{overflow:auto}.dashboard{display:block;height:auto}.sidebar{position:sticky;top:0;z-index:20;border-right:none;border-bottom:1px solid var(--color-border);padding:var(--space-4)}.header{position:sticky;top:89px;z-index:19;padding:var(--space-4)}.main{padding:var(--space-4);overflow:visible}.kpis,.form-grid{grid-template-columns:1fr}.header-actions,.toolbar,.form-actions,.cell-actions{flex-direction:column;align-items:stretch}.theme-toggle,.toolbar-btn,.action-btn{justify-content:center}}
+    .muted{color:var(--color-text-muted)}
+    .role-badge{display:inline-block;font-size:10px;font-weight:600;padding:2px 7px;margin:1px 2px;border-radius:var(--radius-full);border:1px solid var(--color-border);background:color-mix(in srgb, var(--color-primary) 12%, transparent);color:var(--color-text)}
+    .role-row{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);padding:var(--space-2) 0;border-bottom:1px solid var(--color-border)}
+    .role-row:last-child{border-bottom:none}
+    .role-row .role-meta{display:flex;flex-direction:column;gap:2px}
+    .role-row .role-meta small{color:var(--color-text-muted);font-size:var(--text-xs)}
+
+    /* ── Login modal ─────────────────────────────────────────────── */
+    .modal-overlay{position:fixed;inset:0;background:rgba(23,22,20,.65);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:9999;padding:var(--space-4)}
+    .modal-card{width:100%;max-width:440px;background:var(--color-surface);box-shadow:var(--shadow-md);border-radius:var(--radius-xl);border:1px solid var(--color-border)}
+
+    /* ── Responsive: tablet ──────────────────────────────────────── */
+    @media(max-width:1200px){
+      .dashboard{grid-template-columns:250px 1fr}
+      .layout{grid-template-columns:1fr}
+      .kpis{grid-template-columns:repeat(2,1fr)}
+    }
+
+    /* ── Responsive: mobile ──────────────────────────────────────── */
+    @media(max-width:768px){
+      html,body{overflow:auto}
+      .dashboard{display:block;height:auto}
+      /* Sidebar collapses to horizontal scrollable pill strip */
+      .sidebar{position:sticky;top:0;z-index:20;border-right:none;border-bottom:1px solid var(--color-border);padding:var(--space-3)}
+      .brand h1,.brand p,.sidebar-footer,.nav-section-title{display:none}
+      .brand{padding-bottom:0;border-bottom:none}
+      nav#entityNav{display:flex;overflow-x:auto;gap:var(--space-2);padding-bottom:var(--space-1)}
+      .nav-group{display:contents}
+      .nav-button{white-space:nowrap;padding:var(--space-2) var(--space-3);border:1px solid var(--color-border);border-radius:var(--radius-full);font-size:var(--text-xs)}
+      .nav-section-title{display:none}
+      /* Header */
+      .header{position:sticky;top:65px;z-index:19;padding:var(--space-3)}
+      /* Main */
+      .main{padding:var(--space-4);overflow:visible}
+      .kpis{grid-template-columns:repeat(2,1fr)}
+      .form-grid{grid-template-columns:1fr}
+      .header-actions,.toolbar,.form-actions,.cell-actions{flex-direction:column;align-items:stretch}
+      .theme-toggle,.toolbar-btn,.action-btn{justify-content:center}
+      .layout{grid-template-columns:1fr}
+    }
   </style>
 </head>
 <body>
+
+  <!-- ── Login Modal (V3 JWT) ───────────────────────────────────────── -->
+  <div id="loginModal" class="modal-overlay" style="display:none;">
+    <div class="card modal-card">
+      <div class="card-body">
+        <div class="brand" style="margin-bottom:var(--space-4);border-bottom:none;padding-bottom:0;">
+          <div class="logo">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </div>
+          <div>
+            <h2 style="font-size:var(--text-lg);font-weight:700;">Iniciar Sesión — V3</h2>
+            <p style="font-size:var(--text-xs);color:var(--color-text-muted);">Gestión Profesoral · Autenticación JWT Bearer</p>
+          </div>
+        </div>
+        <form id="loginForm">
+          <div class="field" style="margin-bottom:var(--space-3);">
+            <label for="loginUsername">Usuario</label>
+            <input type="text" id="loginUsername" placeholder="ej. admin o lector" required autofocus autocomplete="username" />
+          </div>
+          <div class="field" style="margin-bottom:var(--space-4);">
+            <label for="loginPassword">Contraseña</label>
+            <input type="password" id="loginPassword" placeholder="Contraseña segura" required autocomplete="current-password" />
+          </div>
+          <div id="loginMessage" style="margin-bottom:var(--space-3);"></div>
+          <div style="display:flex;gap:var(--space-2);margin-bottom:var(--space-3);flex-wrap:wrap;">
+            <button type="button" class="action-btn small" id="quickAdminBtn" style="font-size:11px;">Rellenar Admin</button>
+            <button type="button" class="action-btn small" id="quickLectorBtn" style="font-size:11px;">Rellenar Consulta</button>
+          </div>
+          <button type="submit" class="btn-primary" style="width:100%;padding:var(--space-3);border-radius:var(--radius-md);font-weight:700;border:none;" id="loginSubmitBtn">Entrar al Sistema</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Roles Modal (V3 — Administrador only) ─────────────────────── -->
+  <div id="rolesModal" class="modal-overlay" style="display:none;">
+    <div class="card modal-card" style="max-width:520px;">
+      <div class="card-body">
+        <div class="section-head" style="margin-bottom:var(--space-3);">
+          <div>
+            <h3 style="font-size:var(--text-lg);">Roles del usuario</h3>
+            <p style="font-size:var(--text-xs);color:var(--color-text-muted);">
+              Usuario: <span class="mono" id="rolesModalUser">-</span>
+            </p>
+          </div>
+          <button class="action-btn" type="button" id="rolesModalClose">Cerrar</button>
+        </div>
+        <div id="rolesModalList"></div>
+        <div id="rolesModalMessage" style="margin-top:var(--space-3);"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Dashboard shell ───────────────────────────────────────────── -->
   <div class="dashboard">
+
+    <!-- Sidebar -->
     <aside class="sidebar">
       <div class="brand">
         <div class="logo" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="Logo Gesti├│n Profesoral">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M4 19V5h12l4 4v10H4Z"></path>
-            <path d="M8 9h8"></path>
-            <path d="M8 13h8"></path>
-            <path d="M8 17h5"></path>
+            <path d="M8 9h8"></path><path d="M8 13h8"></path><path d="M8 17h5"></path>
           </svg>
         </div>
-        <div class="sidebar-copy">
-          <h1>Gesti├│n Profesoral</h1>
-          <p>Panel Completo V2 (16 Entidades)</p>
+        <div>
+          <h1>Gestión Profesoral</h1>
+          <p>Panel CRUD V3 · JWT &amp; RBAC</p>
         </div>
       </div>
-      <nav id="entityNav" style="overflow-y: auto; padding-right: 4px;"></nav>
-      <div class="sidebar-help" style="margin-top: auto;">
-        <div class="notice warn small">
-          API en <span class="mono">http://localhost:5156</span>. Selects sincronizados con endpoints padre.
+
+      <nav id="entityNav" aria-label="Entidades"></nav>
+
+      <div class="sidebar-footer">
+        <div class="notice small" style="font-size:11px;">
+          Autenticación <span class="mono">Bearer JWT</span> activa. API en mismo origen.
         </div>
       </div>
     </aside>
 
+    <!-- Top header -->
     <header class="header">
       <div class="topbar-left">
-        <h2 id="pageTitle">├ürea de conocimiento</h2>
-        <p id="pageSubtitle">CRUD, validaci├│n de integridad referencial y borrado l├│gico.</p>
+        <h2 id="pageTitle">Área de conocimiento</h2>
+        <p id="pageSubtitle">CRUD completo con validación de integridad referencial.</p>
       </div>
       <div class="header-actions">
-        <span class="chip small">API <span id="apiStatus">pendiente</span></span>
-        <button class="theme-toggle" type="button" id="themeToggle" aria-label="Cambiar tema">­ƒîÖ</button>
+        <span class="chip small">API <span id="apiStatus" style="color:var(--color-warning);">pendiente</span></span>
+        <div id="userBadge" style="display:none;align-items:center;gap:var(--space-2);">
+          <span class="chip small" style="font-weight:600;">
+            <span id="loggedUsername">-</span>
+            <span class="nav-badge" id="loggedRole" style="margin-left:2px;">-</span>
+          </span>
+          <button class="action-btn small btn-danger" type="button" id="logoutBtn" title="Cerrar sesión">Salir</button>
+        </div>
+        <button class="action-btn small btn-primary" type="button" id="loginOpenBtn">Ingresar</button>
+        <button class="theme-toggle" type="button" id="themeToggle" aria-label="Cambiar tema">🌙</button>
       </div>
     </header>
 
+    <!-- Main content -->
     <main class="main">
       <div class="grid">
-        <section class="hero">
-          <article class="card">
-            <div class="card-body">
-              <div class="section-head">
-                <div>
-                  <h3 style="font-size: var(--text-lg);">Resumen Operativo V2</h3>
-                  <p>Gesti├│n integral con listas desplegables obligatorias para claves for├íneas.</p>
-                </div>
-              </div>
-              <div class="kpis">
-                <div class="kpi">
-                  <div class="label">Entidad activa</div>
-                  <div class="value" id="kpiEntity">-</div>
-                </div>
-                <div class="kpi">
-                  <div class="label">Registros visibles</div>
-                  <div class="value mono" id="kpiVisible">0</div>
-                </div>
-                <div class="kpi">
-                  <div class="label">Modo formulario</div>
-                  <div class="value" id="kpiMode">Crear</div>
-                </div>
-              </div>
-            </div>
-          </article>
-          <article class="card">
-            <div class="card-body">
-              <div class="section-head">
-                <div>
-                  <h3 style="font-size: var(--text-lg);">Reglas de la V2</h3>
-                  <p>Integridad referencial y prevenci├│n de errores.</p>
-                </div>
-              </div>
-              <div class="legend small">
-                <div>- <strong>Selects din├ímicos</strong>: Las claves for├íneas se eligen de listas sincronizadas con la API padre.</div>
-                <div>- <strong>Borrado l├│gico estricto</strong>: Los registros no se borran f├¡sicamente (<span class="mono">activo = 0</span>).</div>
-                <div>- <strong>Claves compuestas</strong>: Tablas intermedias se identifican por sus pares for├íneos.</div>
-                <div>- <strong>Manejo de errores</strong>: Violaciones de FK muestran alertas descriptivas.</div>
-              </div>
-            </div>
-          </article>
-        </section>
 
+        <!-- KPI strip -->
+        <div class="card">
+          <div class="card-body" style="padding:var(--space-4) var(--space-6);">
+            <div class="kpis">
+              <div class="kpi">
+                <div class="label">Entidad activa</div>
+                <div class="value" id="kpiEntity">-</div>
+              </div>
+              <div class="kpi">
+                <div class="label">Registros visibles</div>
+                <div class="value mono" id="kpiVisible">0</div>
+              </div>
+              <div class="kpi">
+                <div class="label">Modo formulario</div>
+                <div class="value" id="kpiMode">Crear</div>
+              </div>
+              <div class="kpi">
+                <div class="label">Usuario / Rol</div>
+                <div class="value small" id="kpiUser">-</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Table + Form -->
         <section class="layout">
+
+          <!-- Table card -->
           <article class="card">
             <div class="card-body">
               <div class="section-head">
                 <div>
-                  <h3 id="tableTitle" style="font-size: var(--text-lg);">Listado</h3>
+                  <h3 id="tableTitle" style="font-size:var(--text-lg);">Listado</h3>
                   <p id="tableHint">Datos activos obtenidos desde la API.</p>
                 </div>
                 <div class="toolbar">
-                  <button class="toolbar-btn" type="button" id="refreshBtn">Actualizar</button>
-                  <button class="toolbar-btn" type="button" id="newBtn">Nuevo</button>
-                  <button class="toolbar-btn" type="button" id="reloadApiBtn">Probar API</button>
+                  <button class="toolbar-btn" type="button" id="refreshBtn" title="GET · Recargar lista">Actualizar</button>
+                  <button class="toolbar-btn" type="button" id="newBtn" title="Limpiar formulario para nuevo registro" id="newBtn">Nuevo</button>
+                  <button class="toolbar-btn" type="button" id="reloadApiBtn" title="Verificar conectividad con la API">Probar API</button>
                 </div>
               </div>
               <div class="table-wrap">
@@ -209,340 +328,510 @@
             </div>
           </article>
 
-          <article class="card">
+          <!-- Editor card (hidden for Consulta role) -->
+          <article class="card" id="entityEditorCard">
             <div class="card-body">
               <div class="section-head">
                 <div>
-                  <h3 id="formTitle" style="font-size: var(--text-lg);">Crear registro</h3>
-                  <p id="formHint">Completa el formulario seg├║n la entidad seleccionada.</p>
+                  <h3 id="formTitle" style="font-size:var(--text-lg);">Crear registro</h3>
+                  <p id="formHint">Completa el formulario y presiona Guardar.</p>
                 </div>
               </div>
-              <form id="entityForm">
+              <form id="entityForm" novalidate>
                 <div class="form-grid" id="formFields"></div>
                 <div class="form-actions">
-                  <button class="action-btn btn-primary" type="submit" id="saveBtn">Guardar</button>
-                  <button class="action-btn" type="button" id="clearBtn">Limpiar</button>
-                  <button class="action-btn btn-success" type="button" id="patchBtn">PATCH parcial</button>
-                  <button class="action-btn btn-danger" type="button" id="deleteBtn" style="display:none;">Eliminar registro</button>
+                  <!-- Guardar (POST / PUT) -->
+                  <button class="action-btn btn-primary" type="submit" id="saveBtn" title="POST (crear) · PUT (editar completo)">
+                    Guardar
+                  </button>
+                  <!-- PATCH parcial -->
+                  <button class="action-btn btn-success" type="button" id="patchBtn" title="PATCH · Actualizar solo los campos modificados">
+                    PATCH parcial
+                  </button>
+                  <!-- Limpiar -->
+                  <button class="action-btn" type="button" id="clearBtn" title="Limpiar formulario y volver al modo Crear">
+                    Limpiar
+                  </button>
+                  <!-- Eliminar (solo en modo Editar) -->
+                  <button class="action-btn btn-danger" type="button" id="deleteBtn" style="display:none;" title="DELETE · Borrado lógico (activo = 0)">
+                    Eliminar registro
+                  </button>
                 </div>
               </form>
-              <div id="messageBox" style="margin-top: var(--space-4);"></div>
+              <div id="messageBox" style="margin-top:var(--space-4);"></div>
             </div>
           </article>
+
         </section>
       </div>
     </main>
-  </div>
+  </div><!-- /dashboard -->
 
   <script>
+    /* ══════════════════════════════════════════════════════════════
+       CONSTANTES Y ALMACENAMIENTO
+    ══════════════════════════════════════════════════════════════ */
     const API_BASE = '';
+    const TOKEN_KEY = 'token_jwt_gestion_profesoral';
+    const USER_KEY  = 'usuario_gestion_profesoral';
     const parentCache = {};
 
+    function getStoredToken() { return localStorage.getItem(TOKEN_KEY); }
+    function getStoredUser() {
+      try { return JSON.parse(localStorage.getItem(USER_KEY)); } catch { return null; }
+    }
+    function setStoredSession(token, usuario) {
+      if (token)   localStorage.setItem(TOKEN_KEY, token);
+      if (usuario) localStorage.setItem(USER_KEY, JSON.stringify(usuario));
+      updateAuthUI();
+    }
+    function clearStoredSession() {
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(USER_KEY);
+      updateAuthUI();
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       JWT / RBAC
+    ══════════════════════════════════════════════════════════════ */
+    function tieneRol(nombreRol) {
+      const token = getStoredToken();
+      if (!token) return false;
+      try {
+        const seg = token.split('.')[1];
+        if (!seg) return false;
+        const b64 = seg.replace(/-/g, '+').replace(/_/g, '/')
+          .padEnd(Math.ceil(seg.length / 4) * 4, '=');
+        const payload = JSON.parse(new TextDecoder().decode(
+          Uint8Array.from(atob(b64), c => c.charCodeAt(0))
+        ));
+        const claim = 'http://schemas.microsoft.com/ws/2008/06/identity/claims/role';
+        const roles = [payload.role, payload[claim], payload.roles]
+          .flatMap(v => Array.isArray(v) ? v : v ? [v] : []);
+        return roles.some(r => String(r).toLowerCase() === String(nombreRol).toLowerCase());
+      } catch { return false; }
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       AUTH FETCH — inyecta Bearer, maneja 401 / 403
+    ══════════════════════════════════════════════════════════════ */
+    async function authFetch(url, options = {}) {
+      const headers = new Headers(options.headers || {});
+      const token = getStoredToken();
+      if (token) headers.set('Authorization', `Bearer ${token}`);
+
+      const response = await fetch(url, { ...options, headers });
+
+      if (response.status === 401 && !url.includes('/api/login')) {
+        clearStoredSession();
+        openLoginModal('Tu sesión ha expirado. Por favor inicia sesión nuevamente.', 'warn');
+      } else if (response.status === 403) {
+        setMessage('No tienes permisos para realizar esta acción.', 'error');
+      }
+      return response;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       MODAL DE LOGIN
+    ══════════════════════════════════════════════════════════════ */
+    function openLoginModal(msg = '', type = 'warn') {
+      const modal = document.getElementById('loginModal');
+      if (!modal) return;
+      modal.style.display = 'flex';
+      const msgBox = document.getElementById('loginMessage');
+      msgBox.innerHTML = msg ? `<div class="notice ${type}">${msg}</div>` : '';
+      setTimeout(() => document.getElementById('loginUsername')?.focus(), 50);
+    }
+    function closeLoginModal() {
+      const modal = document.getElementById('loginModal');
+      if (modal) modal.style.display = 'none';
+      document.getElementById('loginMessage').innerHTML = '';
+    }
+
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const submitBtn = document.getElementById('loginSubmitBtn');
+      const msgBox = document.getElementById('loginMessage');
+
+      if (!username || !password) {
+        msgBox.innerHTML = '<div class="notice error">Por favor completa usuario y contraseña.</div>';
+        return;
+      }
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Autenticando...';
+      msgBox.innerHTML = '';
+
+      try {
+        const response = await fetch(API_BASE + '/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await response.json().catch(() => null);
+        if (!response.ok) {
+          const msg = (data && (data.mensaje || data.detail || data.errores?.[0])) || `Error ${response.status}: Credenciales inválidas.`;
+          msgBox.innerHTML = `<div class="notice error">${msg}</div>`;
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Entrar al Sistema';
+          return;
+        }
+        setStoredSession(data.token, data.usuario);
+        closeLoginModal();
+        setMessage(`Sesión iniciada como <strong>${data.usuario.username}</strong> (${data.usuario.roles.join(', ')}). Token Bearer activo.`, 'success');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Entrar al Sistema';
+        fetchRows();
+      } catch (err) {
+        msgBox.innerHTML = `<div class="notice error">No fue posible conectar con el servidor: ${err.message}</div>`;
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Entrar al Sistema';
+      }
+    }
+
+    async function handleLogoutClick() {
+      if (!confirm('¿Deseas cerrar tu sesión actual?')) return;
+      const token = getStoredToken();
+      if (token) {
+        try {
+          await fetch(API_BASE + '/api/logout', { method: 'POST', headers: { 'Authorization': `Bearer ${token}` } });
+        } catch {}
+      }
+      clearStoredSession();
+      setMessage('Sesión finalizada. Inicia sesión para interactuar con la API.', 'warn');
+      openLoginModal('Sesión cerrada correctamente. Ingresa tus credenciales para continuar.', 'warn');
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       UPDATE AUTH UI  (badge, write controls, nav rebuild)
+    ══════════════════════════════════════════════════════════════ */
+    function updateAuthUI() {
+      const token = getStoredToken();
+      const user  = getStoredUser();
+      const badge = document.getElementById('userBadge');
+      const loginBtn = document.getElementById('loginOpenBtn');
+
+      if (token && user) {
+        if (badge) badge.style.display = 'inline-flex';
+        if (loginBtn) loginBtn.style.display = 'none';
+        const usernameEl = document.getElementById('loggedUsername');
+        if (usernameEl) usernameEl.textContent = user.username || 'Usuario';
+        const roleEl = document.getElementById('loggedRole');
+        if (roleEl) roleEl.textContent = user.roles?.length ? user.roles.join(', ') : 'Usuario';
+        const kpiUserEl = document.getElementById('kpiUser');
+        if (kpiUserEl) kpiUserEl.textContent = `${user.username} · ${user.roles?.join(', ') || 'Usuario'}`;
+      } else {
+        if (badge) badge.style.display = 'none';
+        if (loginBtn) loginBtn.style.display = 'inline-flex';
+        const kpiUserEl = document.getElementById('kpiUser');
+        if (kpiUserEl) kpiUserEl.textContent = 'No autenticado';
+      }
+
+      // Write controls — hidden for Consulta role
+      const puedeEscribir = Boolean(token && tieneRol('Administrador'));
+      const editorCard = document.getElementById('entityEditorCard');
+      if (editorCard) editorCard.style.display = puedeEscribir ? '' : 'none';
+      for (const id of ['newBtn', 'saveBtn', 'clearBtn', 'patchBtn', 'deleteBtn']) {
+        const btn = document.getElementById(id);
+        if (btn) btn.style.display = puedeEscribir ? '' : 'none';
+      }
+
+      // If current entity is adminOnly and user lost that role, reset to safe entity
+      if (typeof buildNav === 'function' && refs?.entityNav) {
+        const cfg = entities[state.currentEntity];
+        if (cfg?.adminOnly && !tieneRol('Administrador')) {
+          state.currentEntity = 'area_conocimiento';
+          state.mode = 'create';
+          state.editingKey = null;
+          state.editingRow = null;
+          state.formData = {};
+          if (typeof renderStaticEntityUI === 'function') renderStaticEntityUI();
+        }
+        buildNav();
+      }
+
+      if (typeof renderRows === 'function' && refs?.tableBody) renderRows();
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       ENTIDADES — 19 entidades, 4 grupos
+    ══════════════════════════════════════════════════════════════ */
     const entityGroups = [
-      { id: 'v1_catalogos', label: '1. Cat├ílogos Base (V1)' },
-      { id: 'v2_docente', label: '2. N├║cleo Docente y Acad├®mico (V2)' },
-      { id: 'v2_nm', label: '3. Tablas Puente N:M (V2)' }
+      { id: 'v1_catalogos', label: '1. Catálogos Base (V1)' },
+      { id: 'v2_docente',   label: '2. Núcleo Docente y Académico (V2)' },
+      { id: 'v2_nm',        label: '3. Tablas Puente N:M (V2)' },
+      { id: 'v3_seguridad', label: '4. Seguridad (V3)' }
     ];
 
     const entities = {
-      // --- GRUPO 1: V1 TABLAS SIN FK ---
+      /* ── GRUPO 1: Catálogos Base (V1) ─────────────────────────── */
       area_conocimiento: {
-        group: 'v1_catalogos',
-        label: '├ürea de conocimiento',
-        endpoint: '/api/area_conocimiento',
-        key: 'id',
-        keyEditableOnCreate: true,
+        group: 'v1_catalogos', label: 'Área de conocimiento',
+        endpoint: '/api/area_conocimiento', key: 'id', keyEditableOnCreate: true,
         headers: ['id','nombre','disciplina'],
         fields: [
-          { name: 'id', label: 'ID', type: 'text', required: true },
-          { name: 'nombre', label: 'Nombre', type: 'text', required: true },
-          { name: 'disciplina', label: 'Disciplina', type: 'text', required: true }
+          { name:'id',         label:'ID',         type:'text',   required:true },
+          { name:'nombre',     label:'Nombre',     type:'text',   required:true },
+          { name:'disciplina', label:'Disciplina', type:'text',   required:true }
         ]
       },
       termino_clave: {
-        group: 'v1_catalogos',
-        label: 'T├®rmino clave',
-        endpoint: '/api/termino_clave',
-        key: 'termino',
-        keyEditableOnCreate: true,
+        group: 'v1_catalogos', label: 'Término clave',
+        endpoint: '/api/termino_clave', key: 'termino', keyEditableOnCreate: true,
         headers: ['termino','descripcion'],
         fields: [
-          { name: 'termino', label: 'T├®rmino', type: 'text', required: true },
-          { name: 'descripcion', label: 'Descripci├│n', type: 'textarea', required: true }
+          { name:'termino',     label:'Término',     type:'text',     required:true },
+          { name:'descripcion', label:'Descripción', type:'textarea', required:true }
         ]
       },
       linea_investigacion: {
-        group: 'v1_catalogos',
-        label: 'L├¡nea de investigaci├│n',
-        endpoint: '/api/linea_investigacion',
-        key: 'id',
-        keyEditableOnCreate: false,
+        group: 'v1_catalogos', label: 'Línea de investigación',
+        endpoint: '/api/linea_investigacion', key: 'id', keyEditableOnCreate: false,
         headers: ['id','nombre','descripcion'],
         fields: [
-          { name: 'id', label: 'ID', type: 'number', readonly: true },
-          { name: 'nombre', label: 'Nombre', type: 'text', required: true },
-          { name: 'descripcion', label: 'Descripci├│n', type: 'textarea', required: true }
+          { name:'id',          label:'ID',          type:'number',   readonly:true },
+          { name:'nombre',      label:'Nombre',      type:'text',     required:true },
+          { name:'descripcion', label:'Descripción', type:'textarea', required:true }
         ]
       },
       programa: {
-        group: 'v1_catalogos',
-        label: 'Programa',
-        endpoint: '/api/programa',
-        key: 'id',
-        keyEditableOnCreate: true,
+        group: 'v1_catalogos', label: 'Programa',
+        endpoint: '/api/programa', key: 'id', keyEditableOnCreate: true,
         headers: ['id','nombre','tipo','facultad','nivel','metodologia'],
         fields: [
-          { name: 'id', label: 'ID', type: 'number', required: true },
-          { name: 'nombre', label: 'Nombre', type: 'text', required: true },
-          { name: 'tipo', label: 'Tipo', type: 'text', required: true },
-          { name: 'facultad', label: 'Facultad', type: 'text', required: true },
-          { name: 'nivel', label: 'Nivel', type: 'text', required: false },
-          { name: 'metodologia', label: 'Metodolog├¡a', type: 'text', required: false },
-          { name: 'numero_creditos', label: 'N├║mero cr├®ditos', type: 'number', required: false },
-          { name: 'duracion_semestres', label: 'Duraci├│n semestres', type: 'number', required: false },
-          { name: 'titulo_otorgado', label: 'T├¡tulo otorgado', type: 'text', required: false },
-          { name: 'estado', label: 'Estado', type: 'text', required: false },
-          { name: 'fecha_creacion', label: 'Fecha creaci├│n', type: 'date', required: false },
-          { name: 'fecha_cierre', label: 'Fecha cierre', type: 'date', required: false }
+          { name:'id',                  label:'ID',                  type:'number', required:true },
+          { name:'nombre',              label:'Nombre',              type:'text',   required:true },
+          { name:'tipo',                label:'Tipo',                type:'text',   required:true },
+          { name:'facultad',            label:'Facultad',            type:'text',   required:true },
+          { name:'nivel',               label:'Nivel',               type:'text',   required:false },
+          { name:'metodologia',         label:'Metodología',         type:'text',   required:false },
+          { name:'numero_creditos',     label:'Núm. créditos',       type:'number', required:false },
+          { name:'duracion_semestres',  label:'Duración semestres',  type:'number', required:false },
+          { name:'titulo_otorgado',     label:'Título otorgado',     type:'text',   required:false },
+          { name:'estado',              label:'Estado',              type:'text',   required:false },
+          { name:'fecha_creacion',      label:'Fecha creación',      type:'date',   required:false },
+          { name:'fecha_cierre',        label:'Fecha cierre',        type:'date',   required:false }
         ]
       },
       red: {
-        group: 'v1_catalogos',
-        label: 'Red',
-        endpoint: '/api/red',
-        key: 'idr',
-        keyEditableOnCreate: true,
+        group: 'v1_catalogos', label: 'Red',
+        endpoint: '/api/red', key: 'idr', keyEditableOnCreate: true,
         headers: ['idr','nombre','descripcion'],
         fields: [
-          { name: 'idr', label: 'IDR', type: 'number', required: true },
-          { name: 'nombre', label: 'Nombre', type: 'text', required: true },
-          { name: 'descripcion', label: 'Descripci├│n', type: 'textarea', required: true }
+          { name:'idr',         label:'IDR',         type:'number',   required:true },
+          { name:'nombre',      label:'Nombre',      type:'text',     required:true },
+          { name:'descripcion', label:'Descripción', type:'textarea', required:true }
         ]
       },
 
-      // --- GRUPO 2: V2 N├ÜCLEO DOCENTE Y ACAD├ëMICO ---
+      /* ── GRUPO 2: Núcleo Docente y Académico (V2) ─────────────── */
       docente: {
-        group: 'v2_docente',
-        label: 'Docente (N├║cleo)',
-        endpoint: '/api/docente',
-        key: 'cedula',
-        keyEditableOnCreate: true,
+        group: 'v2_docente', label: 'Docente (Núcleo)',
+        endpoint: '/api/docente', key: 'cedula', keyEditableOnCreate: true,
         headers: ['cedula','nombres','apellidos','cargo','correo','escalafon','linea_investigacion_principal'],
         fields: [
-          { name: 'cedula', label: 'C├®dula (PK)', type: 'number', required: true },
-          { name: 'nombres', label: 'Nombres', type: 'text', required: true },
-          { name: 'apellidos', label: 'Apellidos', type: 'text', required: true },
-          { name: 'genero', label: 'G├®nero', type: 'select', required: true, options: [
-            { value: 'M', label: 'Masculino (M)' },
-            { value: 'F', label: 'Femenino (F)' },
-            { value: 'Otro', label: 'Otro' }
+          { name:'cedula',    label:'Cédula (PK)', type:'number', required:true },
+          { name:'nombres',   label:'Nombres',     type:'text',   required:true },
+          { name:'apellidos', label:'Apellidos',   type:'text',   required:true },
+          { name:'genero',    label:'Género',      type:'select', required:true, options:[
+            { value:'M',    label:'Masculino (M)' },
+            { value:'F',    label:'Femenino (F)' },
+            { value:'Otro', label:'Otro' }
           ]},
-          { name: 'cargo', label: 'Cargo', type: 'text', required: true },
-          { name: 'fecha_nacimiento', label: 'Fecha Nacimiento', type: 'date', required: true },
-          { name: 'correo', label: 'Correo', type: 'text', required: true },
-          { name: 'telefono', label: 'Tel├®fono', type: 'text', required: true },
-          { name: 'url_cvlac', label: 'URL CvLAC', type: 'text', required: false },
-          { name: 'fecha_actualizacion', label: 'Fecha Actualizaci├│n', type: 'date', required: false },
-          { name: 'escalafon', label: 'Escalaf├│n', type: 'text', required: false },
-          { name: 'cat_minciencia', label: 'Cat. Minciencias', type: 'text', required: false },
-          { name: 'conv_minciencia', label: 'Conv. Minciencias', type: 'text', required: false },
-          { name: 'nacionalidaad', label: 'Nacionalidad', type: 'text', required: false },
-          { name: 'linea_investigacion_principal', label: 'L├¡nea Inv. Principal (FK)', type: 'select', required: false,
-            parent: 'linea_investigacion', valueKey: 'id',
+          { name:'cargo',                       label:'Cargo',                      type:'text',   required:true },
+          { name:'fecha_nacimiento',            label:'Fecha nacimiento',           type:'date',   required:true },
+          { name:'correo',                      label:'Correo',                     type:'text',   required:true },
+          { name:'telefono',                    label:'Teléfono',                   type:'text',   required:true },
+          { name:'url_cvlac',                   label:'URL CvLAC',                  type:'text',   required:false },
+          { name:'fecha_actualizacion',         label:'Fecha actualización',        type:'date',   required:false },
+          { name:'escalafon',                   label:'Escalafón',                  type:'text',   required:false },
+          { name:'cat_minciencia',              label:'Cat. Minciencias',           type:'text',   required:false },
+          { name:'conv_minciencia',             label:'Conv. Minciencias',          type:'text',   required:false },
+          { name:'nacionalidaad',               label:'Nacionalidad',               type:'text',   required:false },
+          { name:'linea_investigacion_principal', label:'Línea Inv. Principal (FK)', type:'select', required:false,
+            parent:'linea_investigacion', valueKey:'id',
             displayFn: item => `${item.id} - ${item.nombre}` },
-          { name: 'perfil', label: 'Perfil Profesional', type: 'textarea', required: false }
+          { name:'perfil', label:'Perfil profesional', type:'textarea', required:false }
         ]
       },
       evaluacion_docente: {
-        group: 'v2_docente',
-        label: 'Evaluaci├│n Docente',
-        endpoint: '/api/evaluacion_docente',
-        key: 'id',
-        keyEditableOnCreate: false,
+        group: 'v2_docente', label: 'Evaluación Docente',
+        endpoint: '/api/evaluacion_docente', key: 'id', keyEditableOnCreate: false,
         headers: ['id','calificacion','semestre','docente'],
         fields: [
-          { name: 'id', label: 'ID', type: 'number', readonly: true },
-          { name: 'docente', label: 'Docente (FK)', type: 'select', required: true,
-            parent: 'docente', valueKey: 'cedula',
-            displayFn: d => `${d.cedula} - ${d.nombres} ${d.apellidos}` },
-          { name: 'calificacion', label: 'Calificaci├│n (0 - 5)', type: 'number', step: '0.01', required: true },
-          { name: 'semestre', label: 'Semestre (Ej. 2026-1)', type: 'text', required: true }
+          { name:'id',           label:'ID',                   type:'number', readonly:true },
+          { name:'docente',      label:'Docente (FK)',          type:'select', required:true,
+            parent:'docente', valueKey:'cedula', displayFn: d => `${d.cedula} - ${d.nombres} ${d.apellidos}` },
+          { name:'calificacion', label:'Calificación (0 – 5)', type:'number', step:'0.01', required:true },
+          { name:'semestre',     label:'Semestre (ej. 2026-1)', type:'text', required:true }
         ]
       },
       reconocimiento: {
-        group: 'v2_docente',
-        label: 'Reconocimiento',
-        endpoint: '/api/reconocimiento',
-        key: 'id',
-        keyEditableOnCreate: false,
+        group: 'v2_docente', label: 'Reconocimiento',
+        endpoint: '/api/reconocimiento', key: 'id', keyEditableOnCreate: false,
         headers: ['id','nombre','tipo','fecha','institucion','ambito','docente'],
         fields: [
-          { name: 'id', label: 'ID', type: 'number', readonly: true },
-          { name: 'docente', label: 'Docente (FK)', type: 'select', required: true,
-            parent: 'docente', valueKey: 'cedula',
-            displayFn: d => `${d.cedula} - ${d.nombres} ${d.apellidos}` },
-          { name: 'nombre', label: 'Nombre Reconocimiento', type: 'text', required: true },
-          { name: 'tipo', label: 'Tipo', type: 'text', required: true },
-          { name: 'fecha', label: 'Fecha', type: 'date', required: true },
-          { name: 'institucion', label: 'Instituci├│n', type: 'text', required: true },
-          { name: 'ambito', label: '├ümbito', type: 'text', required: true }
+          { name:'id',          label:'ID',                    type:'number', readonly:true },
+          { name:'docente',     label:'Docente (FK)',           type:'select', required:true,
+            parent:'docente', valueKey:'cedula', displayFn: d => `${d.cedula} - ${d.nombres} ${d.apellidos}` },
+          { name:'nombre',      label:'Nombre reconocimiento', type:'text', required:true },
+          { name:'tipo',        label:'Tipo',                  type:'text', required:true },
+          { name:'fecha',       label:'Fecha',                 type:'date', required:true },
+          { name:'institucion', label:'Institución',           type:'text', required:true },
+          { name:'ambito',      label:'Ámbito',                type:'text', required:true }
         ]
       },
       experiecia: {
-        group: 'v2_docente',
-        label: 'Experiencia',
-        endpoint: '/api/experiecia',
-        key: 'id',
-        keyEditableOnCreate: false,
+        group: 'v2_docente', label: 'Experiencia',
+        endpoint: '/api/experiecia', key: 'id', keyEditableOnCreate: false,
         headers: ['id','nombre_cargo','institucion','tipo','fecha_inicio','fecha_fin','docente'],
         fields: [
-          { name: 'id', label: 'ID', type: 'number', readonly: true },
-          { name: 'docente', label: 'Docente (FK)', type: 'select', required: true,
-            parent: 'docente', valueKey: 'cedula',
-            displayFn: d => `${d.cedula} - ${d.nombres} ${d.apellidos}` },
-          { name: 'nombre_cargo', label: 'Nombre Cargo', type: 'text', required: true },
-          { name: 'institucion', label: 'Instituci├│n', type: 'text', required: true },
-          { name: 'tipo', label: 'Tipo', type: 'text', required: true },
-          { name: 'fecha_inicio', label: 'Fecha Inicio', type: 'date', required: true },
-          { name: 'fecha_fin', label: 'Fecha Fin (Opcional)', type: 'date', required: false }
+          { name:'id',           label:'ID',                type:'number', readonly:true },
+          { name:'docente',      label:'Docente (FK)',       type:'select', required:true,
+            parent:'docente', valueKey:'cedula', displayFn: d => `${d.cedula} - ${d.nombres} ${d.apellidos}` },
+          { name:'nombre_cargo', label:'Nombre cargo',      type:'text', required:true },
+          { name:'institucion',  label:'Institución',       type:'text', required:true },
+          { name:'tipo',         label:'Tipo',              type:'text', required:true },
+          { name:'fecha_inicio', label:'Fecha inicio',      type:'date', required:true },
+          { name:'fecha_fin',    label:'Fecha fin (opt.)',  type:'date', required:false }
         ]
       },
       estudios_realizados: {
-        group: 'v2_docente',
-        label: 'Estudios Realizados',
-        endpoint: '/api/estudios_realizados',
-        key: 'id',
-        keyEditableOnCreate: false,
+        group: 'v2_docente', label: 'Estudios Realizados',
+        endpoint: '/api/estudios_realizados', key: 'id', keyEditableOnCreate: true,
         headers: ['id','titulo','universidad','fecha','tipo','ciudad','pais','docente'],
         fields: [
-          { name: 'id', label: 'ID', type: 'number', readonly: true },
-          { name: 'docente', label: 'Docente (FK)', type: 'select', required: true,
-            parent: 'docente', valueKey: 'cedula',
-            displayFn: d => `${d.cedula} - ${d.nombres} ${d.apellidos}` },
-          { name: 'titulo', label: 'T├¡tulo Obtenido', type: 'text', required: true },
-          { name: 'universidad', label: 'Universidad', type: 'text', required: true },
-          { name: 'fecha', label: 'Fecha Graduaci├│n', type: 'date', required: true },
-          { name: 'tipo', label: 'Nivel / Tipo', type: 'text', required: true },
-          { name: 'ciudad', label: 'Ciudad', type: 'text', required: true },
-          { name: 'pais', label: 'Pa├¡s', type: 'text', required: true },
-          { name: 'ins_acreditada', label: 'Instituci├│n Acreditada', type: 'select', required: true, options: [
-            { value: '1', label: 'S├¡ (1)' },
-            { value: '0', label: 'No (0)' }
+          { name:'id',              label:'ID (PK)',             type:'number',   required:true },
+          { name:'docente',         label:'Docente (FK)',        type:'select',   required:true,
+            parent:'docente', valueKey:'cedula', displayFn: d => `${d.cedula} - ${d.nombres} ${d.apellidos}` },
+          { name:'titulo',          label:'Título obtenido',     type:'text',     required:true },
+          { name:'universidad',     label:'Universidad',         type:'text',     required:true },
+          { name:'fecha',           label:'Fecha graduación',    type:'date',     required:true },
+          { name:'tipo',            label:'Nivel / Tipo',        type:'text',     required:true },
+          { name:'ciudad',          label:'Ciudad',              type:'text',     required:true },
+          { name:'pais',            label:'País',                type:'text',     required:true },
+          { name:'ins_acreditada',  label:'Inst. acreditada',    type:'select',   required:true, options:[
+            { value:'1', label:'Sí (1)' }, { value:'0', label:'No (0)' }
           ]},
-          { name: 'metodologia', label: 'Metodolog├¡a', type: 'text', required: true },
-          { name: 'perfil_egresado', label: 'Perfil Egresado', type: 'textarea', required: false }
+          { name:'metodologia',     label:'Metodología',         type:'text',     required:true },
+          { name:'perfil_egresado', label:'Perfil egresado',     type:'textarea', required:false }
         ]
       },
       apoyo_profesoral: {
-        group: 'v2_docente',
-        label: 'Apoyo Profesoral (1:1)',
-        endpoint: '/api/apoyo_profesoral',
-        key: 'estudios',
-        keyEditableOnCreate: true,
+        group: 'v2_docente', label: 'Apoyo Profesoral (1:1)',
+        endpoint: '/api/apoyo_profesoral', key: 'estudios', keyEditableOnCreate: true,
         headers: ['estudios','con_apoyo','institucion','tipo'],
         fields: [
-          { name: 'estudios', label: 'Estudio Asociado (FK/PK)', type: 'select', required: true,
-            parent: 'estudios_realizados', valueKey: 'id',
-            displayFn: e => `#${e.id} - ${e.titulo} (${e.universidad})` },
-          { name: 'con_apoyo', label: '┬┐Tiene Apoyo?', type: 'select', required: true, options: [
-            { value: '1', label: 'S├¡ (1)' },
-            { value: '0', label: 'No (0)' }
+          { name:'estudios',    label:'Estudio (FK/PK)',      type:'select', required:true,
+            parent:'estudios_realizados', valueKey:'id', displayFn: e => `#${e.id} - ${e.titulo} (${e.universidad})` },
+          { name:'con_apoyo',   label:'¿Tiene apoyo?',        type:'select', required:true, options:[
+            { value:'1', label:'Sí (1)' }, { value:'0', label:'No (0)' }
           ]},
-          { name: 'institucion', label: 'Instituci├│n Otorgante', type: 'text', required: true },
-          { name: 'tipo', label: 'Tipo de Apoyo', type: 'text', required: true }
+          { name:'institucion', label:'Institución otorgante', type:'text',   required:true },
+          { name:'tipo',        label:'Tipo de apoyo',         type:'text',   required:true }
         ]
       },
       beca: {
-        group: 'v2_docente',
-        label: 'Beca (1:1)',
-        endpoint: '/api/beca',
-        key: 'estudios',
-        keyEditableOnCreate: true,
+        group: 'v2_docente', label: 'Beca (1:1)',
+        endpoint: '/api/beca', key: 'estudios', keyEditableOnCreate: true,
         headers: ['estudios','tipo','institucion','fecha_inicio','fecha_fin'],
         fields: [
-          { name: 'estudios', label: 'Estudio Asociado (FK/PK)', type: 'select', required: true,
-            parent: 'estudios_realizados', valueKey: 'id',
-            displayFn: e => `#${e.id} - ${e.titulo} (${e.universidad})` },
-          { name: 'tipo', label: 'Tipo de Beca', type: 'text', required: true },
-          { name: 'institucion', label: 'Instituci├│n Otorgante', type: 'text', required: true },
-          { name: 'fecha_inicio', label: 'Fecha Inicio', type: 'date', required: true },
-          { name: 'fecha_fin', label: 'Fecha Fin', type: 'date', required: false }
+          { name:'estudios',    label:'Estudio (FK/PK)',      type:'select', required:true,
+            parent:'estudios_realizados', valueKey:'id', displayFn: e => `#${e.id} - ${e.titulo} (${e.universidad})` },
+          { name:'tipo',        label:'Tipo de beca',         type:'text', required:true },
+          { name:'institucion', label:'Institución otorgante', type:'text', required:true },
+          { name:'fecha_inicio', label:'Fecha inicio',        type:'date', required:true },
+          { name:'fecha_fin',    label:'Fecha fin',           type:'date', required:false }
         ]
       },
 
-      // --- GRUPO 3: V2 TABLAS PUENTE N:M ---
+      /* ── GRUPO 3: Tablas Puente N:M (V2) ─────────────────────── */
       estudio_ac: {
-        group: 'v2_nm',
-        label: 'Estudio Ôåö ├ürea Con.',
-        endpoint: '/api/estudio_ac',
-        compositeKey: ['estudio', 'area_conocimiento'],
+        group: 'v2_nm', label: 'Estudio ↔ Área Con.',
+        endpoint: '/api/estudio_ac', compositeKey: ['estudio','area_conocimiento'],
         headers: ['estudio','area_conocimiento'],
         fields: [
-          { name: 'estudio', label: 'Estudio (FK 1)', type: 'select', required: true,
-            parent: 'estudios_realizados', valueKey: 'id',
-            displayFn: e => `#${e.id} - ${e.titulo}` },
-          { name: 'area_conocimiento', label: '├ürea Conocimiento (FK 2)', type: 'select', required: true,
-            parent: 'area_conocimiento', valueKey: 'id',
-            displayFn: a => `${a.id} - ${a.nombre}` }
+          { name:'estudio',          label:'Estudio (FK 1)',           type:'select', required:true,
+            parent:'estudios_realizados', valueKey:'id', displayFn: e => `#${e.id} - ${e.titulo}` },
+          { name:'area_conocimiento', label:'Área conocimiento (FK 2)', type:'select', required:true,
+            parent:'area_conocimiento', valueKey:'id', displayFn: a => `${a.id} - ${a.nombre}` }
         ]
       },
       docente_departamento: {
-        group: 'v2_nm',
-        label: 'Docente Ôåö Programa',
-        endpoint: '/api/docente_departamento',
-        compositeKey: ['docente', 'departamento'],
+        group: 'v2_nm', label: 'Docente ↔ Programa',
+        endpoint: '/api/docente_departamento', compositeKey: ['docente','departamento'],
         headers: ['docente','departamento','dedicacion','modalidad','fecha_ingreso','fecha_salida'],
         fields: [
-          { name: 'docente', label: 'Docente (FK 1)', type: 'select', required: true,
-            parent: 'docente', valueKey: 'cedula',
-            displayFn: d => `${d.cedula} - ${d.nombres} ${d.apellidos}` },
-          { name: 'departamento', label: 'Programa / Dpto (FK 2)', type: 'select', required: true,
-            parent: 'programa', valueKey: 'id',
-            displayFn: p => `${p.id} - ${p.nombre}` },
-          { name: 'dedicacion', label: 'Dedicaci├│n', type: 'text', required: true },
-          { name: 'modalidad', label: 'Modalidad', type: 'text', required: true },
-          { name: 'fecha_ingreso', label: 'Fecha Ingreso', type: 'date', required: true },
-          { name: 'fecha_salida', label: 'Fecha Salida', type: 'date', required: false }
+          { name:'docente',       label:'Docente (FK 1)',        type:'select', required:true,
+            parent:'docente', valueKey:'cedula', displayFn: d => `${d.cedula} - ${d.nombres} ${d.apellidos}` },
+          { name:'departamento',  label:'Programa / Dpto (FK 2)', type:'select', required:true,
+            parent:'programa', valueKey:'id', displayFn: p => `${p.id} - ${p.nombre}` },
+          { name:'dedicacion',    label:'Dedicación',    type:'text', required:true },
+          { name:'modalidad',     label:'Modalidad',     type:'text', required:true },
+          { name:'fecha_ingreso', label:'Fecha ingreso', type:'date', required:true },
+          { name:'fecha_salida',  label:'Fecha salida',  type:'date', required:false }
         ]
       },
       intereses_futuros: {
-        group: 'v2_nm',
-        label: 'Docente Ôåö T├®rmino Clave',
-        endpoint: '/api/intereses_futuros',
-        compositeKey: ['docente', 'termino_clave'],
+        group: 'v2_nm', label: 'Docente ↔ Término Clave',
+        endpoint: '/api/intereses_futuros', compositeKey: ['docente','termino_clave'],
         headers: ['docente','termino_clave'],
         fields: [
-          { name: 'docente', label: 'Docente (FK 1)', type: 'select', required: true,
-            parent: 'docente', valueKey: 'cedula',
-            displayFn: d => `${d.cedula} - ${d.nombres} ${d.apellidos}` },
-          { name: 'termino_clave', label: 'T├®rmino Clave (FK 2)', type: 'select', required: true,
-            parent: 'termino_clave', valueKey: 'termino',
-            displayFn: t => t.termino }
+          { name:'docente',       label:'Docente (FK 1)',       type:'select', required:true,
+            parent:'docente', valueKey:'cedula', displayFn: d => `${d.cedula} - ${d.nombres} ${d.apellidos}` },
+          { name:'termino_clave', label:'Término Clave (FK 2)', type:'select', required:true,
+            parent:'termino_clave', valueKey:'termino', displayFn: t => t.termino }
         ]
       },
       red_docente: {
-        group: 'v2_nm',
-        label: 'Red Ôåö Docente',
-        endpoint: '/api/red_docente',
-        compositeKey: ['red', 'docente'],
+        group: 'v2_nm', label: 'Red ↔ Docente',
+        endpoint: '/api/red_docente', compositeKey: ['red','docente'],
         headers: ['red','docente','fecha_inicio','fecha_fin','act_destacadas'],
         fields: [
-          { name: 'red', label: 'Red Acad├®mica (FK 1)', type: 'select', required: true,
-            parent: 'red', valueKey: 'idr',
-            displayFn: r => `${r.idr} - ${r.nombre}` },
-          { name: 'docente', label: 'Docente (FK 2)', type: 'select', required: true,
-            parent: 'docente', valueKey: 'cedula',
-            displayFn: d => `${d.cedula} - ${d.nombres} ${d.apellidos}` },
-          { name: 'fecha_inicio', label: 'Fecha Inicio', type: 'date', required: true },
-          { name: 'fecha_fin', label: 'Fecha Fin', type: 'date', required: false },
-          { name: 'act_destacadas', label: 'Actividades Destacadas', type: 'textarea', required: false }
+          { name:'red',            label:'Red académica (FK 1)', type:'select', required:true,
+            parent:'red', valueKey:'idr', displayFn: r => `${r.idr} - ${r.nombre}` },
+          { name:'docente',        label:'Docente (FK 2)',       type:'select', required:true,
+            parent:'docente', valueKey:'cedula', displayFn: d => `${d.cedula} - ${d.nombres} ${d.apellidos}` },
+          { name:'fecha_inicio',   label:'Fecha inicio',         type:'date',   required:true },
+          { name:'fecha_fin',      label:'Fecha fin',            type:'date',   required:false },
+          { name:'act_destacadas', label:'Actividades destacadas', type:'textarea', required:false }
+        ]
+      },
+
+      /* ── GRUPO 4: Seguridad (V3) — Administrador only ─────────── */
+      usuario: {
+        group: 'v3_seguridad', label: 'Usuario', adminOnly: true,
+        endpoint: '/api/usuario', key: 'id', keyEditableOnCreate: false,
+        headers: ['id','username','email','nombre_completo','activo','roles'],
+        fields: [
+          { name:'id',             label:'ID',                       type:'number',   readonly:true },
+          { name:'username',       label:'Username',                 type:'text',     required:true, readonlyOnEdit:true },
+          { name:'password',       label:'Contraseña',               type:'password', required:true },
+          { name:'email',          label:'Email',                    type:'email',    required:true },
+          { name:'nombre_completo', label:'Nombre completo',         type:'text',     required:false },
+          { name:'rol_id',         label:'Rol inicial (opcional)',   type:'select',   required:false, createOnly:true,
+            parent:'rol', valueKey:'id', displayFn: r => r.nombre }
+        ]
+      },
+      rol: {
+        group: 'v3_seguridad', label: 'Rol', adminOnly: true,
+        endpoint: '/api/rol', key: 'id', keyEditableOnCreate: false,
+        headers: ['id','nombre','descripcion','activo'],
+        fields: [
+          { name:'id',          label:'ID',           type:'number',   readonly:true },
+          { name:'nombre',      label:'Nombre del rol', type:'text',   required:true },
+          { name:'descripcion', label:'Descripción',  type:'textarea', required:false }
         ]
       }
     };
 
+    /* ══════════════════════════════════════════════════════════════
+       ESTADO Y REFERENCIAS DOM
+    ══════════════════════════════════════════════════════════════ */
     const state = {
       currentEntity: 'area_conocimiento',
-      mode: 'create',
+      mode: 'create',    // 'create' | 'edit'
       editingKey: null,
       editingRow: null,
       formData: {},
@@ -550,63 +839,78 @@
     };
 
     const refs = {
-      entityNav: document.getElementById('entityNav'),
-      pageTitle: document.getElementById('pageTitle'),
+      entityNav:   document.getElementById('entityNav'),
+      pageTitle:   document.getElementById('pageTitle'),
       pageSubtitle: document.getElementById('pageSubtitle'),
-      tableTitle: document.getElementById('tableTitle'),
-      tableHint: document.getElementById('tableHint'),
-      formTitle: document.getElementById('formTitle'),
-      formHint: document.getElementById('formHint'),
-      formFields: document.getElementById('formFields'),
-      entityForm: document.getElementById('entityForm'),
-      tableHead: document.getElementById('tableHead'),
-      tableBody: document.getElementById('tableBody'),
-      messageBox: document.getElementById('messageBox'),
-      kpiEntity: document.getElementById('kpiEntity'),
-      kpiVisible: document.getElementById('kpiVisible'),
-      kpiMode: document.getElementById('kpiMode'),
-      apiStatus: document.getElementById('apiStatus')
+      tableTitle:  document.getElementById('tableTitle'),
+      tableHint:   document.getElementById('tableHint'),
+      formTitle:   document.getElementById('formTitle'),
+      formHint:    document.getElementById('formHint'),
+      formFields:  document.getElementById('formFields'),
+      entityForm:  document.getElementById('entityForm'),
+      tableHead:   document.getElementById('tableHead'),
+      tableBody:   document.getElementById('tableBody'),
+      messageBox:  document.getElementById('messageBox'),
+      kpiEntity:   document.getElementById('kpiEntity'),
+      kpiVisible:  document.getElementById('kpiVisible'),
+      kpiMode:     document.getElementById('kpiMode'),
+      apiStatus:   document.getElementById('apiStatus')
     };
 
-    function initTheme(){
+    /* ══════════════════════════════════════════════════════════════
+       TEMA
+    ══════════════════════════════════════════════════════════════ */
+    function initTheme() {
       const root = document.documentElement;
       let theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       root.setAttribute('data-theme', theme);
-      document.getElementById('themeToggle').textContent = theme === 'dark' ? 'ÔÿÇ´©Å' : '­ƒîÖ';
-      document.getElementById('themeToggle').addEventListener('click', () => {
+      const btn = document.getElementById('themeToggle');
+      btn.textContent = theme === 'dark' ? '☀️' : '🌙';
+      btn.addEventListener('click', () => {
         theme = theme === 'dark' ? 'light' : 'dark';
         root.setAttribute('data-theme', theme);
-        document.getElementById('themeToggle').textContent = theme === 'dark' ? 'ÔÿÇ´©Å' : '­ƒîÖ';
+        btn.textContent = theme === 'dark' ? '☀️' : '🌙';
       });
     }
 
-    function buildNav(){
+    /* ══════════════════════════════════════════════════════════════
+       NAV — se reconstruye en cada cambio de auth/rol
+    ══════════════════════════════════════════════════════════════ */
+    function buildNav() {
       refs.entityNav.innerHTML = '';
       entityGroups.forEach(group => {
-        const groupHeader = document.createElement('div');
-        groupHeader.className = 'nav-section-title';
-        groupHeader.textContent = group.label;
-        refs.entityNav.appendChild(groupHeader);
+        const entries = Object.entries(entities)
+          .filter(([, cfg]) => cfg.group === group.id)
+          .filter(([, cfg]) => !cfg.adminOnly || tieneRol('Administrador'));
 
-        const groupContainer = document.createElement('div');
-        groupContainer.className = 'nav-group';
+        if (!entries.length) return;
 
-        Object.entries(entities)
-          .filter(([_, conf]) => conf.group === group.id)
-          .forEach(([key, config]) => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'nav-button' + (key === state.currentEntity ? ' active' : '');
-            btn.innerHTML = `<span>${config.label}</span><span class="nav-badge">${config.compositeKey ? 'N:M' : (config.key || 'FK')}</span>`;
-            btn.addEventListener('click', () => changeEntity(key));
-            groupContainer.appendChild(btn);
-          });
+        const header = document.createElement('div');
+        header.className = 'nav-section-title';
+        header.textContent = group.label;
+        refs.entityNav.appendChild(header);
 
-        refs.entityNav.appendChild(groupContainer);
+        const container = document.createElement('div');
+        container.className = 'nav-group';
+
+        entries.forEach(([key, cfg]) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'nav-button' + (key === state.currentEntity ? ' active' : '');
+          const badge = cfg.compositeKey ? 'N:M' : cfg.adminOnly ? 'V3' : (cfg.key || 'FK');
+          btn.innerHTML = `<span>${cfg.label}</span><span class="nav-badge">${badge}</span>`;
+          btn.addEventListener('click', () => changeEntity(key));
+          container.appendChild(btn);
+        });
+
+        refs.entityNav.appendChild(container);
       });
     }
 
-    function changeEntity(entityKey){
+    /* ══════════════════════════════════════════════════════════════
+       CAMBIO DE ENTIDAD
+    ══════════════════════════════════════════════════════════════ */
+    function changeEntity(entityKey) {
       state.currentEntity = entityKey;
       resetForm();
       buildNav();
@@ -614,97 +918,111 @@
       fetchRows();
     }
 
-    function renderStaticEntityUI(){
-      const config = entities[state.currentEntity];
-      refs.pageTitle.textContent = config.label;
-      refs.pageSubtitle.textContent = `Gesti├│n CRUD completa para ${config.label.toLowerCase()} con validaciones de clave for├ínea.`;
-      refs.tableTitle.textContent = `Listado de ${config.label.toLowerCase()}`;
-      refs.tableHint.textContent = `Se muestran los registros activos obtenidos desde ${config.endpoint}.`;
-      refs.formHint.textContent = config.compositeKey 
-        ? 'Tabla puente: Selecciona los registros padre en los desplegables para asociarlos.' 
-        : `El formulario usa ${state.mode === 'create' ? 'POST' : 'PUT'} y validaci├│n de referencias.`;
-      refs.kpiEntity.textContent = config.label;
-      refs.kpiMode.textContent = state.mode === 'create' ? 'Crear' : 'Editar';
-      
+    /* ══════════════════════════════════════════════════════════════
+       UI ESTÁTICA DE ENTIDAD (títulos, hints, cabeceras)
+    ══════════════════════════════════════════════════════════════ */
+    function renderStaticEntityUI() {
+      const cfg = entities[state.currentEntity];
+      refs.pageTitle.textContent   = cfg.label;
+      refs.pageSubtitle.textContent = `Gestión CRUD — ${cfg.endpoint}`;
+      refs.tableTitle.textContent   = `Listado de ${cfg.label.toLowerCase()}`;
+      refs.tableHint.textContent    = `Registros activos desde ${cfg.endpoint}.`;
+      refs.formHint.textContent     = cfg.compositeKey
+        ? 'Tabla puente: selecciona los registros padre para asociarlos.'
+        : `Formulario en modo ${state.mode === 'create' ? 'POST (crear)' : 'PUT (actualizar)'}.`;
+      refs.kpiEntity.textContent = cfg.label;
+      refs.kpiMode.textContent   = state.mode === 'create' ? 'Crear' : 'Editar';
+
+      // PATCH no aplica a tablas puente
       const patchBtn = document.getElementById('patchBtn');
-      if (patchBtn) {
-        patchBtn.style.display = config.compositeKey ? 'none' : 'inline-flex';
-      }
+      if (patchBtn) patchBtn.style.display = cfg.compositeKey ? 'none' : '';
 
       renderForm();
       renderTableHeader();
     }
 
-    async function loadParentOptions(parentEntityKey) {
-      if (parentCache[parentEntityKey]) return parentCache[parentEntityKey];
-      const parentConf = entities[parentEntityKey];
-      if (!parentConf) return [];
+    /* ══════════════════════════════════════════════════════════════
+       CARGA DE OPCIONES PADRE (con caché)
+    ══════════════════════════════════════════════════════════════ */
+    async function loadParentOptions(parentKey) {
+      if (parentCache[parentKey]) return parentCache[parentKey];
+      const parentCfg = entities[parentKey];
+      if (!parentCfg) return [];
       try {
-        const res = await fetch(API_BASE + parentConf.endpoint);
+        const res = await authFetch(API_BASE + parentCfg.endpoint);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        parentCache[parentEntityKey] = Array.isArray(data) ? data : (data.datos || data.items || []);
-        return parentCache[parentEntityKey];
+        parentCache[parentKey] = Array.isArray(data) ? data : (data.datos || data.items || []);
+        return parentCache[parentKey];
       } catch (err) {
-        console.warn(`No se pudieron cargar opciones padre para ${parentEntityKey}:`, err);
-        return [];
+        console.warn(`No se pudieron cargar opciones para ${parentKey}:`, err);
+        return null;
       }
     }
 
-    function renderForm(){
-      const config = entities[state.currentEntity];
+    /* ══════════════════════════════════════════════════════════════
+       RENDER FORM
+    ══════════════════════════════════════════════════════════════ */
+    function renderForm() {
+      const cfg = entities[state.currentEntity];
       refs.formFields.innerHTML = '';
 
-      config.fields.forEach(field => {
+      cfg.fields.forEach(field => {
+        if (field.createOnly && state.mode === 'edit') return;
+
         const wrapper = document.createElement('div');
-        wrapper.className = 'field' + (field.type === 'textarea' || config.fields.length > 8 ? ' full' : '');
-        
-        const label = document.createElement('label');
-        label.setAttribute('for', field.name);
-        label.textContent = field.label + (field.required ? ' *' : '');
-        
+        wrapper.className = 'field' + (field.type === 'textarea' || cfg.fields.length > 8 ? ' full' : '');
+
+        const lbl = document.createElement('label');
+        lbl.setAttribute('for', field.name);
+        lbl.textContent = field.label + (field.required ? ' *' : '');
+
         let input;
 
         if (field.type === 'textarea') {
           input = document.createElement('textarea');
         } else if (field.type === 'select') {
           input = document.createElement('select');
-          const defaultOpt = document.createElement('option');
-          defaultOpt.value = '';
-          defaultOpt.textContent = field.required ? '-- Seleccionar una opci├│n --' : '-- Ninguno (opcional) --';
-          input.appendChild(defaultOpt);
+          const defOpt = document.createElement('option');
+          defOpt.value = '';
+          defOpt.textContent = field.required ? '-- Seleccionar --' : '-- Ninguno (opcional) --';
+          input.appendChild(defOpt);
 
           if (field.options) {
             field.options.forEach(opt => {
               const o = document.createElement('option');
-              o.value = opt.value;
-              o.textContent = opt.label;
+              o.value = opt.value; o.textContent = opt.label;
               input.appendChild(o);
             });
           } else if (field.parent) {
             const loadingOpt = document.createElement('option');
             loadingOpt.disabled = true;
-            loadingOpt.textContent = `Cargando desde ${entities[field.parent]?.label || field.parent}...`;
+            loadingOpt.textContent = `Cargando ${entities[field.parent]?.label || field.parent}…`;
             input.appendChild(loadingOpt);
 
             loadParentOptions(field.parent).then(items => {
               input.innerHTML = '';
-              input.appendChild(defaultOpt);
-              if (!items || items.length === 0) {
-                const emptyOpt = document.createElement('option');
-                emptyOpt.disabled = true;
-                emptyOpt.textContent = '(No hay registros activos disponibles en la tabla padre)';
-                input.appendChild(emptyOpt);
+              input.appendChild(defOpt);
+              if (items === null) {
+                const e = document.createElement('option');
+                e.disabled = true;
+                e.textContent = `(Error al cargar ${entities[field.parent]?.label || field.parent})`;
+                input.appendChild(e);
+              } else if (!items?.length) {
+                const e = document.createElement('option');
+                e.disabled = true;
+                e.textContent = `(Sin registros en ${entities[field.parent]?.label || field.parent})`;
+                input.appendChild(e);
               } else {
                 items.forEach(item => {
                   const o = document.createElement('option');
                   const val = item[field.valueKey || entities[field.parent].key];
                   o.value = String(val);
-                  o.textContent = field.displayFn ? field.displayFn(item) : `${val}`;
+                  o.textContent = field.displayFn ? field.displayFn(item) : String(val);
                   input.appendChild(o);
                 });
               }
-              if (state.formData && state.formData[field.name] !== undefined) {
+              if (state.formData?.[field.name] !== undefined) {
                 input.value = String(state.formData[field.name]);
               }
             });
@@ -718,129 +1036,188 @@
         input.id = field.name;
         input.name = field.name;
         input.required = !!field.required && !(field.readonly && state.mode === 'create');
-        if (field.readonly) { input.readOnly = true; }
-        
-        if (state.mode === 'create' && field.name === config.key && !config.keyEditableOnCreate) {
-          input.placeholder = 'Generado autom├íticamente';
+
+        if (field.readonly) input.readOnly = true;
+
+        if (field.type === 'password' && state.mode === 'edit') {
+          input.required = false;
+          input.placeholder = 'Dejar vacío para conservar contraseña actual';
+        }
+        if (field.readonlyOnEdit && state.mode === 'edit') input.readOnly = true;
+
+        if (state.mode === 'create' && field.name === cfg.key && !cfg.keyEditableOnCreate) {
+          input.placeholder = 'Auto-generado por el servidor';
           input.readOnly = true;
         }
+        if (state.mode === 'edit' && field.name === cfg.key) input.readOnly = true;
 
-        if (state.formData && state.formData[field.name] !== undefined) {
+        if (state.formData?.[field.name] !== undefined) {
           input.value = state.formData[field.name];
         }
 
-        wrapper.append(label, input);
+        wrapper.append(lbl, input);
         refs.formFields.appendChild(wrapper);
       });
 
       refs.formTitle.textContent = state.mode === 'create' ? 'Crear registro' : 'Editar registro';
     }
 
-    function renderTableHeader(){
-      const config = entities[state.currentEntity];
+    /* ══════════════════════════════════════════════════════════════
+       RENDER TABLE HEADER
+    ══════════════════════════════════════════════════════════════ */
+    function renderTableHeader() {
+      const cfg = entities[state.currentEntity];
       refs.tableHead.innerHTML = '';
-      [...config.headers, 'estado', 'acciones'].forEach(header => {
+      [...cfg.headers, 'estado', 'acciones'].forEach(h => {
         const th = document.createElement('th');
-        th.textContent = header.replace(/_/g, ' ');
+        th.textContent = h.replace(/_/g, ' ');
         refs.tableHead.appendChild(th);
       });
     }
 
-    function getCompositeKeyUrl(config, row) {
-      if (!config.compositeKey) return '';
-      const [k1, k2] = config.compositeKey;
+    /* ══════════════════════════════════════════════════════════════
+       RENDER ROWS
+    ══════════════════════════════════════════════════════════════ */
+    function getCompositeKeyUrl(cfg, row) {
+      if (!cfg.compositeKey) return '';
+      const [k1, k2] = cfg.compositeKey;
       return `${encodeURIComponent(row[k1])}/${encodeURIComponent(row[k2])}`;
     }
 
-    function renderRows(){
-      const config = entities[state.currentEntity];
+    function renderRows() {
+      const cfg = entities[state.currentEntity];
       refs.tableBody.innerHTML = '';
       refs.kpiVisible.textContent = String(state.rows.length);
 
-      if(!state.rows.length){
-        refs.tableBody.innerHTML = `<tr><td colspan="${config.headers.length + 2}"><div class="empty">No hay registros activos en esta tabla.</div></td></tr>`;
+      if (!state.rows.length) {
+        refs.tableBody.innerHTML = `<tr><td colspan="${cfg.headers.length + 2}"><div class="empty">No hay registros activos en esta tabla.</div></td></tr>`;
         return;
       }
 
       state.rows.forEach(row => {
         const tr = document.createElement('tr');
-        config.headers.forEach(header => {
+
+        cfg.headers.forEach(header => {
           const td = document.createElement('td');
           const val = row[header];
-          td.textContent = (val !== null && val !== undefined) ? String(val) : '';
+          if (Array.isArray(val)) {
+            if (!val.length) {
+              td.textContent = '—';
+            } else {
+              val.forEach(nombre => {
+                const badge = document.createElement('span');
+                badge.className = 'role-badge';
+                badge.textContent = String(nombre);
+                td.appendChild(badge);
+              });
+            }
+          } else {
+            td.textContent = val !== null && val !== undefined ? String(val) : '';
+          }
           tr.appendChild(td);
         });
 
-        const status = document.createElement('td');
+        // Estado
+        const statusTd = document.createElement('td');
         const isActive = !(row.activo === false || row.activo === 0);
-        status.innerHTML = `<span class="status-pill ${isActive ? 'active' : 'inactive'}">${isActive ? 'Activo' : 'Inactivo'}</span>`;
-        tr.appendChild(status);
+        statusTd.innerHTML = `<span class="status-pill ${isActive ? 'active' : 'inactive'}">${isActive ? 'Activo' : 'Inactivo'}</span>`;
+        tr.appendChild(statusTd);
 
-        const actions = document.createElement('td');
-        actions.className = 'cell-actions';
+        // Acciones
+        const actionsTd = document.createElement('td');
+        actionsTd.className = 'cell-actions';
 
-        if (!config.compositeKey) {
-          const editBtn = document.createElement('button');
-          editBtn.type = 'button';
-          editBtn.className = 'action-btn';
-          editBtn.textContent = 'Editar';
-          editBtn.addEventListener('click', () => loadIntoForm(row));
+        if (tieneRol('Administrador')) {
+          // Botón Roles (solo entidad usuario)
+          if (!cfg.compositeKey && state.currentEntity === 'usuario') {
+            const rolesBtn = document.createElement('button');
+            rolesBtn.type = 'button';
+            rolesBtn.className = 'action-btn btn-primary';
+            rolesBtn.textContent = 'Roles';
+            rolesBtn.title = 'Gestionar roles asignados a este usuario';
+            rolesBtn.addEventListener('click', () => openRolesModal(row));
+            actionsTd.appendChild(rolesBtn);
+          }
 
-          const patchBtn = document.createElement('button');
-          patchBtn.type = 'button';
-          patchBtn.className = 'action-btn btn-success';
-          patchBtn.textContent = 'Patch';
-          patchBtn.addEventListener('click', () => loadIntoForm(row, true));
+          if (!cfg.compositeKey) {
+            const editBtn = document.createElement('button');
+            editBtn.type = 'button';
+            editBtn.className = 'action-btn';
+            editBtn.textContent = 'Editar';
+            editBtn.title = 'PUT — Cargar en formulario para actualización completa';
+            editBtn.addEventListener('click', () => loadIntoForm(row));
 
-          actions.append(editBtn, patchBtn);
+            const patchBtn = document.createElement('button');
+            patchBtn.type = 'button';
+            patchBtn.className = 'action-btn btn-success';
+            patchBtn.textContent = 'Patch';
+            patchBtn.title = 'PATCH — Actualización parcial';
+            patchBtn.addEventListener('click', () => loadIntoForm(row, true));
+
+            actionsTd.append(editBtn, patchBtn);
+          }
+
+          const deleteBtn = document.createElement('button');
+          deleteBtn.type = 'button';
+          deleteBtn.className = 'action-btn btn-danger';
+          deleteBtn.textContent = 'Eliminar';
+          deleteBtn.title = 'DELETE — Borrado lógico (activo = 0)';
+          deleteBtn.addEventListener('click', () => logicalDelete(row));
+          actionsTd.appendChild(deleteBtn);
         }
 
-        const deleteBtn = document.createElement('button');
-        deleteBtn.type = 'button';
-        deleteBtn.className = 'action-btn btn-danger';
-        deleteBtn.textContent = 'Eliminar';
-        deleteBtn.addEventListener('click', () => logicalDelete(row));
-
-        actions.appendChild(deleteBtn);
-        tr.appendChild(actions);
+        tr.appendChild(actionsTd);
         refs.tableBody.appendChild(tr);
       });
     }
 
-    async function fetchRows(){
-      const config = entities[state.currentEntity];
-      setMessage('Cargando registros desde la API...', 'warn');
+    /* ══════════════════════════════════════════════════════════════
+       FETCH ROWS
+    ══════════════════════════════════════════════════════════════ */
+    async function fetchRows() {
+      const cfg = entities[state.currentEntity];
+      setMessage('Cargando registros desde la API…', 'warn');
       try {
-        const response = await fetch(API_BASE + config.endpoint);
-        if(!response.ok) throw new Error(`HTTP ${response.status}`);
+        const response = await authFetch(API_BASE + cfg.endpoint);
+        if (response.status === 403) {
+          state.rows = [];
+          renderRows();
+          setApiStatus(false);
+          setMessage('No tienes permisos para consultar este módulo.', 'error');
+          return;
+        }
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const data = await response.json();
         state.rows = Array.isArray(data) ? data : (data.datos || data.items || []);
         renderRows();
         setApiStatus(true);
-        setMessage(`Se cargaron ${state.rows.length} registros de ${config.label.toLowerCase()}.`, 'success');
-      } catch (error) {
+        setMessage(`${state.rows.length} registros cargados de ${cfg.label.toLowerCase()}.`, 'success');
+      } catch (err) {
         state.rows = [];
         renderRows();
         setApiStatus(false);
-        setMessage(`No fue posible conectar con ${config.endpoint}. Verifica si el endpoint est├í activo.`, 'error');
+        setMessage(`No fue posible conectar con ${cfg.endpoint}. Verifica si el backend está activo.`, 'error');
       }
     }
 
-    function setApiStatus(ok){
-      refs.apiStatus.textContent = ok ? 'conectada' : 'sin conexi├│n';
+    function setApiStatus(ok) {
+      refs.apiStatus.textContent = ok ? 'conectada' : 'sin conexión';
       refs.apiStatus.style.color = ok ? 'var(--color-success)' : 'var(--color-error)';
     }
 
-    function loadIntoForm(row, patchOnly = false){
-      const config = entities[state.currentEntity];
+    /* ══════════════════════════════════════════════════════════════
+       CARGAR REGISTRO EN FORMULARIO
+    ══════════════════════════════════════════════════════════════ */
+    function loadIntoForm(row, patchOnly = false) {
+      const cfg = entities[state.currentEntity];
       state.mode = 'edit';
-      state.editingKey = config.compositeKey ? null : row[config.key];
+      state.editingKey = cfg.compositeKey ? null : row[cfg.key];
       state.editingRow = row;
       state.formData = { ...row };
 
       renderStaticEntityUI();
 
-      config.fields.forEach(field => {
+      cfg.fields.forEach(field => {
         const input = document.getElementById(field.name);
         if (input && row[field.name] !== undefined && row[field.name] !== null) {
           input.value = String(row[field.name]);
@@ -848,141 +1225,158 @@
       });
 
       refs.formTitle.textContent = patchOnly ? 'Preparado para PATCH' : 'Editar registro';
-      refs.formHint.textContent = patchOnly ? 'Modifica solo los campos necesarios y usa PATCH parcial.' : 'Edita los campos y guarda con PUT.';
+      refs.formHint.textContent  = patchOnly
+        ? 'Modifica solo los campos necesarios y usa PATCH parcial.'
+        : 'Edita los campos y guarda con PUT completo.';
       refs.kpiMode.textContent = patchOnly ? 'Patch' : 'Editar';
       document.getElementById('deleteBtn').style.display = 'inline-flex';
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function collectFormData({ partial = false } = {}){
-      const config = entities[state.currentEntity];
+    /* ══════════════════════════════════════════════════════════════
+       RECOLECTAR DATOS DEL FORMULARIO
+    ══════════════════════════════════════════════════════════════ */
+    function collectFormData({ partial = false } = {}) {
+      const cfg = entities[state.currentEntity];
       const payload = {};
 
-      config.fields.forEach(field => {
+      cfg.fields.forEach(field => {
         const input = document.getElementById(field.name);
-        if(!input) return;
+        if (!input) return;
         const rawValue = input.value;
 
-        if(partial){
-          if(rawValue === '' || (field.name === config.key && !config.keyEditableOnCreate)) return;
+        // Password vacío en edición → conservar actual
+        if (state.currentEntity === 'usuario' && state.mode === 'edit'
+            && field.name === 'password' && rawValue === '') return;
+
+        if (partial) {
+          if (rawValue === '' || (field.name === cfg.key && !cfg.keyEditableOnCreate)) return;
         }
 
-        if(rawValue === '' && !partial){
-          if (!field.required) {
-            payload[field.name] = null;
-          } else {
-            payload[field.name] = rawValue;
-          }
-        } else if(field.type === 'number' && rawValue !== '') {
+        if (rawValue === '' && !partial) {
+          payload[field.name] = field.required ? rawValue : null;
+        } else if (field.type === 'number' && rawValue !== '') {
           payload[field.name] = Number(rawValue);
-        } else if(field.name === 'ins_acreditada' || field.name === 'con_apoyo') {
+        } else if (field.name === 'ins_acreditada' || field.name === 'con_apoyo') {
           payload[field.name] = Number(rawValue);
         } else {
           payload[field.name] = rawValue;
         }
       });
 
-      if(state.mode === 'create' && !config.keyEditableOnCreate && config.key){
-        delete payload[config.key];
+      if (state.mode === 'create' && !cfg.keyEditableOnCreate && cfg.key) {
+        delete payload[cfg.key];
+      }
+
+      // PUT de usuario: solo email, nombre_completo, password
+      if (state.currentEntity === 'usuario' && state.mode === 'edit') {
+        delete payload.username;
+        delete payload.rol_id;
       }
 
       return payload;
     }
 
-    async function createOrUpdate(event){
+    /* ══════════════════════════════════════════════════════════════
+       CREAR / ACTUALIZAR (POST / PUT)
+    ══════════════════════════════════════════════════════════════ */
+    async function createOrUpdate(event) {
       event.preventDefault();
-      const config = entities[state.currentEntity];
+      const cfg = entities[state.currentEntity];
       const payload = collectFormData();
 
-      if (config.compositeKey) {
-        // Tablas puente N:M siempre usan POST para crear nuevas asociaciones
-        await sendRequest(API_BASE + config.endpoint, 'POST', payload, `Relaci├│n ${config.label} creada exitosamente.`);
+      if (cfg.compositeKey) {
+        await sendRequest(API_BASE + cfg.endpoint, 'POST', payload, `Relación ${cfg.label} creada exitosamente.`);
         return;
       }
 
       const method = state.mode === 'create' ? 'POST' : 'PUT';
-      const url = state.mode === 'create' 
-        ? API_BASE + config.endpoint 
-        : `${API_BASE + config.endpoint}/${encodeURIComponent(state.editingKey)}`;
+      const url = state.mode === 'create'
+        ? API_BASE + cfg.endpoint
+        : `${API_BASE + cfg.endpoint}/${encodeURIComponent(state.editingKey)}`;
 
-      await sendRequest(url, method, payload, `${config.label} ${state.mode === 'create' ? 'creado' : 'actualizado'} correctamente.`);
+      await sendRequest(url, method, payload, `${cfg.label} ${state.mode === 'create' ? 'creado' : 'actualizado'} correctamente.`);
     }
 
-    async function partialUpdate(){
-      const config = entities[state.currentEntity];
-      if(state.mode !== 'edit' || state.editingKey === null){
-        setMessage('Primero selecciona un registro para aplicar PATCH.', 'warn');
+    /* ══════════════════════════════════════════════════════════════
+       PATCH PARCIAL
+    ══════════════════════════════════════════════════════════════ */
+    async function partialUpdate() {
+      const cfg = entities[state.currentEntity];
+      if (state.mode !== 'edit' || state.editingKey === null) {
+        setMessage('Primero selecciona un registro de la tabla para aplicar PATCH.', 'warn');
         return;
       }
-
       const payload = collectFormData({ partial: true });
-      if(config.key) delete payload[config.key];
-
-      if(!Object.keys(payload).length){
+      if (cfg.key) delete payload[cfg.key];
+      if (state.currentEntity === 'usuario') {
+        delete payload.username;
+        delete payload.rol_id;
+      }
+      if (!Object.keys(payload).length) {
         setMessage('PATCH debe incluir al menos un campo modificado.', 'warn');
         return;
       }
-
-      await sendRequest(`${API_BASE + config.endpoint}/${encodeURIComponent(state.editingKey)}`, 'PATCH', payload, `${config.label} actualizado parcialmente.`);
+      await sendRequest(`${API_BASE + cfg.endpoint}/${encodeURIComponent(state.editingKey)}`, 'PATCH', payload, `${cfg.label} actualizado parcialmente.`);
     }
 
-    async function logicalDelete(rowOrKey){
-      const config = entities[state.currentEntity];
+    /* ══════════════════════════════════════════════════════════════
+       DELETE LÓGICO
+    ══════════════════════════════════════════════════════════════ */
+    async function logicalDelete(rowOrKey) {
+      const cfg = entities[state.currentEntity];
       let url = '';
       let displayId = '';
 
-      if (config.compositeKey) {
+      if (cfg.compositeKey) {
         const row = typeof rowOrKey === 'object' ? rowOrKey : state.editingRow;
-        if (!row) {
-          setMessage('No se pudo identificar el registro compuesto a eliminar.', 'error');
-          return;
-        }
-        url = `${API_BASE + config.endpoint}/${getCompositeKeyUrl(config, row)}`;
-        displayId = `[${row[config.compositeKey[0]]}, ${row[config.compositeKey[1]]}]`;
+        if (!row) { setMessage('No se pudo identificar el registro a eliminar.', 'error'); return; }
+        url = `${API_BASE + cfg.endpoint}/${getCompositeKeyUrl(cfg, row)}`;
+        displayId = `[${row[cfg.compositeKey[0]]}, ${row[cfg.compositeKey[1]]}]`;
       } else {
-        const key = typeof rowOrKey === 'object' ? rowOrKey[config.key] : rowOrKey;
-        url = `${API_BASE + config.endpoint}/${encodeURIComponent(key)}`;
+        const key = typeof rowOrKey === 'object' ? rowOrKey[cfg.key] : rowOrKey;
+        url = `${API_BASE + cfg.endpoint}/${encodeURIComponent(key)}`;
         displayId = key;
       }
 
-      if(!confirm(`Se enviar├í DELETE para ${config.label.toLowerCase()} ${displayId}. El backend marcar├í borrado l├│gico (activo = 0). ┬┐Continuar?`)) return;
+      if (!confirm(`DELETE para ${cfg.label.toLowerCase()} ${displayId}. El backend marcará borrado lógico (activo = 0). ¿Continuar?`)) return;
 
       try {
-        const response = await fetch(url, { method: 'DELETE' });
-        if(!response.ok && response.status !== 204) {
+        const response = await authFetch(url, { method: 'DELETE' });
+        if (response.status === 403) { setMessage('No tienes permisos para realizar esta acción.', 'error'); return; }
+        if (!response.ok && response.status !== 204) {
           const text = await response.text();
           let data = null;
           try { data = JSON.parse(text); } catch {}
           throw new Error((data && (data.mensaje || data.title)) || text || `HTTP ${response.status}`);
         }
-        setMessage(`Registro ${displayId} eliminado l├│gicamente con ├®xito.`, 'success');
+        setMessage(`Registro ${displayId} eliminado lógicamente con éxito.`, 'success');
         resetForm();
         fetchRows();
-      } catch (error) {
-        setMessage(`Error al eliminar: ${error.message}`, 'error');
+      } catch (err) {
+        setMessage(`Error al eliminar: ${err.message}`, 'error');
       }
     }
 
-    async function deleteFromForm(){
-      const config = entities[state.currentEntity];
-      if (config.compositeKey) {
-        if (!state.editingRow) {
-          setMessage('Selecciona un registro de la tabla para eliminar.', 'warn');
-          return;
-        }
+    async function deleteFromForm() {
+      const cfg = entities[state.currentEntity];
+      if (cfg.compositeKey) {
+        if (!state.editingRow) { setMessage('Selecciona un registro de la tabla para eliminar.', 'warn'); return; }
         await logicalDelete(state.editingRow);
       } else {
-        if(state.mode !== 'edit' || state.editingKey === null){
-          setMessage('Primero selecciona un registro de la tabla para eliminar.', 'warn');
-          return;
+        if (state.mode !== 'edit' || state.editingKey === null) {
+          setMessage('Primero selecciona un registro de la tabla para eliminar.', 'warn'); return;
         }
         await logicalDelete(state.editingKey);
       }
     }
 
-    async function sendRequest(url, method, payload, successMessage){
+    /* ══════════════════════════════════════════════════════════════
+       SEND REQUEST (helper)
+    ══════════════════════════════════════════════════════════════ */
+    async function sendRequest(url, method, payload, successMessage) {
       try {
-        const response = await fetch(url, {
+        const response = await authFetch(url, {
           method,
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
@@ -990,19 +1384,26 @@
         const text = await response.text();
         let data = null;
         try { data = text ? JSON.parse(text) : null; } catch {}
-        if(!response.ok) {
+
+        if (response.status === 403) { setMessage('No tienes permisos para realizar esta acción.', 'error'); return; }
+        if (!response.ok) {
           const errorMsg = (data && (data.mensaje || data.detail || data.title)) || text || `HTTP ${response.status}`;
           throw new Error(errorMsg);
         }
         setMessage(successMessage, 'success');
+        // Invalidar caché de rol si se modificó
+        if (state.currentEntity === 'rol') delete parentCache['rol'];
         resetForm();
         fetchRows();
-      } catch (error) {
-        setMessage(`Error en ${method}: ${error.message}`, 'error');
+      } catch (err) {
+        setMessage(`Error en ${method}: ${err.message}`, 'error');
       }
     }
 
-    function resetForm(){
+    /* ══════════════════════════════════════════════════════════════
+       RESET FORM
+    ══════════════════════════════════════════════════════════════ */
+    function resetForm() {
       state.mode = 'create';
       state.editingKey = null;
       state.editingRow = null;
@@ -1012,29 +1413,132 @@
       refs.kpiMode.textContent = 'Crear';
       document.getElementById('deleteBtn').style.display = 'none';
       refs.messageBox.innerHTML = `<div class="notice success">Formulario listo. Completa los campos y presiona <strong>Guardar</strong>.</div>`;
-      
-      const primerCampo = refs.formFields.querySelector('input:not([readonly]), textarea, select');
-      if(primerCampo){
-        primerCampo.focus();
-      }
+      const primerCampo = refs.formFields.querySelector('input:not([readonly]),textarea,select');
+      if (primerCampo) primerCampo.focus();
     }
 
-    function setMessage(message, type = 'warn'){
+    function setMessage(message, type = 'warn') {
       refs.messageBox.innerHTML = `<div class="notice ${type}">${message}</div>`;
     }
 
-    async function checkApi(){
+    /* ══════════════════════════════════════════════════════════════
+       CHECK API
+    ══════════════════════════════════════════════════════════════ */
+    async function checkApi() {
       try {
-        const response = await fetch(API_BASE + '/api/area_conocimiento');
-        if(!response.ok) throw new Error();
+        const response = await authFetch(API_BASE + '/api/area_conocimiento');
+        if (!response.ok) throw new Error();
         setApiStatus(true);
         setMessage('API conectada y respondiendo correctamente.', 'success');
       } catch {
         setApiStatus(false);
-        setMessage('La API no respondi├│ en el puerto local. Aseg├║rate de tener el backend corriendo en http://localhost:5156.', 'error');
+        setMessage('La API no respondió o el token expiró. Verifica que el backend esté corriendo.', 'error');
       }
     }
 
+    /* ══════════════════════════════════════════════════════════════
+       MODAL ROLES (V3 — gestión de roles de usuario)
+    ══════════════════════════════════════════════════════════════ */
+    let rolesModalUsuario = null;
+
+    function openRolesModal(usuario) {
+      rolesModalUsuario = usuario;
+      const modal = document.getElementById('rolesModal');
+      if (!modal) return;
+      document.getElementById('rolesModalUser').textContent = usuario.username || `#${usuario.id}`;
+      const msg = document.getElementById('rolesModalMessage');
+      if (msg) msg.innerHTML = '';
+      modal.style.display = 'flex';
+      renderRolesModalList();
+    }
+
+    function closeRolesModal() {
+      const modal = document.getElementById('rolesModal');
+      if (modal) modal.style.display = 'none';
+      rolesModalUsuario = null;
+    }
+
+    async function renderRolesModalList() {
+      const cont = document.getElementById('rolesModalList');
+      if (!cont || !rolesModalUsuario) return;
+      cont.innerHTML = '<div class="empty">Cargando roles…</div>';
+
+      try {
+        const [resTodos, resAsignados] = await Promise.all([
+          authFetch(API_BASE + '/api/rol'),
+          authFetch(API_BASE + `/api/usuario/${rolesModalUsuario.id}/roles`)
+        ]);
+
+        if (resTodos.status === 403 || resAsignados.status === 403) {
+          cont.innerHTML = '<div class="notice error">No tienes permisos para administrar roles.</div>';
+          return;
+        }
+        if (!resTodos.ok || !resAsignados.ok) throw new Error(`HTTP ${resTodos.status}/${resAsignados.status}`);
+
+        const todos = await resTodos.json();
+        const asignados = await resAsignados.json();
+        const nombresAsignados = new Set((asignados || []).map(r => typeof r === 'string' ? r : r.nombre));
+
+        cont.innerHTML = '';
+        if (!Array.isArray(todos) || !todos.length) {
+          cont.innerHTML = '<div class="empty">No hay roles activos.</div>';
+          return;
+        }
+
+        todos.forEach(rol => {
+          const tiene = nombresAsignados.has(rol.nombre);
+          const row = document.createElement('div');
+          row.className = 'role-row';
+
+          const meta = document.createElement('div');
+          meta.className = 'role-meta';
+          const nombre = document.createElement('strong');
+          nombre.textContent = rol.nombre;
+          const desc = document.createElement('small');
+          desc.textContent = rol.descripcion || 'Sin descripción';
+          meta.append(nombre, desc);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'action-btn ' + (tiene ? 'btn-danger' : 'btn-success');
+          btn.textContent = tiene ? 'Remover' : 'Asignar';
+          btn.addEventListener('click', () => toggleRol(rol.id, tiene));
+
+          row.append(meta, btn);
+          cont.appendChild(row);
+        });
+      } catch (err) {
+        cont.innerHTML = `<div class="notice error">No se pudieron cargar los roles: ${err.message}</div>`;
+      }
+    }
+
+    async function toggleRol(rolId, asignado) {
+      if (!rolesModalUsuario) return;
+      const url = `${API_BASE}/api/usuario/${rolesModalUsuario.id}/roles/${rolId}`;
+      const msg = document.getElementById('rolesModalMessage');
+      try {
+        const response = await authFetch(url, { method: asignado ? 'DELETE' : 'POST' });
+        if (response.status === 403) {
+          if (msg) msg.innerHTML = '<div class="notice error">No tienes permisos para realizar esta acción.</div>';
+          return;
+        }
+        if (!response.ok && response.status !== 204 && response.status !== 201) {
+          const text = await response.text();
+          let data = null;
+          try { data = text ? JSON.parse(text) : null; } catch {}
+          throw new Error((data && data.mensaje) || text || `HTTP ${response.status}`);
+        }
+        if (msg) msg.innerHTML = `<div class="notice success">Rol ${asignado ? 'removido' : 'asignado'} correctamente.</div>`;
+        await renderRolesModalList();
+        await fetchRows();
+      } catch (err) {
+        if (msg) msg.innerHTML = `<div class="notice error">Error al actualizar roles: ${err.message}</div>`;
+      }
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       EVENT LISTENERS
+    ══════════════════════════════════════════════════════════════ */
     document.getElementById('refreshBtn').addEventListener('click', fetchRows);
     document.getElementById('newBtn').addEventListener('click', resetForm);
     document.getElementById('reloadApiBtn').addEventListener('click', checkApi);
@@ -1043,11 +1547,40 @@
     document.getElementById('deleteBtn').addEventListener('click', deleteFromForm);
     refs.entityForm.addEventListener('submit', createOrUpdate);
 
+    // Auth
+    document.getElementById('loginForm')?.addEventListener('submit', handleLoginSubmit);
+    document.getElementById('logoutBtn')?.addEventListener('click', handleLogoutClick);
+    document.getElementById('loginOpenBtn')?.addEventListener('click', () => openLoginModal());
+    document.getElementById('quickAdminBtn')?.addEventListener('click', () => {
+      document.getElementById('loginUsername').value = 'admin';
+      document.getElementById('loginPassword').value = 'PasswordSegura123!';
+    });
+    document.getElementById('quickLectorBtn')?.addEventListener('click', () => {
+      document.getElementById('loginUsername').value = 'lector';
+      document.getElementById('loginPassword').value = 'PasswordSegura123!';
+    });
+
+    // Roles modal
+    document.getElementById('rolesModalClose')?.addEventListener('click', closeRolesModal);
+    document.getElementById('rolesModal')?.addEventListener('click', e => {
+      if (e.target.id === 'rolesModal') closeRolesModal();
+    });
+
+    /* ══════════════════════════════════════════════════════════════
+       INIT
+    ══════════════════════════════════════════════════════════════ */
     initTheme();
     buildNav();
+    updateAuthUI();
     renderStaticEntityUI();
-    checkApi();
-    fetchRows();
+
+    // Si hay sesión guardada, cargar datos directamente; si no, mostrar login
+    if (getStoredToken()) {
+      fetchRows();
+    } else {
+      openLoginModal('Inicia sesión para comenzar a gestionar los datos.', 'warn');
+      refs.messageBox.innerHTML = `<div class="notice warn">Autentícate para acceder al sistema.</div>`;
+    }
   </script>
 </body>
 </html>
