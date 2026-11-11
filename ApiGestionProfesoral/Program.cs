@@ -248,6 +248,14 @@ builder.Services.AddScoped<
     IEstudioAcServicio,
     ServicioEstudioAc>();
 
+// V3 - Módulo Administrativo de Usuarios y Roles (Integrante 2)
+builder.Services.AddScoped<IRepositorioUsuario>(
+    _ => new RepositorioUsuarioSqlServer(cadenaConexion));
+builder.Services.AddScoped<IRepositorioRol>(
+    _ => new RepositorioRolSqlServer(cadenaConexion));
+builder.Services.AddScoped<IServicioUsuario, ServicioUsuario>();
+builder.Services.AddScoped<IServicioRol, ServicioRol>();
+
 builder.Services.AddScoped<IDocenteDepartamentoRepositorio>(_ => new RepositorioDocenteDepartamentoSqlServer(cadenaConexion));
 builder.Services.AddScoped<IDocenteDepartamentoServicio, ServicioDocenteDepartamento>();
 builder.Services.AddScoped<IInteresesFuturosRepositorio>(_ => new RepositorioInteresesFuturosSqlServer(cadenaConexion));
