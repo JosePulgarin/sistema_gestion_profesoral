@@ -1,11 +1,13 @@
 using ApiGestionProfesoral.Peticiones;
 using ApiGestionProfesoral.Servicios;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ApiGestionProfesoral.Controllers;
 
 [ApiController]
 [Route("api/area_conocimiento")]
+[Authorize(Roles = "Administrador,Consulta")]
 public class AreaConocimientoController : ControllerBase
 {
     private readonly IAreaConocimientoServicio _servicio;
@@ -32,6 +34,7 @@ public class AreaConocimientoController : ControllerBase
         return Ok(area);
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpPost]
     public async Task<IActionResult> Crear(
         [FromBody] AreaConocimientoCrear peticion)
@@ -44,6 +47,7 @@ public class AreaConocimientoController : ControllerBase
             new { id = peticion.Id });
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpPut("{id}")]
     public async Task<IActionResult> Reemplazar(
         string id,
@@ -54,6 +58,7 @@ public class AreaConocimientoController : ControllerBase
         return Ok();
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpPatch("{id}")]
     public async Task<IActionResult> Actualizar(
         string id,
@@ -64,6 +69,7 @@ public class AreaConocimientoController : ControllerBase
         return Ok();
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Eliminar(string id)
     {

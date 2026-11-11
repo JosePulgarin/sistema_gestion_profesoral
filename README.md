@@ -348,3 +348,91 @@ gh release create v1 --title "Gestión Profesoral v1" --notes "CRUD de 5 tablas,
 ```
 
 5. Cerrar las issues #2, #3, #4 y #5 al confirmar la liberación.
+
+---
+
+## Versión 2 — Tablas con claves foráneas
+
+La V2 conserva los cinco catálogos de la V1 y añade once tablas relacionadas. La API expone endpoints REST para administrar las entidades, valida la integridad referencial y el frontend usa listas desplegables para seleccionar registros relacionados. En total, el módulo contempla dieciséis tablas.
+
+| Grupo | Entidades |
+|---|---|
+| Catálogos V1 | `area_conocimiento`, `termino_clave`, `linea_investigacion`, `programa`, `red` |
+| Docente y relaciones 1:N | `docente`, `estudios_realizados`, `evaluacion_docente`, `reconocimiento`, `experiecia` |
+| Relaciones 1:1 | `apoyo_profesoral`, `beca` |
+| Relaciones N:M | `docente_departamento`, `intereses_futuros`, `red_docente`, `estudio_ac` |
+
+Las relaciones N:M usan claves compuestas; los errores de integridad referencial de SQL Server se traducen a HTTP 400. La V2 mantiene el borrado lógico y excluye autenticación, usuarios y JWT, reservados para una versión futura.
+
+La especificación completa está en [`docs/spec_kit/versiones/v2_tablas_con_fk/`](docs/spec_kit/versiones/v2_tablas_con_fk/), en particular el [modelo de datos](docs/spec_kit/versiones/v2_tablas_con_fk/5_data_model.md), los [contratos HTTP](docs/spec_kit/versiones/v2_tablas_con_fk/6_contracts.md) y el [quickstart y smoke test](docs/spec_kit/versiones/v2_tablas_con_fk/7_quickstart.md).
+
+## Ejecutar la versión actual (Windows)
+
+Siga estos pasos desde la raíz del repositorio. La API requiere **.NET SDK 9** (`ApiGestionProfesoral.csproj` apunta a `net9.0`), Docker Desktop y una base SQL Server.
+
+### 1. Configurar las credenciales locales
+
+En PowerShell:
+
+```powershell
+Copy-Item .\.env.example .\.env
+notepad .\.env
+```
+
+Edite `.env` y configure la misma contraseña segura para SQL Server en ambas variables. Ejemplo de formato:
+
+```dotenv
+DB_CONNECTION_STRING=Server=localhost,11467;Database=gestion_profesoral;User Id=sa;Password=SU_CONTRASENA;TrustServerCertificate=True;
+MSSQL_SA_PASSWORD=SU_CONTRASENA
+```
+
+Reemplace `SU_CONTRASENA` por un valor local que cumpla los requisitos de SQL Server. No comparta ni versione `.env`.
+
+### 2. Iniciar SQL Server con Docker
+
+Inicie Docker Desktop y espere a que el motor esté disponible. Después, desde la raíz del repositorio:
+
+```powershell
+docker compose up -d
+docker compose ps
+```
+
+Compruebe que `gestion-profesoral-sqlserver` está en ejecución y publica el puerto `11467`.
+
+### 3. Crear el esquema de base de datos
+
+Con SQL Server Management Studio (SSMS), conéctese a `localhost,11467` usando autenticación SQL Server y el usuario `sa`. Abra y ejecute los scripts en este orden:
+
+1. `db/gestion_profesoral_v1.sql` — crea la base `gestion_profesoral` y los cinco catálogos iniciales. **Solo ejecútelo si va a crear la base desde cero**; no lo vuelva a aplicar sobre tablas existentes.
+2. `db/gestion_profesoral_v2.sql` — crea las once tablas V2 y sus claves foráneas. El script usa `IF OBJECT_ID`, por lo que las tablas ya existentes no se vuelven a crear.
+
+Los scripts crean el esquema, pero no cargan la semilla oficial de catálogos. Para probar los selects y las relaciones, cargue los datos de referencia en las tablas V1. También puede probar primero los CRUD de catálogos para crear registros válidos. Sin registros padre, los selects aparecerán vacíos y no se podrán probar las relaciones que los requieren.
+
+### 4. Iniciar la API
+
+Abra una nueva ventana de PowerShell en la raíz del repositorio:
+
+```powershell
+dotnet --version
+dotnet run --project .\ApiGestionProfesoral\ApiGestionProfesoral.csproj --launch-profile http
+```
+
+La API escucha en `http://localhost:5156`. Mantenga esta terminal abierta. Para comprobarla desde otra ventana:
+
+```powershell
+Invoke-RestMethod http://localhost:5156/api/area_conocimiento
+```
+
+En entorno de desarrollo, Swagger está disponible en `http://localhost:5156/swagger`.
+
+### 5. Abrir el frontend y detener los servicios
+
+Abra `http://localhost:5156/` en el navegador; el middleware de archivos estáticos sirve `ApiGestionProfesoral/wwwroot/index.html`. El frontend y la API comparten origen, por lo que los formularios llaman directamente a los endpoints locales.
+
+Para apagar la API, use `Ctrl+C` en su terminal. Para detener SQL Server sin borrar la base ni su volumen:
+
+```powershell
+docker compose stop
+```
+
+Para iniciarlo de nuevo, use `docker compose start`. Evite `docker compose down -v` salvo que quiera eliminar también el volumen y **borrar todos los datos**.

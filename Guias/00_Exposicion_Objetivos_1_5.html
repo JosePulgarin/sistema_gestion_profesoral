@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía de Exposición — Objetivos 1 al 5</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #2980b9;
+            margin-top: 30px;
+            border-left: 4px solid #3498db;
+            padding-left: 10px;
+        }
+        h3 {
+            color: #27ae60;
+            margin-top: 20px;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 15px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #3498db;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        code {
+            background-color: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+        pre {
+            background-color: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-size: 12px;
+        }
+        pre code {
+            background-color: transparent;
+            color: inherit;
+        }
+        blockquote {
+            border-left: 4px solid #3498db;
+            margin: 15px 0;
+            padding: 10px 20px;
+            background-color: #ecf6ff;
+            font-style: italic;
+        }
+        .highlight {
+            background-color: #fff3cd;
+            padding: 10px;
+            border-left: 4px solid #ffc107;
+            margin: 15px 0;
+        }
+        .success {
+            background-color: #d4edda;
+            padding: 10px;
+            border-left: 4px solid #28a745;
+            margin: 15px 0;
+        }
+        .info {
+            background-color: #d1ecf1;
+            padding: 10px;
+            border-left: 4px solid #17a2b8;
+            margin: 15px 0;
+        }
+        @media print {
+            body {
+                font-size: 11pt;
+            }
+            pre {
+                font-size: 10pt;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<h1>Guía de Exposición — Objetivos 1 al 5</h1>
+
+<h2>Módulo: Gestión Profesoral | Proyecto: API REST en C#/ASP.NET Core</h2>
+
+<p><strong>Autor:</strong> Jose Pulgarin<br>
+<strong>Fecha:</strong> 24 de septiembre de 2026<br>
+<strong>Curso:</strong> Aplicación y Servicios Web — ITM</p>
+
+<hr>
+
+<h2>ORDEN DE EXPOSICIÓN (8 minutos total)</h2>
+
+<table>
+    <tr>
+        <th>#</th>
+        <th>Tema</th>
+        <th>Qué decir</th>
+        <th>Qué mostrar</th>
+        <th>Tiempo</th>
+    </tr>
+    <tr>
+        <td>1</td>
+        <td>Intro</td>
+        <td>Qué es el proyecto</td>
+        <td><code>GET /</code> en navegador</td>
+        <td>1 min</td>
+    </tr>
+    <tr>
+        <td>2</td>
+        <td>Stack</td>
+        <td>Tecnologías usadas</td>
+        <td><code>.csproj</code></td>
+        <td>1 min</td>
+    </tr>
+    <tr>
+        <td>3</td>
+        <td>Arquitectura</td>
+        <td>Patrón de capas</td>
+        <td><code>Program.cs</code></td>
+        <td>1.5 min</td>
+    </tr>
+    <tr>
+        <td>4</td>
+        <td>Objetivo 1</td>
+        <td>Spec Kit</td>
+        <td>Estructura de carpetas</td>
+        <td>1 min</td>
+    </tr>
+    <tr>
+        <td>5</td>
+        <td>Objetivo 2-3</td>
+        <td>BD + columna activo</td>
+        <td>Comando SQL</td>
+        <td>1 min</td>
+    </tr>
+    <tr>
+        <td>6</td>
+        <td>Objetivo 4</td>
+        <td>Datos semilla</td>
+        <td><code>SELECT COUNT(*)</code></td>
+        <td>1 min</td>
+    </tr>
+    <tr>
+        <td>7</td>
+        <td>Objetivo 5</td>
+        <td>Cableado completo</td>
+        <td><code>dotnet build</code> + <code>dotnet run</code></td>
+        <td>1 min</td>
+    </tr>
+    <tr>
+        <td>8</td>
+        <td>Cierre</td>
+        <td>Reglas y resumen</td>
+        <td>Resumen verbal</td>
+        <td>0.5 min</td>
+    </tr>
+</table>
+
+<hr>
+
+<h2>1. INTRODUCCIÓN (1 minuto)</h2>
+
+<h3>Qué decir:</h3>
+
+<blockquote>
+"Buenos días. Mi nombre es Jose Pulgarin y voy a presentar el módulo de Gestión Profesoral,
+que es parte del proyecto de curso de Aplicación y Servicios Web.
+<br><br>
+Es una API REST construida en C# con ASP.NET Core que permite gestionar información
+académica: áreas de conocimiento, líneas de investigación, términos clave, programas
+académicos y redes de investigación.
+<br><br>
+La API está conectada a una base de datos SQL Server 2022 que corre en Docker,
+y sigue una arquitectura por capas con inyección de dependencias."
+</blockquote>
+
+<h3>Qué mostrar en pantalla:</h3>
+
+<p>Abrir el navegador y mostrar <code>http://localhost:5156/</code> con este JSON:</p>
+
+<pre><code>{
+  "mensaje": "API Gestión Profesoral funcionando",
+  "version": "v1",
+  "modulos": ["linea_investigacion"]
+}</code></pre>
+
+<h3>Comando de demostración:</h3>
+
+<pre><code># Si la API no está corriendo, iniciarla:
+cd equipo-api/ApiGestionProfesoral
+dotnet run --launch-profile http</code></pre>
+
+<p>Luego abrir <code>http://localhost:5156/</code> en el navegador.</p>
+
+<hr>
+
+<h2>2. STACK TECNOLÓGICO (1 minuto)</h2>
+
+<h3>Qué decir:</h3>
+
+<blockquote>
+"Para construir esta API utilizamos:
+<br><br>
+• <strong>C# con ASP.NET Core</strong> en la versión 10 de .NET, que es la última estable.<br>
+• <strong>SQL Server 2022</strong> como motor de base de datos, corriendo en un contenedor Docker.<br>
+• <strong>DotNetEnv</strong> para manejar variables de entorno desde un archivo <code>.env</code>, lo cual
+nos permite no guardar secretos en el código.<br>
+• <strong>OpenAPI</strong> para documentación automática de los endpoints.<br>
+• <strong>Arquitectura por capas</strong> con interfaces, lo que facilita el mantenimiento
+y permite cambiar componentes sin romper el resto del sistema.
+<br><br>
+NO usamos Entity Framework ni Dapper: todo el acceso a datos es SQL crudo
+parametrizado con Microsoft.Data.SqlClient."
+</blockquote>
+
+<h3>Qué mostrar en pantalla:</h3>
+
+<p>Abrir el archivo <code>ApiGestionProfesoral/ApiGestionProfesoral.csproj</code>:</p>
+
+<pre><code>&lt;Project Sdk="Microsoft.NET.Sdk.Web"&gt;
+  &lt;PropertyGroup&gt;
+    &lt;TargetFramework&gt;net10.0&lt;/TargetFramework&gt;
+    &lt;Nullable&gt;enable&lt;/Nullable&gt;
+    &lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;
+  &lt;/PropertyGroup&gt;
+  &lt;ItemGroup&gt;
+    &lt;PackageReference Include="DotNetEnv" Version="3.2.0" /&gt;
+    &lt;PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.11" /&gt;
+    &lt;PackageReference Include="Microsoft.Data.SqlClient" Version="7.0.2" /&gt;
+  &lt;/ItemGroup&gt;
+&lt;/Project&gt;</code></pre>
+
+<h3>Explicación de cada paquete:</h3>
+
+<table>
+    <tr>
+        <th>Paquete</th>
+        <th>Versión</th>
+        <th>Para qué sirve</th>
+    </tr>
+    <tr>
+        <td><code>DotNetEnv</code></td>
+        <td>3.2.0</td>
+        <td>Carga variables de entorno desde <code>.env</code></td>
+    </tr>
+    <tr>
+        <td><code>Microsoft.AspNetCore.OpenApi</code></td>
+        <td>10.0.11</td>
+        <td>Documentación OpenAPI de los endpoints</td>
+    </tr>
+    <tr>
+        <td><code>Microsoft.Data.SqlClient</code></td>
+        <td>7.0.2</td>
+        <td>Conexión directa a SQL Server (sin ORM)</td>
+    </tr>
+</table>
+
+<hr>
+
+<h2>3. ARQUITECTURA POR CAPAS (1.5 minutos)</h2>
+
+<h3>Qué decir:</h3>
+
+<blockquote>
+"El proyecto sigue un patrón de arquitectura por capas con 4 niveles:
+<br><br>
+1. <strong>Controllers</strong> — Reciben las peticiones HTTP y devuelven respuestas JSON.
+Aquí no hay lógica de negocio ni SQL.<br><br>
+2. <strong>Servicios</strong> — Contienen la lógica de negocio: validaciones, reglas,
+transformaciones. Reciben el request del controller y deciden qué hacer.<br><br>
+3. <strong>Repositorios</strong> — Acceden directamente a la base de datos con SQL parametrizado.
+Aquí se ejecutan los SELECT, INSERT, UPDATE.<br><br>
+4. <strong>Modelos</strong> — Las clases que representan las tablas de la base de datos.
+<br><br>
+Todo se conecta con <strong>Inyección de Dependencias</strong> (DI): Program.cs es el
+'ensamblador' que registra qué clase concreta se usa cuando alguien pide
+una interfaz. Esto permite cambiar componentes sin modificar el resto del código."
+</blockquote>
+
+<h3>Diagrama de la arquitectura:</h3>
+
+<pre><code>┌─────────────────────────────────────────────────────────┐
+│                    CLIENTE (Postman/navegador)           │
+└─────────────────────────┬───────────────────────────────┘
+                          │ HTTP (GET, POST, PUT, PATCH, DELETE)
+                          ▼
+┌─────────────────────────────────────────────────────────┐
+│  CONTROLLER  ←→  LineaInvestigacionController.cs        │
+│  (HTTP)         Recibe petición, delega al servicio     │
+└─────────────────────────┬───────────────────────────────┘
+                          │ Llama a _servicio.ObtenerAsync()
+                          ▼
+┌─────────────────────────────────────────────────────────┐
+│  SERVICIO    ←→  ServicioLineaInvestigacion.cs          │
+│  (Negocio)      Validaciones, reglas, excepciones       │
+└─────────────────────────┬───────────────────────────────┘
+                          │ Llama a _repositorio.ObtenerPorIdAsync()
+                          ▼
+┌─────────────────────────────────────────────────────────┐
+│  REPOSITORIO ←→  RepositorioLineaInvestigacionSqlServer │
+│  (Datos)         SQL parametrizado con SqlClient        │
+└─────────────────────────┬───────────────────────────────┘
+                          │ SELECT, INSERT, UPDATE
+                          ▼
+┌─────────────────────────────────────────────────────────┐
+│  BASE DE DATOS ←→ SQL Server 2022 (Docker, puerto 11467)│
+└─────────────────────────────────────────────────────────┘</code></pre>
+
+<hr>
+
+<h2>4. OBJETIVO 1: SPEC KIT (1 minuto)</h2>
+
+<h3>Qué decir:</h3>
+
+<blockquote>
+"El primer paso fue documentar TODO antes de escribir una sola línea de código.
+Creamos lo que llamamos el 'Spec Kit', que son 5 documentos de especificación:
+<br><br>
+1. <strong>1_constitucion.md</strong> — Las reglas permanentes que NUNCA se rompen:
+borrado lógico, secretos en .env, todo en español, etc.<br><br>
+2. <strong>2_spec.md</strong> — El alcance exacto de la versión 1: qué entidades,
+qué endpoints, qué criterios de aceptación.<br><br>
+3. <strong>3_plan.md</strong> — La arquitectura por capas que ya les mostré.<br><br>
+4. <strong>5_data_model.md</strong> — El modelo de datos: tablas, columnas, tipos.<br><br>
+5. <strong>6_contracts.md</strong> — Los contratos HTTP exactos: cada endpoint con
+su ruta, método, cuerpo de petición y respuesta esperada.
+<br><br>
+Esto es importante porque el profesor nos exige seguir los contratos
+al pie de la letra."
+</blockquote>
+
+<h3>Cambios importantes que documentamos:</h3>
+
+<table>
+    <tr>
+        <th>Tabla</th>
+        <th>Campo</th>
+        <th>Cambio</th>
+        <th>Por qué</th>
+    </tr>
+    <tr>
+        <td><code>area_conocimiento</code></td>
+        <td><code>id</code></td>
+        <td><code>VARCHAR(10)</code> en vez de <code>INT</code></td>
+        <td>Los códigos son tipo <code>1A01</code></td>
+    </tr>
+    <tr>
+        <td><code>area_conocimiento</code></td>
+        <td><code>disciplina</code></td>
+        <td><code>VARCHAR(200)</code> en vez de <code>VARCHAR(60)</code></td>
+        <td>19 textos del Excel superan 60</td>
+    </tr>
+    <tr>
+        <td><code>programa</code></td>
+        <td><code>nombre</code></td>
+        <td><code>VARCHAR(150)</code> en vez de <code>VARCHAR(60)</code></td>
+        <td>25 nombres superan 60</td>
+    </tr>
+    <tr>
+        <td>Todas las 5 tablas</td>
+        <td><code>activo</code></td>
+        <td><code>BIT NOT NULL DEFAULT 1</code></td>
+        <td>Borrado lógico</td>
+    </tr>
+</table>
+
+<hr>
+
+<h2>5. OBJETIVOS 2 Y 3: BASE DE DATOS (1 minuto)</h2>
+
+<h3>Qué decir:</h3>
+
+<blockquote>
+"Con el spec listo, procedimos a crear la base de datos.
+<br><br>
+El profesor nos proporcionó un script SQL llamado <code>gestion_profesoral.ss.sql</code>
+que crea las 19 tablas del sistema. Nosotros lo ejecutamos en nuestro
+contenedor Docker de SQL Server.
+<br><br>
+Luego, agregamos la columna <code>activo</code> como <code>BIT NOT NULL DEFAULT 1</code>
+en las 5 tablas de la versión 1: area_conocimiento, termino_clave,
+linea_investigacion, programa y red.
+<br><br>
+Esta columna es la base del borrado lógico: cuando eliminamos un registro,
+no hacemos DELETE físico, sino un UPDATE SET activo = 0."
+</blockquote>
+
+<h3>Comandos de demostración:</h3>
+
+<pre><code># Verificar que el contenedor de SQL Server está corriendo:
+docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"</code></pre>
+
+<pre><code># Verificar las 19 tablas de la base:
+docker exec proyecto_aplicacion_y_servicios_web-sqlserver-1 \
+  /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'Paradigmas123!' -C \
+  -d gestion_profesoral \
+  -Q "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_TYPE='BASE TABLE' ORDER BY TABLE_NAME;" -W</code></pre>
+
+<pre><code># Verificar la columna activo en area_conocimiento:
+docker exec proyecto_aplicacion_y_servicios_web-sqlserver-1 \
+  /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'Paradigmas123!' -C \
+  -d gestion_profesoral \
+  -Q "SELECT COLUMN_NAME, DATA_TYPE, IS_NULLABLE, COLUMN_DEFAULT FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME='area_conocimiento' AND COLUMN_NAME='activo';" -W</code></pre>
+
+<hr>
+
+<h2>6. OBJETIVO 4: DATOS SEMILLA (1 minuto)</h2>
+
+<h3>Qué decir:</h3>
+
+<blockquote>
+"El siguiente paso fue cargar los datos iniciales desde un archivo Excel
+que el profesor nos proporcionó: 'Base de Datos v6.xlsx'.
+<br><br>
+Cargamos 218 registros de áreas de conocimiento y 191 registros de programas
+académicos. Las otras tres tablas (término clave, línea de investigación y red)
+quedaron en 0 filas, porque el criterio de aceptación no las exige para la V1.
+<br><br>
+Es importante notar que algunos campos de <code>programa</code> están vacíos a propósito:
+el Excel solo trae id, nombre, tipo y facultad. Las demás columnas quedaron
+como cadenas vacías o NULL. Esto es intencional, no es un error."
+</blockquote>
+
+<h3>Comandos de demostración:</h3>
+
+<pre><code># Contar registros de area_conocimiento (debe ser 218):
+docker exec proyecto_aplicacion_y_servicios_web-sqlserver-1 \
+  /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'Paradigmas123!' -C \
+  -d gestion_profesoral \
+  -Q "SELECT COUNT(*) AS Total FROM area_conocimiento;" -W</code></pre>
+
+<pre><code># Contar registros de programa (debe ser 191):
+docker exec proyecto_aplicacion_y_servicios_web-sqlserver-1 \
+  /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'Paradigmas123!' -C \
+  -d gestion_profesoral \
+  -Q "SELECT COUNT(*) AS Total FROM programa;" -W</code></pre>
+
+<hr>
+
+<h2>7. OBJETIVO 5: CABLEADO DEL PROYECTO (1 minuto)</h2>
+
+<h3>Qué decir:</h3>
+
+<blockquote>
+"Finalmente, cableamos el proyecto .NET para que funcionara correctamente.
+<br><br>
+1. <strong>Program.cs</strong> carga las variables de entorno desde <code>.env</code> usando DotNetEnv.
+La cadena de conexión NUNCA está en el código ni en appsettings.json.<br><br>
+2. <strong>Validación 422 personalizada</strong>: cuando el cliente envía un body con errores
+de formato, el API responde con un 422 y la lista de errores en lugar del
+formato genérico de ASP.NET.<br><br>
+3. <strong>Excepción personalizada</strong> <code>NoEncontradoExcepcion</code> para el caso 404.<br><br>
+4. <strong>Endpoint de diagnóstico</strong> en <code>GET /</code> que confirma que la API está funcionando.<br><br>
+5. <strong>.gitignore</strong> configurado para que <code>.env</code>, <code>bin/</code> y <code>obj/</code> nunca se suban a Git.
+<br><br>
+El proyecto compila sin errores y corre en el puerto 5156."
+</blockquote>
+
+<h3>Comando de demostración:</h3>
+
+<pre><code># Compilar el proyecto (debe decir "Compilación correcta, 0 errores"):
+cd equipo-api && dotnet build ApiGestionProfesoral/ApiGestionProfesoral.csproj</code></pre>
+
+<pre><code># Verificar que .env no está versionado:
+git check-ignore equipo-api/.env
+# Debe retornar: equipo-api/.env</code></pre>
+
+<hr>
+
+<h2>8. CIERRE (30 segundos)</h2>
+
+<h3>Qué decir:</h3>
+
+<blockquote>
+"Para resumir, en los objetivos 1 al 5:
+<br><br>
+• Documentamos todo en el Spec Kit (5 documentos)<br>
+• Creamos la base de datos con 19 tablas<br>
+• Agregamos la columna <code>activo</code> para borrado lógico<br>
+• Cargamos 218 áreas y 191 programas<br>
+• Cableamos el proyecto con DI, validación 422 y .env
+<br><br>
+Las reglas más importantes que seguimos son:<br>
+1. <strong>Borrado lógico</strong>: siempre UPDATE SET activo = 0, nunca DELETE<br>
+2. <strong>Secretos en .env</strong>: nunca cadena de conexión en código<br>
+3. <strong>SQL parametrizado</strong>: sin EF ni Dapper, SQL crudo con SqlClient<br>
+4. <strong>Todo en español</strong>: código, comentarios, carpetas
+<br><br>
+Los objetivos 6, 7 y 8 (CRUD de las entidades y pruebas)
+los completarán mis compañeros de equipo.
+<br><br>
+Muchas gracias."
+</blockquote>
+
+<hr>
+
+<h2>POSIBLES PREGUNTAS DEL PROFESOR Y CÓMO RESPONDERLAS</h2>
+
+<h3>P1: ¿Por qué no usaron Entity Framework?</h3>
+
+<blockquote>
+"El profesor especificó en la constitución que NO se usa Entity Framework
+ni Dapper. Quería que usáramos SQL crudo parametrizado con Microsoft.Data.SqlClient
+para que entendiéramos cómo funciona el acceso a datos a bajo nivel."
+</blockquote>
+
+<h3>P2: ¿Qué es el borrado lógico?</h3>
+
+<blockquote>
+"Cuando eliminamos un registro, no lo borramos físicamente de la base de datos.
+En su lugar, cambiamos la columna <code>activo</code> de 1 a 0. Así el registro sigue
+existiendo pero ya no aparece en las consultas. Esto es útil para auditorías
+y para poder recuperar datos si es necesario."
+</blockquote>
+
+<h3>P3: ¿Por qué la columna <code>activo</code> es BIT y no INT?</h3>
+
+<blockquote>
+"En SQL Server, BIT es el tipo más eficiente para valores verdadero/falso.
+Solo ocupa 1 byte y es más rápido que un INT para comparaciones."
+</blockquote>
+
+<h3>P4: ¿Qué es la inyección de dependencias?</h3>
+
+<blockquote>
+"Es un patrón de diseño donde las clases no crean sus propias dependencias,
+sino que las reciben por constructor. Por ejemplo, el controller recibe
+el servicio ya construido, y el servicio recibe el repositorio ya construido.
+Program.cs es el único que sabe qué clase concreta usar."
+</blockquote>
+
+<h3>P5: ¿Por qué <code>.env</code> no se sube a Git?</h3>
+
+<blockquote>
+"Porque contiene la contraseña de la base de datos. Si lo subiéramos,
+cualquiera con acceso al repositorio podría verla. El <code>.gitignore</code> se
+encarga de excluirlo automáticamente."
+</blockquote>
+
+<h3>P6: ¿Qué pasa si el registro ya está inactivo y lo intentan eliminar?</h3>
+
+<blockquote>
+"El repositorio hace un <code>UPDATE SET activo = 0 WHERE id = @id AND activo = 1</code>.
+Si el registro ya estaba inactivo, el WHERE no encuentra filas y devuelve 0.
+El servicio interpreta eso como un 404."
+</blockquote>
+
+<h3>P7: ¿Cuál es la diferencia entre PUT y PATCH?</h3>
+
+<blockquote>
+"PUT es reemplazo completo: el cliente envía TODOS los campos y se guardan todos.
+PATCH es actualización parcial: el cliente envía solo los campos que quiere cambiar.
+En PUT, si falta un campo, se responde 422. En PATCH, el body vacío se responde 400."
+</blockquote>
+
+<h3>P8: ¿Por qué usaron Docker para SQL Server?</h3>
+
+<blockquote>
+"Docker nos permite tener una instancia de SQL Server aislada sin necesidad
+de instalarla en nuestra máquina. El profesor configuró el contenedor con
+el puerto 11467 y las credenciales estándar."
+</blockquote>
+
+<h3>P9: ¿Qué es OpenAPI?</h3>
+
+<blockquote>
+"Es un estándar para documentar APIs REST. Con una sola línea de configuración,
+.NET genera un JSON con todos los endpoints, sus parámetros y respuestas.
+Esto permite que herramientas como Swagger UI muestren una interfaz interactiva."
+</blockquote>
+
+<h3>P10: ¿Cuántos endpoints tiene la API hasta ahora?</h3>
+
+<blockquote>
+"Actualmente solo tenemos los 6 endpoints de <code>linea_investigacion</code>.
+Cuando estén las 5 entidades completas, serán 30 endpoints
+(6 rutas × 5 entidades)."
+</blockquote>
+
+<hr>
+
+<h2>CHECKLIST PRE-EXPOSICIÓN</h2>
+
+<div class="info">
+<p>□ La API está corriendo en <code>http://localhost:5156/</code></p>
+<p>□ Docker está corriendo con el contenedor SQL Server</p>
+<p>□ <code>dotnet build</code> compila sin errores</p>
+<p>□ El <code>GET /</code> responde el JSON de diagnóstico</p>
+<p>□ Los comandos SQL funcionan (verificar con <code>docker exec</code>)</p>
+<p>□ <code>.env</code> no está versionado (verificar con <code>git check-ignore</code>)</p>
+<p>□ Los archivos del Spec Kit existen en <code>docs/spec_kit/</code></p>
+</div>
+
+</body>
+</html>
