@@ -145,3 +145,31 @@ Para asegurar el inicio de pruebas sin dependencias externas:
    * `admin` / Password: `PasswordSegura123!` (Asignado a rol `Administrador`).
    * `lector` / Password: `PasswordSegura123!` (Asignado a rol `Consulta`).
    * Ambas contraseñas insertadas directamente con su hash BCrypt de coste 11.
+
+---
+
+## 5. Correspondencia con la Implementación (Integrante 2)
+
+### 5.1 Operaciones sobre el modelo
+
+| Operación | Tabla(s) | Regla |
+|---|---|---|
+| Alta de usuario | `usuario` (+ `rol_usuario` opcional) | Transacción única; inserción de `rol_usuario` solo si llega `rol_id` válido y activo. |
+| Reemplazo (PUT) | `usuario` | Actualiza `email`, `nombre_completo`, `password` (si viene) y `fecha_actualizacion`. |
+| Actualización parcial (PATCH) | `usuario` | Construye el `SET` solo con los campos presentes y siempre refresca `fecha_actualizacion`. |
+| Borrado lógico | `usuario`, `rol` | `UPDATE ... SET activo = 0`; nunca `DELETE` físico. |
+| Asignación de rol | `rol_usuario` | `INSERT (usuario_id, rol_id)`; la PK compuesta evita duplicados. |
+| Remoción de rol | `rol_usuario` | `DELETE` físico de la fila puente; el rol y el usuario permanecen activos. |
+
+### 5.2 Consultas de lectura
+
+* `GET /api/usuario` y `GET /api/usuario/{id}` usan `LEFT JOIN rol_usuario` + `LEFT JOIN rol` (`r.activo = 1`) y agrupan los roles por usuario en una sola lista.
+* `GET /api/usuario` filtra `u.activo = 1`, consistente con el resto de entidades del sistema.
+* `GET /api/rol` filtra `activo = 1` y ordena por `id`.
+* `GET /api/usuario/{id}/roles` devuelve únicamente nombres de roles activos.
+
+### 5.3 Integridad
+
+* La PK compuesta `(usuario_id, rol_id)` garantiza la unicidad de la asignación; el intento de duplicado se traduce a `400`.
+* Las claves foráneas con `ON DELETE CASCADE` solo actúan ante un borrado físico, que la API nunca ejecuta.
+* Los duplicados en `usuario.username`, `usuario.email` y `rol.nombre` se traducen a `400` con mensaje legible.
