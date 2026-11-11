@@ -103,6 +103,11 @@
     .mono{font-variant-numeric:tabular-nums lining-nums;font-family:monospace}
     .login-modal-overlay{position:fixed;inset:0;background:rgba(23,22,20,0.65);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:9999;padding:var(--space-4)}
     .login-modal-card{width:100%;max-width:440px;background:var(--color-surface);box-shadow:var(--shadow-md);border-radius:var(--radius-xl);border:1px solid var(--color-border)}
+    .role-badge{display:inline-block;font-size:10px;font-weight:600;padding:2px 8px;margin:1px 2px;border-radius:var(--radius-full);border:1px solid var(--color-border);background:color-mix(in srgb, var(--color-primary) 12%, transparent);color:var(--color-text)}
+    .role-row{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);padding:var(--space-2) 0;border-bottom:1px solid var(--color-border)}
+    .role-row:last-child{border-bottom:none}
+    .role-row .role-meta{display:flex;flex-direction:column;gap:2px}
+    .role-row .role-meta small{color:var(--color-text-muted)}
     @media (max-width: 1200px){.dashboard{grid-template-columns:250px 1fr}.layout{grid-template-columns:1fr}}
     @media (max-width: 768px){html,body{overflow:auto}.dashboard{display:block;height:auto}.sidebar{position:sticky;top:0;z-index:20;border-right:none;border-bottom:1px solid var(--color-border);padding:var(--space-4)}.header{position:sticky;top:89px;z-index:19;padding:var(--space-4)}.main{padding:var(--space-4);overflow:visible}.kpis,.form-grid{grid-template-columns:1fr}.header-actions,.toolbar,.form-actions,.cell-actions{flex-direction:column;align-items:stretch}.theme-toggle,.toolbar-btn,.action-btn{justify-content:center}}
   </style>
@@ -140,6 +145,25 @@
           </div>
           <button type="submit" class="btn-primary" style="width:100%;padding:var(--space-3);border-radius:var(--radius-md);font-weight:700;" id="loginSubmitBtn">Entrar al Sistema</button>
         </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Roles (V3 - Integrante 2) -->
+  <div id="rolesModal" class="login-modal-overlay" style="display:none;">
+    <div class="card login-modal-card" style="max-width:560px;">
+      <div class="card-body">
+        <div class="section-head" style="margin-bottom:var(--space-3);">
+          <div>
+            <h3 style="font-size:var(--text-lg);">Roles del usuario</h3>
+            <p style="font-size:var(--text-xs);color:var(--color-text-muted);">
+              Usuario: <span class="mono" id="rolesModalUser">-</span>
+            </p>
+          </div>
+          <button class="action-btn" type="button" id="rolesModalClose">Cerrar</button>
+        </div>
+        <div id="rolesModalList"></div>
+        <div id="rolesModalMessage" style="margin-top:var(--space-3);"></div>
       </div>
     </div>
   </div>
@@ -293,6 +317,12 @@
       try { return data ? JSON.parse(data) : null; } catch { return null; }
     }
 
+    function tieneRol(nombreRol) {
+      const user = getStoredUser();
+      if (!user || !Array.isArray(user.roles)) return false;
+      return user.roles.some(r => String(r).toLowerCase() === String(nombreRol).toLowerCase());
+    }
+
     function setStoredSession(token, usuario) {
       if (token) localStorage.setItem(TOKEN_STORAGE_KEY, token);
       if (usuario) localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(usuario));
@@ -366,6 +396,20 @@
         if (userBadge) userBadge.style.display = 'none';
         if (loginOpenBtn) loginOpenBtn.style.display = 'inline-flex';
       }
+
+      // El menú depende del rol: un usuario sin privilegios no ve Seguridad (V3).
+      if (typeof buildNav === 'function' && refs && refs.entityNav) {
+        const config = entities[state.currentEntity];
+        if (config && config.adminOnly && !tieneRol('Administrador')) {
+          state.currentEntity = 'area_conocimiento';
+          state.mode = 'create';
+          state.editingKey = null;
+          state.editingRow = null;
+          state.formData = {};
+          if (typeof renderStaticEntityUI === 'function') renderStaticEntityUI();
+        }
+        buildNav();
+      }
     }
 
     async function handleLoginSubmit(e) {
@@ -436,7 +480,8 @@
     const entityGroups = [
       { id: 'v1_catalogos', label: '1. Catálogos Base (V1)' },
       { id: 'v2_docente', label: '2. Núcleo Docente y Académico (V2)' },
-      { id: 'v2_nm', label: '3. Tablas Puente N:M (V2)' }
+      { id: 'v2_nm', label: '3. Tablas Puente N:M (V2)' },
+      { id: 'v3_seguridad', label: '4. Seguridad (V3)' }
     ];
 
     const entities = {
@@ -732,6 +777,41 @@
           { name: 'fecha_fin', label: 'Fecha Fin', type: 'date', required: false },
           { name: 'act_destacadas', label: 'Actividades Destacadas', type: 'textarea', required: false }
         ]
+      },
+
+      // --- GRUPO 4: V3 SEGURIDAD (solo Administrador) ---
+      usuario: {
+        group: 'v3_seguridad',
+        label: 'Usuario',
+        endpoint: '/api/usuario',
+        key: 'id',
+        keyEditableOnCreate: false,
+        adminOnly: true,
+        headers: ['id','username','email','nombre_completo','roles'],
+        fields: [
+          { name: 'id', label: 'ID', type: 'number', readonly: true },
+          { name: 'username', label: 'Username', type: 'text', required: true, readonlyOnEdit: true },
+          { name: 'password', label: 'Contraseña', type: 'password', required: true },
+          { name: 'email', label: 'Email', type: 'text', required: true },
+          { name: 'nombre_completo', label: 'Nombre completo', type: 'text', required: false },
+          { name: 'rol_id', label: 'Rol inicial (opcional)', type: 'select', required: false, createOnly: true,
+            parent: 'rol', valueKey: 'id',
+            displayFn: r => `${r.nombre}` }
+        ]
+      },
+      rol: {
+        group: 'v3_seguridad',
+        label: 'Rol',
+        endpoint: '/api/rol',
+        key: 'id',
+        keyEditableOnCreate: false,
+        adminOnly: true,
+        headers: ['id','nombre','descripcion'],
+        fields: [
+          { name: 'id', label: 'ID', type: 'number', readonly: true },
+          { name: 'nombre', label: 'Nombre del rol', type: 'text', required: true },
+          { name: 'descripcion', label: 'Descripción', type: 'textarea', required: false }
+        ]
       }
     };
 
@@ -778,6 +858,12 @@
     function buildNav(){
       refs.entityNav.innerHTML = '';
       entityGroups.forEach(group => {
+        const groupEntries = Object.entries(entities)
+          .filter(([_, conf]) => conf.group === group.id)
+          .filter(([_, conf]) => !conf.adminOnly || tieneRol('Administrador'));
+
+        if (!groupEntries.length) return;
+
         const groupHeader = document.createElement('div');
         groupHeader.className = 'nav-section-title';
         groupHeader.textContent = group.label;
@@ -786,16 +872,14 @@
         const groupContainer = document.createElement('div');
         groupContainer.className = 'nav-group';
 
-        Object.entries(entities)
-          .filter(([_, conf]) => conf.group === group.id)
-          .forEach(([key, config]) => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'nav-button' + (key === state.currentEntity ? ' active' : '');
-            btn.innerHTML = `<span>${config.label}</span><span class="nav-badge">${config.compositeKey ? 'N:M' : (config.key || 'FK')}</span>`;
-            btn.addEventListener('click', () => changeEntity(key));
-            groupContainer.appendChild(btn);
-          });
+        groupEntries.forEach(([key, config]) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'nav-button' + (key === state.currentEntity ? ' active' : '');
+          btn.innerHTML = `<span>${config.label}</span><span class="nav-badge">${config.compositeKey ? 'N:M' : (config.key || 'FK')}</span>`;
+          btn.addEventListener('click', () => changeEntity(key));
+          groupContainer.appendChild(btn);
+        });
 
         refs.entityNav.appendChild(groupContainer);
       });
@@ -851,6 +935,8 @@
       refs.formFields.innerHTML = '';
 
       config.fields.forEach(field => {
+        if (field.createOnly && state.mode === 'edit') return;
+
         const wrapper = document.createElement('div');
         wrapper.className = 'field' + (field.type === 'textarea' || config.fields.length > 8 ? ' full' : '');
         
@@ -919,6 +1005,15 @@
         input.name = field.name;
         input.required = !!field.required && !(field.readonly && state.mode === 'create');
         if (field.readonly) { input.readOnly = true; }
+
+        if (field.type === 'password' && state.mode === 'edit') {
+          input.required = false;
+          input.placeholder = 'Dejar vacío para conservar la contraseña';
+        }
+
+        if (field.readonlyOnEdit && state.mode === 'edit') {
+          input.readOnly = true;
+        }
         
         if (state.mode === 'create' && field.name === config.key && !config.keyEditableOnCreate) {
           input.placeholder = 'Generado automáticamente';
@@ -971,7 +1066,20 @@
         config.headers.forEach(header => {
           const td = document.createElement('td');
           const val = row[header];
-          td.textContent = (val !== null && val !== undefined) ? String(val) : '';
+          if (Array.isArray(val)) {
+            if (!val.length) {
+              td.textContent = '—';
+            } else {
+              val.forEach(nombreRol => {
+                const badge = document.createElement('span');
+                badge.className = 'role-badge';
+                badge.textContent = String(nombreRol);
+                td.appendChild(badge);
+              });
+            }
+          } else {
+            td.textContent = (val !== null && val !== undefined) ? String(val) : '';
+          }
           tr.appendChild(td);
         });
 
@@ -984,6 +1092,15 @@
         actions.className = 'cell-actions';
 
         if (!config.compositeKey) {
+          if (state.currentEntity === 'usuario') {
+            const rolesBtn = document.createElement('button');
+            rolesBtn.type = 'button';
+            rolesBtn.className = 'action-btn btn-primary';
+            rolesBtn.textContent = 'Roles';
+            rolesBtn.addEventListener('click', () => openRolesModal(row));
+            actions.appendChild(rolesBtn);
+          }
+
           const editBtn = document.createElement('button');
           editBtn.type = 'button';
           editBtn.className = 'action-btn';
@@ -1016,6 +1133,15 @@
       setMessage('Cargando registros desde la API...', 'warn');
       try {
         const response = await authFetch(API_BASE + config.endpoint);
+
+        if (response.status === 403) {
+          state.rows = [];
+          renderRows();
+          setApiStatus(false);
+          setMessage('No tienes permisos para consultar este módulo.', 'error');
+          return;
+        }
+
         if(!response.ok) throw new Error(`HTTP ${response.status}`);
         const data = await response.json();
         state.rows = Array.isArray(data) ? data : (data.datos || data.items || []);
@@ -1067,6 +1193,12 @@
         if(!input) return;
         const rawValue = input.value;
 
+        // En edición, una contraseña vacía significa "conservar la actual".
+        if (state.currentEntity === 'usuario' && state.mode === 'edit'
+            && field.name === 'password' && rawValue === '') {
+          return;
+        }
+
         if(partial){
           if(rawValue === '' || (field.name === config.key && !config.keyEditableOnCreate)) return;
         }
@@ -1088,6 +1220,12 @@
 
       if(state.mode === 'create' && !config.keyEditableOnCreate && config.key){
         delete payload[config.key];
+      }
+
+      // PUT de usuario solo reemplaza email, nombre_completo y password.
+      if (state.currentEntity === 'usuario' && state.mode === 'edit') {
+        delete payload.username;
+        delete payload.rol_id;
       }
 
       return payload;
@@ -1122,6 +1260,11 @@
       const payload = collectFormData({ partial: true });
       if(config.key) delete payload[config.key];
 
+      if (state.currentEntity === 'usuario') {
+        delete payload.username;
+        delete payload.rol_id;
+      }
+
       if(!Object.keys(payload).length){
         setMessage('PATCH debe incluir al menos un campo modificado.', 'warn');
         return;
@@ -1153,6 +1296,12 @@
 
       try {
         const response = await authFetch(url, { method: 'DELETE' });
+
+        if (response.status === 403) {
+          setMessage('No tienes permisos para realizar esta acción.', 'error');
+          return;
+        }
+
         if(!response.ok && response.status !== 204) {
           const text = await response.text();
           let data = null;
@@ -1194,11 +1343,18 @@
         const text = await response.text();
         let data = null;
         try { data = text ? JSON.parse(text) : null; } catch {}
+
+        if (response.status === 403) {
+          setMessage('No tienes permisos para realizar esta acción.', 'error');
+          return;
+        }
+
         if(!response.ok) {
           const errorMsg = (data && (data.mensaje || data.detail || data.title)) || text || `HTTP ${response.status}`;
           throw new Error(errorMsg);
         }
         setMessage(successMessage, 'success');
+        if (state.currentEntity === 'rol') delete parentCache['rol'];
         resetForm();
         fetchRows();
       } catch (error) {
@@ -1239,6 +1395,127 @@
       }
     }
 
+    // --- Gestión de roles por usuario (V3 - Integrante 2) ---
+    let rolesModalUsuario = null;
+
+    function openRolesModal(usuario) {
+      rolesModalUsuario = usuario;
+      const modal = document.getElementById('rolesModal');
+      if (!modal) return;
+
+      document.getElementById('rolesModalUser').textContent =
+        usuario.username || ('#' + usuario.id);
+
+      const msg = document.getElementById('rolesModalMessage');
+      if (msg) msg.innerHTML = '';
+
+      modal.style.display = 'flex';
+      renderRolesModalList();
+    }
+
+    function closeRolesModal() {
+      const modal = document.getElementById('rolesModal');
+      if (modal) modal.style.display = 'none';
+      rolesModalUsuario = null;
+    }
+
+    async function renderRolesModalList() {
+      const cont = document.getElementById('rolesModalList');
+      if (!cont || !rolesModalUsuario) return;
+
+      cont.innerHTML = '<div class="empty">Cargando roles...</div>';
+
+      try {
+        const [resTodos, resAsignados] = await Promise.all([
+          authFetch(API_BASE + '/api/rol'),
+          authFetch(API_BASE + `/api/usuario/${rolesModalUsuario.id}/roles`)
+        ]);
+
+        if (resTodos.status === 403 || resAsignados.status === 403) {
+          cont.innerHTML = '<div class="notice error">No tienes permisos para administrar roles.</div>';
+          return;
+        }
+
+        if (!resTodos.ok || !resAsignados.ok) {
+          throw new Error(`HTTP ${resTodos.status}/${resAsignados.status}`);
+        }
+
+        const todos = await resTodos.json();
+        const asignados = await resAsignados.json();
+        const nombresAsignados = new Set(
+          (asignados || []).map(r => typeof r === 'string' ? r : r.nombre)
+        );
+
+        cont.innerHTML = '';
+
+        if (!Array.isArray(todos) || !todos.length) {
+          cont.innerHTML = '<div class="empty">No hay roles activos.</div>';
+          return;
+        }
+
+        todos.forEach(rol => {
+          const tiene = nombresAsignados.has(rol.nombre);
+
+          const row = document.createElement('div');
+          row.className = 'role-row';
+
+          const meta = document.createElement('div');
+          meta.className = 'role-meta';
+
+          const nombre = document.createElement('strong');
+          nombre.textContent = rol.nombre;
+
+          const descripcion = document.createElement('small');
+          descripcion.textContent = rol.descripcion || 'Sin descripción';
+
+          meta.append(nombre, descripcion);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'action-btn ' + (tiene ? 'btn-danger' : 'btn-success');
+          btn.textContent = tiene ? 'Remover' : 'Asignar';
+          btn.addEventListener('click', () => toggleRol(rol.id, tiene));
+
+          row.append(meta, btn);
+          cont.appendChild(row);
+        });
+      } catch (error) {
+        cont.innerHTML = `<div class="notice error">No se pudieron cargar los roles: ${error.message}</div>`;
+      }
+    }
+
+    async function toggleRol(rolId, asignado) {
+      if (!rolesModalUsuario) return;
+
+      const url = `${API_BASE}/api/usuario/${rolesModalUsuario.id}/roles/${rolId}`;
+      const msg = document.getElementById('rolesModalMessage');
+
+      try {
+        const response = await authFetch(url, { method: asignado ? 'DELETE' : 'POST' });
+
+        if (response.status === 403) {
+          if (msg) msg.innerHTML = '<div class="notice error">No tienes permisos para realizar esta acción.</div>';
+          return;
+        }
+
+        if (!response.ok && response.status !== 204 && response.status !== 201) {
+          const text = await response.text();
+          let data = null;
+          try { data = text ? JSON.parse(text) : null; } catch {}
+          throw new Error((data && data.mensaje) || text || `HTTP ${response.status}`);
+        }
+
+        if (msg) {
+          msg.innerHTML = `<div class="notice success">Rol ${asignado ? 'removido' : 'asignado'} correctamente.</div>`;
+        }
+
+        await renderRolesModalList();
+        await fetchRows();
+      } catch (error) {
+        if (msg) msg.innerHTML = `<div class="notice error">Error al actualizar roles: ${error.message}</div>`;
+      }
+    }
+
     document.getElementById('refreshBtn').addEventListener('click', fetchRows);
     document.getElementById('newBtn').addEventListener('click', resetForm);
     document.getElementById('reloadApiBtn').addEventListener('click', checkApi);
@@ -1258,6 +1535,12 @@
     document.getElementById('quickLectorBtn')?.addEventListener('click', () => {
       document.getElementById('loginUsername').value = 'lector';
       document.getElementById('loginPassword').value = 'PasswordSegura123!';
+    });
+
+    // Modal de roles (V3 - Integrante 2)
+    document.getElementById('rolesModalClose')?.addEventListener('click', closeRolesModal);
+    document.getElementById('rolesModal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'rolesModal') closeRolesModal();
     });
 
     initTheme();

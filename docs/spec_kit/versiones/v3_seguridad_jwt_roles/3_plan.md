@@ -91,3 +91,45 @@ Controllers (HTTP) ──> Servicios (Negocio, Hashing BCrypt, Generación JWT) 
    * Interceptor global en `fetch` para enviar `Authorization: Bearer <token>`.
    * Botón de Logout.
    * Menú dinámico y ocultamiento de botones de acción para rol `Consulta`.
+
+---
+
+## 3. Módulo Administrativo de Usuarios y Roles (Integrante 2)
+
+### 3.1 Alcance implementado
+
+CRUD administrativo completo sobre `usuario`, `rol` y la asignación N:M `rol_usuario`, expuesto en `/api/usuario` y `/api/rol` y restringido con `[Authorize(Roles = "Administrador")]`.
+
+### 3.2 Archivos adicionales creados
+
+1. `Modelos/RolUsuario.cs` — proyección de la tabla puente.
+2. `Peticiones/UsuarioCrear.cs`, `UsuarioReemplazo.cs` (PUT), `UsuarioActualizar.cs` (PATCH) y `UsuarioRespuesta.cs`.
+3. `Peticiones/RolCrear.cs`, `RolReemplazo.cs` (PUT) y `RolActualizar.cs` (PATCH).
+4. `Repositorios/IRepositorioUsuario.cs` + `RepositorioUsuarioSqlServer.cs`.
+5. `Repositorios/IRepositorioRol.cs` + `RepositorioRolSqlServer.cs`.
+6. `Servicios/IServicioUsuario.cs` + `ServicioUsuario.cs` y `IServicioRol.cs` + `ServicioRol.cs`.
+7. `Controllers/UsuarioController.cs` y `Controllers/RolController.cs`.
+
+### 3.3 Reglas de negocio implementadas
+
+* **Alta transaccional:** `POST /api/usuario` inserta el usuario y, si llega `rol_id`, la fila de `rol_usuario` dentro de la misma transacción.
+* **Hashing:** `BCrypt.HashPassword(password, workFactor: 11)` en `ServicioUsuario`; el repositorio nunca recibe texto plano.
+* **Contraseña opcional en edición:** `PUT`/`PATCH` con `password` vacía conserva el hash actual mediante `COALESCE(@password, password)`.
+* **Borrado lógico:** `DELETE` ejecuta `UPDATE ... SET activo = 0` sobre `usuario` y `rol`.
+* **Validación de referencias:** `rol_id` se valida contra un rol existente y activo antes de persistir.
+* **Duplicados:** las violaciones de unicidad (`SqlException` 2627/2601) se traducen a `ArgumentException` → `400` con mensaje legible.
+* **Respuestas** en `snake_case`, con `roles` como arreglo de nombres.
+
+### 3.4 Frontend
+
+* Grupo de menú `4. Seguridad (V3)` visible únicamente si el usuario autenticado tiene el rol `Administrador`.
+* Tabla de usuarios con badges de rol, formulario de alta/edición y modal de asignación/remoción de roles contra `/api/usuario/{id}/roles`.
+* Manejo de `403` con el mensaje "No tienes permisos para realizar esta acción." sin romper la pantalla.
+* Sincronizado en `wwwroot/index.html` y `wwwroot/gestion-profesoral-crud.html`.
+
+### 3.5 Verificación
+
+* `dotnet build` → 0 errores.
+* Smoke HTTP: `401` sin token, `403` con rol `Consulta`, y `201/200/204/404/422/400` sobre usuario y rol.
+* Hash BCrypt con prefijo `$2a$11$` (60 caracteres) confirmado en base de datos.
+* Regresión de las 16 tablas de v1/v2 con token de `Administrador`.
