@@ -99,6 +99,7 @@
 
     /* ── Main layout (table + form) ──────────────────────────────── */
     .layout{display:grid;grid-template-columns:1.3fr .7fr;gap:var(--space-6)}
+    .layout.read-only{grid-template-columns:1fr}
 
     /* ── Table ───────────────────────────────────────────────────── */
     .table-wrap{overflow:auto;max-height:520px;border-radius:var(--radius-lg);border:1px solid var(--color-border)}
@@ -146,26 +147,29 @@
       .kpis{grid-template-columns:repeat(2,1fr)}
     }
 
-    /* ── Responsive: mobile ──────────────────────────────────────── */
+    /* ── Responsive: mobile (Android / pantallas <= 768px) ───────── */
     @media(max-width:768px){
       html,body{overflow:auto}
       .dashboard{display:block;height:auto}
-      /* Sidebar collapses to horizontal scrollable pill strip */
-      .sidebar{position:sticky;top:0;z-index:20;border-right:none;border-bottom:1px solid var(--color-border);padding:var(--space-3)}
-      .brand h1,.brand p,.sidebar-footer,.nav-section-title{display:none}
-      .brand{padding-bottom:0;border-bottom:none}
-      nav#entityNav{display:flex;overflow-x:auto;gap:var(--space-2);padding-bottom:var(--space-1)}
+      /* Header en flujo normal para no solapar ni tapar pantalla */
+      .header{position:static;padding:var(--space-3) var(--space-4);flex-direction:column;align-items:flex-start;gap:var(--space-2)}
+      .header-actions{width:100%;justify-content:space-between}
+      /* Sidebar colapsa a barra horizontal fija y táctil */
+      .sidebar{position:sticky;top:0;z-index:20;border-right:none;border-bottom:1px solid var(--color-border);padding:var(--space-2) var(--space-3)}
+      .brand,.sidebar-footer,.nav-section-title{display:none}
+      nav#entityNav{display:flex;overflow-x:auto;gap:var(--space-2);padding:2px 0;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
       .nav-group{display:contents}
-      .nav-button{white-space:nowrap;padding:var(--space-2) var(--space-3);border:1px solid var(--color-border);border-radius:var(--radius-full);font-size:var(--text-xs)}
-      .nav-section-title{display:none}
-      /* Header */
-      .header{position:sticky;top:65px;z-index:19;padding:var(--space-3)}
-      /* Main */
+      .nav-button{white-space:nowrap;width:auto;min-height:38px;padding:var(--space-2) var(--space-3);border:1px solid var(--color-border);border-radius:var(--radius-full);font-size:var(--text-xs)}
+      /* Main & tarjetas */
       .main{padding:var(--space-4);overflow:visible}
+      .card-body{padding:var(--space-4)}
       .kpis{grid-template-columns:repeat(2,1fr)}
+      .section-head{flex-direction:column;align-items:stretch;gap:var(--space-2)}
       .form-grid{grid-template-columns:1fr}
-      .header-actions,.toolbar,.form-actions,.cell-actions{flex-direction:column;align-items:stretch}
-      .theme-toggle,.toolbar-btn,.action-btn{justify-content:center}
+      .toolbar,.form-actions{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+      .toolbar-btn,.action-btn{min-height:40px;justify-content:center}
+      .form-actions .action-btn{flex:1 1 calc(50% - var(--space-2))}
+      .cell-actions{flex-wrap:wrap}
       .layout{grid-template-columns:1fr}
     }
   </style>
@@ -303,7 +307,7 @@
         </div>
 
         <!-- Table + Form -->
-        <section class="layout">
+        <section class="layout" id="mainLayout">
 
           <!-- Table card -->
           <article class="card">
@@ -315,7 +319,7 @@
                 </div>
                 <div class="toolbar">
                   <button class="toolbar-btn" type="button" id="refreshBtn" title="GET · Recargar lista">Actualizar</button>
-                  <button class="toolbar-btn" type="button" id="newBtn" title="Limpiar formulario para nuevo registro" id="newBtn">Nuevo</button>
+                  <button class="toolbar-btn" type="button" id="newBtn" title="Limpiar formulario para nuevo registro">Nuevo</button>
                   <button class="toolbar-btn" type="button" id="reloadApiBtn" title="Verificar conectividad con la API">Probar API</button>
                 </div>
               </div>
@@ -337,7 +341,7 @@
                   <p id="formHint">Completa el formulario y presiona Guardar.</p>
                 </div>
               </div>
-              <form id="entityForm" novalidate>
+              <form id="entityForm">
                 <div class="form-grid" id="formFields"></div>
                 <div class="form-actions">
                   <!-- Guardar (POST / PUT) -->
@@ -388,6 +392,7 @@
     function clearStoredSession() {
       localStorage.removeItem(TOKEN_KEY);
       localStorage.removeItem(USER_KEY);
+      Object.keys(parentCache).forEach(k => delete parentCache[k]);
       updateAuthUI();
     }
 
@@ -479,6 +484,7 @@
         }
         setStoredSession(data.token, data.usuario);
         closeLoginModal();
+        renderStaticEntityUI();
         setMessage(`Sesión iniciada como <strong>${data.usuario.username}</strong> (${data.usuario.roles.join(', ')}). Token Bearer activo.`, 'success');
         submitBtn.disabled = false;
         submitBtn.textContent = 'Entrar al Sistema';
@@ -530,11 +536,22 @@
 
       // Write controls — hidden for Consulta role
       const puedeEscribir = Boolean(token && tieneRol('Administrador'));
+      const mainLayout = document.getElementById('mainLayout');
+      if (mainLayout) mainLayout.classList.toggle('read-only', !puedeEscribir);
       const editorCard = document.getElementById('entityEditorCard');
       if (editorCard) editorCard.style.display = puedeEscribir ? '' : 'none';
-      for (const id of ['newBtn', 'saveBtn', 'clearBtn', 'patchBtn', 'deleteBtn']) {
+      for (const id of ['newBtn', 'saveBtn', 'clearBtn']) {
         const btn = document.getElementById(id);
         if (btn) btn.style.display = puedeEscribir ? '' : 'none';
+      }
+      const patchBtn = document.getElementById('patchBtn');
+      if (patchBtn) {
+        const cfgActual = typeof entities !== 'undefined' && typeof state !== 'undefined' ? entities[state.currentEntity] : null;
+        patchBtn.style.display = (puedeEscribir && !cfgActual?.compositeKey) ? '' : 'none';
+      }
+      const deleteBtn = document.getElementById('deleteBtn');
+      if (deleteBtn) {
+        deleteBtn.style.display = (puedeEscribir && typeof state !== 'undefined' && state.mode === 'edit') ? 'inline-flex' : 'none';
       }
 
       // If current entity is adminOnly and user lost that role, reset to safe entity
@@ -551,6 +568,7 @@
         buildNav();
       }
 
+      if (typeof renderTableHeader === 'function' && refs?.tableHead) renderTableHeader();
       if (typeof renderRows === 'function' && refs?.tableBody) renderRows();
     }
 
@@ -1067,8 +1085,10 @@
     ══════════════════════════════════════════════════════════════ */
     function renderTableHeader() {
       const cfg = entities[state.currentEntity];
+      const esAdmin = tieneRol('Administrador');
+      const cols = esAdmin ? [...cfg.headers, 'estado', 'acciones'] : [...cfg.headers, 'estado'];
       refs.tableHead.innerHTML = '';
-      [...cfg.headers, 'estado', 'acciones'].forEach(h => {
+      cols.forEach(h => {
         const th = document.createElement('th');
         th.textContent = h.replace(/_/g, ' ');
         refs.tableHead.appendChild(th);
@@ -1086,11 +1106,12 @@
 
     function renderRows() {
       const cfg = entities[state.currentEntity];
+      const esAdmin = tieneRol('Administrador');
       refs.tableBody.innerHTML = '';
       refs.kpiVisible.textContent = String(state.rows.length);
 
       if (!state.rows.length) {
-        refs.tableBody.innerHTML = `<tr><td colspan="${cfg.headers.length + 2}"><div class="empty">No hay registros activos en esta tabla.</div></td></tr>`;
+        refs.tableBody.innerHTML = `<tr><td colspan="${cfg.headers.length + (esAdmin ? 2 : 1)}"><div class="empty">No hay registros activos en esta tabla.</div></td></tr>`;
         return;
       }
 
@@ -1123,11 +1144,11 @@
         statusTd.innerHTML = `<span class="status-pill ${isActive ? 'active' : 'inactive'}">${isActive ? 'Activo' : 'Inactivo'}</span>`;
         tr.appendChild(statusTd);
 
-        // Acciones
-        const actionsTd = document.createElement('td');
-        actionsTd.className = 'cell-actions';
+        // Acciones (solo Administrador)
+        if (esAdmin) {
+          const actionsTd = document.createElement('td');
+          actionsTd.className = 'cell-actions';
 
-        if (tieneRol('Administrador')) {
           // Botón Roles (solo entidad usuario)
           if (!cfg.compositeKey && state.currentEntity === 'usuario') {
             const rolesBtn = document.createElement('button');
@@ -1164,9 +1185,9 @@
           deleteBtn.title = 'DELETE — Borrado lógico (activo = 0)';
           deleteBtn.addEventListener('click', () => logicalDelete(row));
           actionsTd.appendChild(deleteBtn);
-        }
 
-        tr.appendChild(actionsTd);
+          tr.appendChild(actionsTd);
+        }
         refs.tableBody.appendChild(tr);
       });
     }
@@ -1220,7 +1241,8 @@
       cfg.fields.forEach(field => {
         const input = document.getElementById(field.name);
         if (input && row[field.name] !== undefined && row[field.name] !== null) {
-          input.value = String(row[field.name]);
+          const val = String(row[field.name]);
+          input.value = field.type === 'date' ? val.slice(0, 10) : val;
         }
       });
 
@@ -1230,7 +1252,7 @@
         : 'Edita los campos y guarda con PUT completo.';
       refs.kpiMode.textContent = patchOnly ? 'Patch' : 'Editar';
       document.getElementById('deleteBtn').style.display = 'inline-flex';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      document.getElementById('entityEditorCard')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
     /* ══════════════════════════════════════════════════════════════
@@ -1351,6 +1373,7 @@
           throw new Error((data && (data.mensaje || data.title)) || text || `HTTP ${response.status}`);
         }
         setMessage(`Registro ${displayId} eliminado lógicamente con éxito.`, 'success');
+        delete parentCache[state.currentEntity];
         resetForm();
         fetchRows();
       } catch (err) {
@@ -1391,8 +1414,8 @@
           throw new Error(errorMsg);
         }
         setMessage(successMessage, 'success');
-        // Invalidar caché de rol si se modificó
-        if (state.currentEntity === 'rol') delete parentCache['rol'];
+        // Invalidar caché si la entidad modificada actúa como tabla padre
+        delete parentCache[state.currentEntity];
         resetForm();
         fetchRows();
       } catch (err) {
@@ -1564,6 +1587,9 @@
     document.getElementById('rolesModalClose')?.addEventListener('click', closeRolesModal);
     document.getElementById('rolesModal')?.addEventListener('click', e => {
       if (e.target.id === 'rolesModal') closeRolesModal();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeRolesModal();
     });
 
     /* ══════════════════════════════════════════════════════════════

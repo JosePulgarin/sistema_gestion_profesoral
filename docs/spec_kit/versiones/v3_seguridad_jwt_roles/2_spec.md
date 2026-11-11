@@ -58,7 +58,7 @@ Incorporación de las 3 tablas finales del script del curso:
 |---|---|:---:|:---:|:---:|
 | `/api/login` | `POST` | Permitido (200) | Permitido (200) | **Permitido (Público)** |
 | `/api/auth/perfil` | `GET` | Permitido (200) | Permitido (200) | 401 Unauthorized |
-| `/api/auth/logout` | `POST` | Permitido (200) | Permitido (200) | 401 Unauthorized |
+| `/api/logout` | `POST` | Permitido (200) | Permitido (200) | 401 Unauthorized |
 | **16 Tablas de Negocio (v1 + v2)** | `GET` (Listar / Detalle) | Permitido (200) | Permitido (200) | 401 Unauthorized |
 | **16 Tablas de Negocio (v1 + v2)** | `POST`, `PUT`, `PATCH`, `DELETE` | **Permitido** (201/200/204) | **403 Forbidden** | 401 Unauthorized |
 | `/api/usuario` y `/api/rol` | `GET` (Consultar) | Permitido (200) | **403 Forbidden** | 401 Unauthorized |
