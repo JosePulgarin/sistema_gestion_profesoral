@@ -1,11 +1,13 @@
 using ApiGestionProfesoral.Peticiones;
 using ApiGestionProfesoral.Servicios;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ApiGestionProfesoral.Controllers;
 
 [ApiController]
 [Route("api/intereses_futuros")]
+[Authorize(Roles = "Administrador,Consulta")]
 public class InteresesFuturosController : ControllerBase
 {
     private readonly IInteresesFuturosServicio _servicio;
@@ -29,6 +31,7 @@ public class InteresesFuturosController : ControllerBase
         return Ok(registro);
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpPost]
     public async Task<IActionResult> Crear([FromBody] InteresesFuturosCrear peticion)
     {
@@ -40,6 +43,7 @@ public class InteresesFuturosController : ControllerBase
             new { docente = peticion.Docente, termino_clave = peticion.TerminoClave });
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpDelete("{docente:int}/{terminoClave}")]
     public async Task<IActionResult> Eliminar(int docente, string terminoClave)
     {

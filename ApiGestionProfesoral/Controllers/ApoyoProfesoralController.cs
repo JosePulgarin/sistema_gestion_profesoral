@@ -1,11 +1,13 @@
 using ApiGestionProfesoral.Peticiones;
 using ApiGestionProfesoral.Servicios;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ApiGestionProfesoral.Controllers;
 
 [ApiController]
 [Route("api/apoyo_profesoral")]
+[Authorize(Roles = "Administrador,Consulta")]
 public class ApoyoProfesoralController : ControllerBase
 {
     private readonly IApoyoProfesoralServicio _servicio;
@@ -29,6 +31,7 @@ public class ApoyoProfesoralController : ControllerBase
         return Ok(apoyo);
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpPost]
     public async Task<IActionResult> Crear([FromBody] ApoyoProfesoralCrear peticion)
     {
@@ -40,6 +43,7 @@ public class ApoyoProfesoralController : ControllerBase
             new { estudios = peticion.Estudios });
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpPut("{estudios:int}")]
     public async Task<IActionResult> Reemplazar(
         int estudios,
@@ -49,6 +53,7 @@ public class ApoyoProfesoralController : ControllerBase
         return Ok();
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpPatch("{estudios:int}")]
     public async Task<IActionResult> Actualizar(
         int estudios,
@@ -58,6 +63,7 @@ public class ApoyoProfesoralController : ControllerBase
         return Ok();
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpDelete("{estudios:int}")]
     public async Task<IActionResult> Eliminar(int estudios)
     {

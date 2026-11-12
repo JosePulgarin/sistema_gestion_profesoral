@@ -1,7 +1,7 @@
 # Especificación Versión 3 (v3): Seguridad, JWT y Control de Acceso (RBAC)
 
 > **Módulo:** Gestión Profesoral  
-> **Estado:** En curso  
+> **Estado:** Cerrada  
 > **Metodología:** Spec-Driven Development (SDD)  
 > **Lead de Autenticación & JWT:** Jose Manuel Pulgarin (Integrante 1)  
 
@@ -58,7 +58,7 @@ Incorporación de las 3 tablas finales del script del curso:
 |---|---|:---:|:---:|:---:|
 | `/api/login` | `POST` | Permitido (200) | Permitido (200) | **Permitido (Público)** |
 | `/api/auth/perfil` | `GET` | Permitido (200) | Permitido (200) | 401 Unauthorized |
-| `/api/auth/logout` | `POST` | Permitido (200) | Permitido (200) | 401 Unauthorized |
+| `/api/logout` | `POST` | Permitido (200) | Permitido (200) | 401 Unauthorized |
 | **16 Tablas de Negocio (v1 + v2)** | `GET` (Listar / Detalle) | Permitido (200) | Permitido (200) | 401 Unauthorized |
 | **16 Tablas de Negocio (v1 + v2)** | `POST`, `PUT`, `PATCH`, `DELETE` | **Permitido** (201/200/204) | **403 Forbidden** | 401 Unauthorized |
 | `/api/usuario` y `/api/rol` | `GET` (Consultar) | Permitido (200) | **403 Forbidden** | 401 Unauthorized |
@@ -137,19 +137,19 @@ Siguiendo el principio de simplicidad y no anticipación de la Constitución:
 ## 6. Criterios de Aceptación Globales y Definición de Terminado (DoD)
 
 ### Para el Subsistema de Autenticación de Jose (DoD - PR 1):
-- [ ] Paquetes `Microsoft.AspNetCore.Authentication.JwtBearer` y `BCrypt.Net-Next` instalados e integrados.
-- [ ] Middleware JWT configurado en `Program.cs` leyendo variables de entorno.
-- [ ] Swagger UI configurado con definición de seguridad Bearer (botón Authorize funcional).
-- [ ] Script inicial `db/gestion_profesoral_v3.sql` con DDL de tablas `rol`, `usuario`, `rol_usuario` y usuarios iniciales (`admin` y `lector`) con hashes válidos de BCrypt.
-- [ ] `IServicioAuth` y `ServicioAuth` con validación de credenciales contra BD y generación de token firmado con claims (`sub`, `name`, `email`, `role`).
-- [ ] `AuthController` con `POST /api/login`, `GET /api/auth/perfil` y `POST /api/logout`.
-- [ ] Pantalla/modal de Login en `wwwroot/index.html` y `gestion-profesoral-crud.html`.
-- [ ] Guardado del token en `localStorage` e interceptor automático en peticiones `fetch`.
-- [ ] Botón de Logout funcional con purga de estado.
-- [ ] Pruebas con `curl` y Swagger validando 200 OK con credenciales correctas y 401 Unauthorized ante credenciales erróneas.
+- [x] Paquetes `Microsoft.AspNetCore.Authentication.JwtBearer` y `BCrypt.Net-Next` instalados e integrados.
+- [x] Middleware JWT configurado en `Program.cs` leyendo variables de entorno.
+- [x] Swagger UI configurado con definición de seguridad Bearer (botón Authorize funcional).
+- [x] Script inicial `db/gestion_profesoral_v3.sql` con DDL de tablas `rol`, `usuario`, `rol_usuario` y usuarios iniciales (`admin` y `lector`) con hashes válidos de BCrypt.
+- [x] `IServicioAuth` y `ServicioAuth` con validación de credenciales contra BD y generación de token firmado con claims (`sub`, `name`, `email`, `role`).
+- [x] `AuthController` con `POST /api/login`, `GET /api/auth/perfil` y `POST /api/logout`.
+- [x] Pantalla/modal de Login en `wwwroot/index.html` y `gestion-profesoral-crud.html`.
+- [x] Guardado del token en `localStorage` e interceptor automático en peticiones `fetch`.
+- [x] Botón de Logout funcional con purga de estado.
+- [x] Pruebas con `curl` y Swagger validando 200 OK con credenciales correctas y 401 Unauthorized ante credenciales erróneas.
 
 ### Para el Cierre Total de la Versión 3 (DoD - Tag v3):
-- [ ] CRUD administrativo de usuarios y roles 100% operativo y protegido para `Administrador`.
-- [ ] Matriz RBAC verificada: rol `Consulta` recibe 403 Forbidden en endpoints de escritura y módulo de usuarios.
-- [ ] Suite de regresión acumulativa (v1 + v2) ejecutada con éxito mediante token Bearer.
-- [ ] Tag formal `v3` sobre la rama `main` tras la integración de los 3 PRs.
+- [x] CRUD administrativo de usuarios y roles 100% operativo y protegido para `Administrador`.
+- [x] Matriz RBAC verificada: rol `Consulta` recibe 403 Forbidden en endpoints de escritura y módulo de usuarios.
+- [x] Suite de regresión acumulativa (v1 + v2) ejecutada con éxito mediante token Bearer.
+- [x] Tag formal `v3` sobre la rama `main` tras la integración de los 3 PRs.

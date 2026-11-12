@@ -1,11 +1,13 @@
 using ApiGestionProfesoral.Peticiones;
 using ApiGestionProfesoral.Servicios;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ApiGestionProfesoral.Controllers;
 
 [ApiController]
 [Route("api/linea_investigacion")]
+[Authorize(Roles = "Administrador,Consulta")]
 public class LineaInvestigacionController : ControllerBase
 {
     private readonly ILineaInvestigacionServicio _servicio;
@@ -32,6 +34,7 @@ public class LineaInvestigacionController : ControllerBase
         return Ok(linea);
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpPost]
     public async Task<IActionResult> Crear(
         [FromBody] LineaInvestigacionCrear peticion)
@@ -44,6 +47,7 @@ public class LineaInvestigacionController : ControllerBase
             new { id });
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Reemplazar(
         int id,
@@ -54,6 +58,7 @@ public class LineaInvestigacionController : ControllerBase
         return Ok();
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpPatch("{id:int}")]
     public async Task<IActionResult> Actualizar(
         int id,
@@ -64,6 +69,7 @@ public class LineaInvestigacionController : ControllerBase
         return Ok();
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Eliminar(int id)
     {

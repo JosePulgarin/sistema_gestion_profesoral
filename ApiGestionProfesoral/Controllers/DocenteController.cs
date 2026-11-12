@@ -1,11 +1,13 @@
 using ApiGestionProfesoral.Peticiones;
 using ApiGestionProfesoral.Servicios;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ApiGestionProfesoral.Controllers;
 
 [ApiController]
 [Route("api/docente")]
+[Authorize(Roles = "Administrador,Consulta")]
 public class DocenteController : ControllerBase
 {
     private readonly IDocenteServicio _servicio;
@@ -29,6 +31,7 @@ public class DocenteController : ControllerBase
         return Ok(docente);
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpPost]
     public async Task<IActionResult> Crear([FromBody] DocenteCrear peticion)
     {
@@ -40,6 +43,7 @@ public class DocenteController : ControllerBase
             new { cedula = peticion.Cedula });
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpPut("{cedula:int}")]
     public async Task<IActionResult> Reemplazar(
         int cedula,
@@ -49,6 +53,7 @@ public class DocenteController : ControllerBase
         return Ok();
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpPatch("{cedula:int}")]
     public async Task<IActionResult> Actualizar(
         int cedula,
@@ -58,6 +63,7 @@ public class DocenteController : ControllerBase
         return Ok();
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpDelete("{cedula:int}")]
     public async Task<IActionResult> Eliminar(int cedula)
     {

@@ -10,13 +10,15 @@
 1. **Base de Datos:** Contenedor Docker de SQL Server activo (`gestion-profesoral-sqlserver` en puerto `11467`).
 2. **Entorno .NET:** SDK de .NET instalado (versión 9 o 10).
 3. **Variables de Entorno (`.env`):**
-   ```dotenv
-   DB_CONNECTION_STRING=Server=localhost,11467;Database=gestion_profesoral;User Id=sa;Password=TuPasswordSegura!;TrustServerCertificate=True;
-   MSSQL_SA_PASSWORD=TuPasswordSegura!
+   ```dotenv   DB_CONNECTION_STRING=Server=localhost,11467;Database=gestion_profesoral;User Id=sa;Password=<mismo valor que MSSQL_SA_PASSWORD>;TrustServerCertificate=True;
+   MSSQL_SA_PASSWORD=<contraseña local de SQL Server>
    JWT_SECRET=clave_secreta_super_segura_de_mas_de_32_caracteres_itm_2026!
    JWT_ISSUER=ApiGestionProfesoral
    JWT_AUDIENCE=GestionProfesoralApp
    ```
+   Usa la misma contraseña local para `MSSQL_SA_PASSWORD` y en `DB_CONNECTION_STRING`.
+   Al iniciar por primera vez el contenedor, SQL Server utiliza `MSSQL_SA_PASSWORD`;
+   cambiar `.env` después no modifica la contraseña de un volumen ya inicializado.
 
 ---
 
@@ -24,8 +26,9 @@
 
 Ejecutar el script `db/gestion_profesoral_v3.sql` contra SQL Server para crear las tablas `rol`, `usuario`, `rol_usuario` y los usuarios semilla con contraseñas hasheadas en BCrypt:
 
-```bash
-/opt/mssql-tools18/bin/sqlcmd -S localhost,11467 -U sa -P 'TuPasswordSegura!' -C -d gestion_profesoral -i db/gestion_profesoral_v3.sql
+```powershell
+$saPassword = (Get-Content .env | Where-Object { $_ -match '^MSSQL_SA_PASSWORD=' } | Select-Object -First 1).Substring('MSSQL_SA_PASSWORD='.Length)
+sqlcmd -S localhost,11467 -U sa -P $saPassword -C -d gestion_profesoral -i db/gestion_profesoral_v3.sql
 ```
 
 ---
@@ -141,10 +144,27 @@ ENTIDADES=(
   "estudio_ac"
 )
 
-for entidad in "${ENTIDADES[@]}"; do
-  CODIGO=$(curl -s -o /dev/null -w "%{http_code}" -X GET "http://localhost:5156/api/$entidad" \
-    -H "Authorization: Bearer $ADMIN_TOKEN")
-  echo "Regresión /api/$entidad -> Código HTTP: $CODIGO"
-done
 ```
-*Todas las entidades deben responder estrictamente con `200 OK`.*
+La suite debe fallar si alguna entidad no responde `200 OK`:
+
+```bash
+set -e
+FALLOS=0
+
+for entidad in "${ENTIDADES[@]}"; do
+  CODIGO=$(curl -s -o /dev/null -w "%{http_code}" \
+    "http://localhost:5156/api/$entidad" \
+    -H "Authorization: Bearer $ADMIN_TOKEN")
+  echo "/api/$entidad -> $CODIGO"
+  if [ "$CODIGO" != "200" ]; then
+    FALLOS=$((FALLOS + 1))
+  fi
+done
+
+if [ "$FALLOS" -ne 0 ]; then
+  echo "Regresión fallida: $FALLOS de ${#ENTIDADES[@]} endpoints."
+  exit 1
+fi
+
+echo "Regresión correcta: ${#ENTIDADES[@]} endpoints respondieron 200."
+```

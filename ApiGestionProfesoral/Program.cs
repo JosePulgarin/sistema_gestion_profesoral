@@ -23,9 +23,21 @@ if (string.IsNullOrWhiteSpace(cadenaConexion))
         "Falta la variable de entorno DB_CONNECTION_STRING en .env");
 }
 
-var jwtSecret = Environment.GetEnvironmentVariable("JWT_SECRET") ?? "clave_secreta_super_segura_de_mas_de_32_caracteres_itm_2026!";
-var jwtIssuer = Environment.GetEnvironmentVariable("JWT_ISSUER") ?? "ApiGestionProfesoral";
-var jwtAudience = Environment.GetEnvironmentVariable("JWT_AUDIENCE") ?? "GestionProfesoralApp";
+var jwtSecret = Environment.GetEnvironmentVariable("JWT_SECRET");
+var jwtIssuer = Environment.GetEnvironmentVariable("JWT_ISSUER");
+var jwtAudience = Environment.GetEnvironmentVariable("JWT_AUDIENCE");
+
+if (string.IsNullOrWhiteSpace(jwtSecret) || jwtSecret.Length < 32)
+{
+    throw new InvalidOperationException(
+        "JWT_SECRET es obligatoria y debe contener al menos 32 caracteres.");
+}
+
+if (string.IsNullOrWhiteSpace(jwtIssuer) || string.IsNullOrWhiteSpace(jwtAudience))
+{
+    throw new InvalidOperationException(
+        "Faltan las variables de entorno JWT_ISSUER o JWT_AUDIENCE.");
+}
 
 builder.Services.AddCors(opciones =>
 {

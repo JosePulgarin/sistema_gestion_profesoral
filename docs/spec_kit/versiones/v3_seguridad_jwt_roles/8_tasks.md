@@ -20,62 +20,63 @@
 ---
 
 ## Fase 1 — Infraestructura y Base de Datos Inicial
-- [ ] Crear el script `db/gestion_profesoral_v3.sql` con la creación de `rol`, `usuario`, `rol_usuario` y columna `activo`.
-- [ ] Incorporar en el script las semillas iniciales con hashes BCrypt para `admin` (Administrador) y `lector` (Consulta).
-- [ ] Aplicar el script en el contenedor Docker de SQL Server y verificar la existencia de las 19 tablas operativas.
+- [x] Crear el script `db/gestion_profesoral_v3.sql` con la creación de `rol`, `usuario`, `rol_usuario` y columna `activo`.
+- [x] Incorporar en el script las semillas iniciales con hashes BCrypt para `admin` (Administrador) y `lector` (Consulta).
+- [x] Aplicar el script en el contenedor Docker de SQL Server y verificar la existencia de las 19 tablas operativas.
 
 ---
 
 ## Fase 2 — Bloque de Jose (Integrante 1): Núcleo de Autenticación & JWT (PR 1)
-- [ ] Instalar paquetes NuGet: `Microsoft.AspNetCore.Authentication.JwtBearer` y `BCrypt.Net-Next`.
-- [ ] Actualizar `.env.example` con variables `JWT_SECRET`, `JWT_ISSUER`, `JWT_AUDIENCE`.
-- [ ] Configurar autenticación y autorización en `Program.cs` (`AddAuthentication`, `AddJwtBearer`, `AddAuthorization`).
-- [ ] Configurar Swagger UI en `Program.cs` para admitir autenticación `Bearer` (botón Authorize).
-- [ ] Activar middlewares `app.UseAuthentication()` y `app.UseAuthorization()`.
-- [ ] Crear DTOs de autenticación (`LoginPeticion`, `LoginRespuesta`).
-- [ ] Implementar `IServicioAuth` y `ServicioAuth`:
+- [x] Instalar paquetes NuGet: `Microsoft.AspNetCore.Authentication.JwtBearer` y `BCrypt.Net-Next`.
+- [x] Actualizar `.env.example` con variables `JWT_SECRET`, `JWT_ISSUER`, `JWT_AUDIENCE`.
+- [x] Configurar autenticación y autorización en `Program.cs` (`AddAuthentication`, `AddJwtBearer`, `AddAuthorization`).
+- [x] Configurar Swagger UI en `Program.cs` para admitir autenticación `Bearer` (botón Authorize).
+- [x] Activar middlewares `app.UseAuthentication()` y `app.UseAuthorization()`.
+- [x] Crear DTOs de autenticación (`LoginPeticion`, `LoginRespuesta`).
+- [x] Implementar `IServicioAuth` y `ServicioAuth`:
   - Validación de existencia de usuario activo en SQL Server.
   - Verificación de contraseña mediante `BCrypt.Verify`.
   - Generación de token JWT firmado (HMAC-SHA256) con claims `sub`, `name`, `email` y `role`.
-- [ ] Crear `AuthController` con rutas:
+- [x] Crear `AuthController` con rutas:
   - `POST /api/login` (público).
   - `GET /api/auth/perfil` (autenticado).
   - `POST /api/logout` (autenticado).
-- [ ] **Frontend (Jose):**
+- [x] **Frontend (Jose):**
   - Diseñar modal/pantalla de Login en `wwwroot/index.html` y sincronizar en `gestion-profesoral-crud.html`.
   - Almacenar token en `localStorage`.
   - Implementar interceptor HTTP en las llamadas `fetch` para enviar `Authorization: Bearer <token>`.
   - Añadir botón de "Cerrar Sesión" (Logout) con purga de estado.
-- [ ] Ejecutar smoke test de login y verificar compilación limpia (`dotnet build`).
-- [ ] Abrir Pull Request hacia `main` (PR 1: Núcleo de Auth).
+- [x] Ejecutar smoke test de login y verificar compilación limpia (`dotnet build`).
+- [x] Abrir Pull Request hacia `main` (PR 1: Núcleo de Auth).
 
 ---
 
 ## Fase 3 — Bloque de Integrante 2: Módulo Administrativo de Usuarios y Roles (PR 2)
-- [ ] Implementar modelos de entidad `Usuario`, `Rol`, `RolUsuario`.
-- [ ] Crear DTOs de creación y actualización para usuarios y roles.
-- [ ] Implementar `IRepositorioUsuario` / `RepositorioUsuarioSqlServer` e `IRepositorioRol` / `RepositorioRolSqlServer`.
-- [ ] Implementar `IServicioUsuario` / `ServicioUsuario` asegurando el hasheo de contraseñas con `BCrypt.HashPassword` al crear usuarios.
-- [ ] Crear `UsuarioController` y `RolController` protegidos con `[Authorize(Roles = "Administrador")]`.
-- [ ] Implementar endpoints de asignación y remoción de roles (`POST/DELETE /api/usuario/{id}/roles/{rolId}`).
-- [ ] **Frontend (Integrante 2):**
+- [x] Implementar modelos de entidad `Usuario`, `Rol`, `RolUsuario`.
+- [x] Crear DTOs de creación y actualización para usuarios y roles.
+- [x] Implementar `IRepositorioUsuario` / `RepositorioUsuarioSqlServer` e `IRepositorioRol` / `RepositorioRolSqlServer` con SQL parametrizado mediante ADO.NET.
+- [x] Implementar `IServicioUsuario` / `ServicioUsuario` asegurando el hasheo de contraseñas con `BCrypt.HashPassword` al crear usuarios.
+- [x] Crear `UsuarioController` y `RolController` protegidos con `[Authorize(Roles = "Administrador")]`.
+- [x] Implementar endpoints de asignación y remoción de roles (`POST/DELETE /api/usuario/{id}/roles/{rolId}`).
+- [x] **Frontend (Integrante 2):**
   - Construir pantallas de administración de usuarios (listado, creación, edición, asignación de roles).
-- [ ] Abrir Pull Request hacia `main` (PR 2: Módulo Administrativo).
+- [x] Verificar el CRUD y las restricciones por rol con SQL Server y pruebas HTTP.
+- [x] Abrir Pull Request hacia `main` (PR 2: Módulo Administrativo).
 
 ---
 
 ## Fase 4 — Bloque de Integrante 3: RBAC 16 Tablas, Menú Dinámico y Regresión (PR 3)
-- [ ] Proteger los 16 controladores de negocio con `[Authorize]`.
-- [ ] Configurar restricción en operaciones de escritura (`POST`, `PUT`, `PATCH`, `DELETE`) para responder estrictamente **`403 Forbidden`** al rol `Consulta`.
-- [ ] **Frontend (Integrante 3):**
+- [x] Proteger los 16 controladores de negocio con `[Authorize]`.
+- [x] Configurar restricción en operaciones de escritura (`POST`, `PUT`, `PATCH`, `DELETE`) para responder estrictamente **`403 Forbidden`** al rol `Consulta`.
+- [x] **Frontend (Integrante 3):**
   - Adaptar menú de navegación para ocultar módulo de usuarios a usuarios con rol `Consulta`.
   - Ocultar o deshabilitar botones de crear, editar y eliminar para el rol `Consulta`.
   - Manejo amigable de alertas ante errores `401` y `403`.
-- [ ] Ejecutar la suite completa de no regresión sobre las 16 tablas originales.
-- [ ] Abrir Pull Request hacia `main` (PR 3: RBAC y Regresión).
+- [x] Ejecutar la suite completa de no regresión sobre las 16 tablas originales.
+- [x] Abrir Pull Request hacia `main` (PR 3: RBAC y Regresión).
 
 ---
 
 ## Fase 5 — Cierre y Tag v3 en Git
-- [ ] Revisión final en `main` integrando los 3 PRs.
-- [ ] Generación del tag formal: `git tag v3`.
+- [x] Revisión final en `main` integrando los 3 PRs.
+- [x] Generación del tag formal: `git tag v3`.

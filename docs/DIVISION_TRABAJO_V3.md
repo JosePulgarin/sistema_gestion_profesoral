@@ -25,7 +25,7 @@ Para garantizar el éxito del equipo y asegurar que **todos obtengan la máxima 
 | Integrante | Rol en la v3 | Responsabilidad Backend (.NET 9 / SDK .NET 10) | Responsabilidad Frontend (SPA en `wwwroot/`) | Aporte al Spec Kit (`docs/spec_kit/`) | Criterio de "Terminado" (DoD) |
 |---|---|---|---|---|---|
 | **Integrante 1 (Jose)** | **Lead de Autenticación Core & JWT** | • Configuración de JwtBearer y variables de entorno en `Program.cs`.<br>• Configuración de Swagger UI con soporte `Bearer` (botón Authorize).<br>• Script inicial `db/gestion_profesoral_v3.sql` con 3 tablas y semillas con hash BCrypt.<br>• Servicio de emisión/validación de tokens (`IServicioAuth`).<br>• Servicio de hashing seguro (`BCrypt.Net-Next`).<br>• `AuthController` (`POST /api/login`, `GET /api/auth/perfil`, `POST /api/logout`). | • Pantalla/Modal de Login con validaciones en `index.html` y `gestion-profesoral-crud.html`.<br>• Almacenamiento seguro del token JWT en el cliente (`localStorage`).<br>• Interceptor/Cabecera HTTP global `Authorization: Bearer <token>` en todas las peticiones `fetch`.<br>• Botón y lógica de Logout (cierre de sesión). | • `2_spec.md` (Historias de usuario y criterios de aceptación de login/auth).<br>• `6_contracts.md` (Contratos de `/api/login` y respuestas 200, 401).<br>• `0_mapa_versiones.md` (Actualización de estados). | Login funcional de punta a punta. Swagger y Frontend autentican con JWT. El cliente almacena y envía el token Bearer automáticamente. |
-| **Integrante 2** | **Lead de Gestión de Usuarios y Roles** | • Script de semillas BD con roles (`Administrador`, `Consulta`) y usuario admin hasheado.<br>• Repositorios y Servicios con Dapper para `Usuario` y `Rol`.<br>• `UsuarioController` y `RolController` con CRUD completo.<br>• Asignación de roles (`rol_usuario`).<br>• Restricción estricta `[Authorize(Roles = "Administrador")]`. | • Vistas del módulo administrativo (CRUD de usuarios).<br>• Formulario para crear/editar usuarios y cambiar contraseña.<br>• Selector para asignar rol (`Administrador` / `Consulta`).<br>• Tabla listado de usuarios con badges de estado y roles. | • `3_plan.md` (Inventario de archivos creados y modificados).<br>• `5_data_model.md` (Especificación técnica de `rol`, `usuario` y `rol_usuario`). | Módulo administrativo de usuarios y roles 100% operativo en API y Front. Solo accesible por el rol `Administrador`. |
+| **Integrante 2** | **Lead de Gestión de Usuarios y Roles** | • Semillas en el script compartido `db/gestion_profesoral_v3.sql` con roles (`Administrador`, `Consulta`) y usuarios con hash BCrypt.<br>• Repositorios y servicios con SQL parametrizado mediante `Microsoft.Data.SqlClient` (ADO.NET) para `Usuario` y `Rol`.<br>• `UsuarioController` y `RolController` con CRUD completo.<br>• Asignación de roles (`rol_usuario`).<br>• Restricción estricta `[Authorize(Roles = "Administrador")]`. | • Vistas del módulo administrativo (CRUD de usuarios).<br>• Formulario para crear/editar usuarios y cambiar contraseña.<br>• Selector para asignar rol (`Administrador` / `Consulta`).<br>• Tabla listado de usuarios con badges de estado y roles. | • `3_plan.md` (Inventario de archivos creados y modificados).<br>• `5_data_model.md` (Especificación técnica de `rol`, `usuario` y `rol_usuario`). | Módulo administrativo de usuarios y roles 100% operativo en API y Front. Solo accesible por el rol `Administrador`. |
 | **Integrante 3** | **Lead de RBAC, Menú Dinámico y Regresión** | • Proteger las 16 tablas del módulo profesoral (v1 y v2) con `[Authorize]`.<br>• Configurar políticas RBAC: `GET` permitido a `Administrador` y `Consulta`; escritura (`POST/PUT/PATCH/DELETE`) solo para administradores.<br>• Garantizar respuesta **`403 Forbidden`** ante escrituras no autorizadas. | • Menú de navegación dinámico según roles del token.<br>• Ocultar módulo de usuarios a usuarios con rol `Consulta`.<br>• Ocultar botones de crear/editar/eliminar para usuarios `Consulta`.<br>• Manejo visual amigable de errores `401 Unauthorized` y `403 Forbidden`. | • `4_research.md` (Decisiones técnicas de seguridad y RBAC).<br>• `7_quickstart.md` (Smoke test con comandos `curl`).<br>• `8_tasks.md` (Fases de ejecución).<br>• `9_checklist.md` (Control de calidad). | Las 16 tablas protegidas. Un usuario `Consulta` navega y lee pero no puede modificar (recibe 403). Regresión v1 y v2 en verde. |
 
 ---
@@ -73,11 +73,11 @@ Para garantizar el éxito del equipo y asegurar que **todos obtengan la máxima 
 #### Tareas Base de Datos & Backend:
 1. **Base de Datos:**
    * Verificar en SQL Server la creación de las tablas `rol`, `usuario` y `rol_usuario` según el script oficial.
-   * Crear un script semilla (`seeds_v3.sql`) con los roles `Administrador` y `Consulta`, y un usuario administrador inicial con contraseña ya hasheada con BCrypt.
+   * Mantener las semillas de los roles `Administrador` y `Consulta` y de los usuarios iniciales dentro del script oficial `db/gestion_profesoral_v3.sql`, evitando duplicar las inserciones en un segundo script.
 2. **Capa de Datos y Negocio:**
    * Crear modelos y DTOs de peticiones: `UsuarioCrear`, `UsuarioActualizar`, `UsuarioRespuesta`, `RolCrear`, etc.
    * En `UsuarioCrear`, asegurar que la contraseña se hashee con `BCrypt.HashPassword` antes de guardarla en la base de datos (nunca texto claro).
-   * Implementar interfaces, repositorios con Dapper y servicios para:
+   * Implementar interfaces, repositorios con SQL parametrizado mediante `Microsoft.Data.SqlClient` (ADO.NET) y servicios para:
      * `IRepositorioUsuario` / `RepositorioUsuarioSqlServer`
      * `IRepositorioRol` / `RepositorioRolSqlServer`
 3. **Controladores:**
@@ -161,7 +161,7 @@ sequenceDiagram
 
 ### Reglas para no bloquearse durante el desarrollo:
 * **Base Común:** El script DDL `db/gestion_profesoral_v3.sql` provee las 3 tablas y usuarios semilla iniciales con BCrypt, permitiendo que el login de Jose funcione de inmediato contra la base de datos sin depender de que el Integrante 2 termine su CRUD.
-* **El Integrante 2** toma como base ese mismo esquema de base de datos para construir los modelos, DTOs, repositorios Dapper y controladores (`UsuarioController`, `RolController`) con protección `[Authorize(Roles = "Administrador")]`.
+* **El Integrante 2** toma como base ese mismo esquema de base de datos para construir los modelos, DTOs, repositorios con SQL parametrizado mediante `Microsoft.Data.SqlClient` (ADO.NET) y controladores (`UsuarioController`, `RolController`) con protección `[Authorize(Roles = "Administrador")]`.
 * **El Integrante 3** puede preparar la lógica de protección de rutas de las 16 tablas y las pruebas de `curl` utilizando el contrato de token definido en `GUIA_V3.md`.
 * Una vez que **Jose (Integrante 1)** termine el PR 1 de autenticación, los demás hacen `git pull origin main` hacia sus ramas para tener los tokens reales listos y la seguridad activa en el pipeline.
 
@@ -177,7 +177,7 @@ Durante la sustentación con el profesor **Carlos Arturo Castro (`ccastro2050`)*
   * Demuestra en el Frontend cómo se almacena el token y cómo viaja en el encabezado `Authorization: Bearer`.
 * **Qué defiende el Integrante 2:**
   * Abre la base de datos SQL Server y demuestra que las contraseñas en la tabla `usuario` están hasheadas (nunca texto plano).
-  * Muestra el repositorio Dapper de usuarios y roles y la asignación en `rol_usuario`.
+  * Muestra los repositorios de usuarios y roles con consultas SQL parametrizadas y la asignación en `rol_usuario`.
   * Demuestra en Swagger y en Frontend que un usuario sin rol `Administrador` recibe `403 Forbidden` si intenta invocar cualquier endpoint de usuarios o roles.
 * **Qué defiende el Integrante 3:**
   * Demuestra la matriz RBAC: inicia sesión con el usuario `Consulta` y muestra que puede listar docentes (200 OK), pero al intentar crear o editar uno, la API responde inmediatamente `403 Forbidden`.

@@ -1,11 +1,13 @@
 using ApiGestionProfesoral.Peticiones;
 using ApiGestionProfesoral.Servicios;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ApiGestionProfesoral.Controllers;
 
 [ApiController]
 [Route("api/termino_clave")]
+[Authorize(Roles = "Administrador,Consulta")]
 public class TerminoClaveController : ControllerBase
 {
     private readonly ITerminoClaveServicio _servicio;
@@ -34,6 +36,7 @@ public class TerminoClaveController : ControllerBase
         return Ok(terminoClave);
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpPost]
     public async Task<IActionResult> Crear(
         [FromBody] TerminoClaveCrear peticion)
@@ -46,6 +49,7 @@ public class TerminoClaveController : ControllerBase
             new { termino = peticion.Termino });
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpPut("{termino}")]
     public async Task<IActionResult> Reemplazar(
         string termino,
@@ -56,6 +60,7 @@ public class TerminoClaveController : ControllerBase
         return Ok();
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpPatch("{termino}")]
     public async Task<IActionResult> Actualizar(
         string termino,
@@ -66,6 +71,7 @@ public class TerminoClaveController : ControllerBase
         return Ok();
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpDelete("{termino}")]
     public async Task<IActionResult> Eliminar(string termino)
     {
