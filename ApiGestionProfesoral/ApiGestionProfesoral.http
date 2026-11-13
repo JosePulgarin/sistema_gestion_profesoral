@@ -1,15 +1,72 @@
 @ApiGestionProfesoral_HostAddress = http://localhost:5156
 
 # =============================================================================
-# Kit de pruebas V1 y V2 - Módulo Gestión Profesoral (16 Entidades)
-# Cobertura completa: 5 catálogos V1 + 11 tablas con FK V2 segun 6_contracts.md
+# Kit de pruebas V1, V2 y V3 - Módulo Gestión Profesoral (19 Entidades)
+# Cobertura completa: 5 catálogos V1 + 11 tablas con FK V2 + 3 tablas V3 (Auth & RBAC)
 # Ejecutar con la API corriendo: dotnet run --launch-profile http
 # =============================================================================
 
 # Diagnóstico ----------------------------------------------------------------
 GET {{ApiGestionProfesoral_HostAddress}}/api
 Accept: application/json
-# Esperado: 200 {"mensaje","version":"v2","frontend","contratos"}
+# Esperado: 200 {"mensaje","version":"v3","frontend","contratos"}
+
+###
+
+# =============================================================================
+# 0. AUTENTICACIÓN Y SEGURIDAD JWT (V3)
+# =============================================================================
+
+# @name loginAdmin
+# 1. Login exitoso como Administrador -> 200 OK con token JWT
+POST {{ApiGestionProfesoral_HostAddress}}/api/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "PasswordSegura123!"
+}
+
+###
+
+@tokenAdmin = {{loginAdmin.response.body.token}}
+
+# @name loginConsulta
+# 2. Login exitoso como Usuario Consulta -> 200 OK con token JWT
+POST {{ApiGestionProfesoral_HostAddress}}/api/login
+Content-Type: application/json
+
+{
+  "username": "lector",
+  "password": "PasswordSegura123!"
+}
+
+###
+
+@tokenConsulta = {{loginConsulta.response.body.token}}
+
+# 3. Login con credenciales incorrectas -> 401 Unauthorized
+POST {{ApiGestionProfesoral_HostAddress}}/api/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "PasswordErronea!"
+}
+
+###
+
+# 4. Obtener perfil autenticado -> 200 OK con roles
+GET {{ApiGestionProfesoral_HostAddress}}/api/auth/perfil
+Authorization: Bearer {{tokenAdmin}}
+Accept: application/json
+
+###
+
+# 5. Cierre de sesión -> 200 OK
+POST {{ApiGestionProfesoral_HostAddress}}/api/logout
+Authorization: Bearer {{tokenAdmin}}
+Accept: application/json
 
 ###
 
@@ -847,6 +904,7 @@ Accept: application/json
 
 # Intento de crear estudio para docente inexistente -> Esperado: 400 Bad Request
 POST {{ApiGestionProfesoral_HostAddress}}/api/estudios_realizados
+Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
 {
@@ -862,5 +920,123 @@ Content-Type: application/json
   "perfil_egresado": "Test FK",
   "pais": "Colombia"
 }
+
+###
+
+# =============================================================================
+# 18. usuario (V3 - Exclusivo Administrador)
+# =============================================================================
+
+# GET lista de usuarios -> 200 OK
+GET {{ApiGestionProfesoral_HostAddress}}/api/usuario
+Authorization: Bearer {{tokenAdmin}}
+Accept: application/json
+
+###
+
+# GET usuario por ID -> 200 OK o 404
+GET {{ApiGestionProfesoral_HostAddress}}/api/usuario/1
+Authorization: Bearer {{tokenAdmin}}
+Accept: application/json
+
+###
+
+# POST nuevo usuario -> 201 Created (password se hashea con BCrypt en servidor)
+POST {{ApiGestionProfesoral_HostAddress}}/api/usuario
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "username": "docente_demo",
+  "password": "PasswordDocente2026!",
+  "email": "docente_demo@itm.edu.co",
+  "nombre_completo": "Profesor Demo",
+  "rol_id": 2
+}
+
+###
+
+# GET roles del usuario -> 200 OK
+GET {{ApiGestionProfesoral_HostAddress}}/api/usuario/1/roles
+Authorization: Bearer {{tokenAdmin}}
+Accept: application/json
+
+###
+
+# POST asignar rol a usuario -> 201 Created
+POST {{ApiGestionProfesoral_HostAddress}}/api/usuario/2/roles/1
+Authorization: Bearer {{tokenAdmin}}
+
+###
+
+# DELETE remover rol de usuario -> 204 No Content
+DELETE {{ApiGestionProfesoral_HostAddress}}/api/usuario/2/roles/1
+Authorization: Bearer {{tokenAdmin}}
+
+###
+
+# =============================================================================
+# 19. rol (V3 - Exclusivo Administrador)
+# =============================================================================
+
+# GET lista de roles -> 200 OK
+GET {{ApiGestionProfesoral_HostAddress}}/api/rol
+Authorization: Bearer {{tokenAdmin}}
+Accept: application/json
+
+###
+
+# GET rol por ID -> 200 OK o 404
+GET {{ApiGestionProfesoral_HostAddress}}/api/rol/1
+Authorization: Bearer {{tokenAdmin}}
+Accept: application/json
+
+###
+
+# POST nuevo rol -> 201 Created
+POST {{ApiGestionProfesoral_HostAddress}}/api/rol
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "nombre": "Coordinador",
+  "descripcion": "Coordinador de área académica"
+}
+
+###
+
+# =============================================================================
+# 20. CONTROL DE ACCESO BASADO EN ROLES (RBAC V3 - Pruebas 401 y 403)
+# =============================================================================
+
+# 1. Petición anónima (sin token) a recurso protegido -> Esperado: 401 Unauthorized
+GET {{ApiGestionProfesoral_HostAddress}}/api/docente
+Accept: application/json
+
+###
+
+# 2. Usuario Consulta lee entidad de negocio -> Esperado: 200 OK
+GET {{ApiGestionProfesoral_HostAddress}}/api/docente
+Authorization: Bearer {{tokenConsulta}}
+Accept: application/json
+
+###
+
+# 3. Usuario Consulta intenta escribir en entidad de negocio -> Esperado: 403 Forbidden
+POST {{ApiGestionProfesoral_HostAddress}}/api/docente
+Authorization: Bearer {{tokenConsulta}}
+Content-Type: application/json
+
+{
+  "cedula": 888888,
+  "nombres": "Intento No Autorizado"
+}
+
+###
+
+# 4. Usuario Consulta intenta acceder al módulo de usuarios -> Esperado: 403 Forbidden
+GET {{ApiGestionProfesoral_HostAddress}}/api/usuario
+Authorization: Bearer {{tokenConsulta}}
+Accept: application/json
 
 ###

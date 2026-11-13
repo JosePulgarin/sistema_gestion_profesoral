@@ -1,11 +1,16 @@
-# Equipo API — Módulo Gestión Profesoral (v1)
+# Equipo API — Módulo Gestión Profesoral (v3)
 
-API REST del módulo **Gestión Profesoral** construida con ASP.NET Core (`.NET 10`)
-y **ADO.NET puro** (sin ORM). Expone un CRUD completo de 5 tablas con borrado
-lógico, respuestas HTTP estándar y serialización `snake_case`.
+API REST del módulo **Gestión Profesoral** construida con ASP.NET Core (`.NET 9` / SDK `.NET 10`)
+y **ADO.NET puro** (`Microsoft.Data.SqlClient`, sin ORM). Expone **19 tablas operativas**
+(16 tablas de dominio profesoral + 3 tablas de seguridad y usuarios), gobernadas mediante:
+- **Autenticación (AuthN):** Tokens JWT firmados con clave secreta (`HMAC-SHA256`).
+- **Control de Acceso Basado en Roles (RBAC / AuthZ):** Roles `Administrador` (control total y gestión de usuarios) y `Consulta` (lectura exclusiva de entidades de negocio, escrituras denegadas con `403 Forbidden`).
+- **Almacenamiento Seguro:** Contraseñas hasheadas con salt mediante `BCrypt.Net-Next` (coste 11). Cero texto plano.
+- **Frontend SPA:** Interfaz web Vanilla HTML/CSS/JS (`wwwroot/index.html`) con Login, almacenamiento de token, menú reactivo según roles y manejo de 401/403.
+- **Swagger UI:** Documentación interactiva con soporte Bearer token (`Authorize`).
 
-> Estado: **v1 cerrada y verificada** (build 0 errores, suite de pruebas 37/37).
-> Integración final vía PR a `main` según `docs/liberacion_v1.md`.
+> Estado: **v3 cerrada y verificada** (19 entidades operativas, suite de regresión v1 + v2 al 100%, 0 errores de build).
+> Tag formal en Git: `v3`.
 
 ---
 
@@ -14,30 +19,31 @@ lógico, respuestas HTTP estándar y serialización `snake_case`.
 - [Stack](#stack)
 - [Estructura del repositorio](#estructura-del-repositorio)
 - [Requisitos previos](#requisitos-previos)
-- [Configuración (.env)](#configuracion-env)
+- [Configuración (.env)](#configuración-env)
 - [Levantar la base de datos](#levantar-la-base-de-datos)
-- [Cargar la semilla](#cargar-la-semilla)
 - [Ejecutar la API](#ejecutar-la-api)
+- [Autenticación y Roles (RBAC)](#autenticación-y-roles-rbac)
 - [Endpoints](#endpoints)
 - [Contrato HTTP](#contrato-http)
 - [Arquitectura](#arquitectura)
-- [Decisiones de diseño](#decisiones-de-diseño)
 - [Pruebas](#pruebas)
 - [Documentación](#documentación)
-- [Cierre y liberación](#cierre-y-liberación)
 
 ---
 
 ## Stack
 
-| Herramienta | Versión | Uso |
+| Herramienta / Paquete | Versión | Uso |
 |---|---|---|
-| ASP.NET Core Web API | net10.0 | Framework de la API |
-| ADO.NET (`Microsoft.Data.SqlClient`) | 7.0.2 | Acceso a datos (SQL parametrizado, sin ORM) |
-| `DotNetEnv` | 3.2.0 | Carga de `.env` (cadena de conexión) |
-| `Microsoft.AspNetCore.OpenApi` | 10.0.11 | Documentación OpenAPI (desarrollo) |
-| SQL Server | 2022 (Docker) o LocalDB | Motor de base de datos |
+| ASP.NET Core Web API | net9.0 (SDK net10.0) | Framework de la API REST |
+| ADO.NET (`Microsoft.Data.SqlClient`) | 6.1.4 | Acceso a datos (SQL parametrizado, sin ORM) |
+| `Microsoft.AspNetCore.Authentication.JwtBearer` | 9.0.11 | Autenticación y validación de tokens JWT |
+| `BCrypt.Net-Next` | 4.0.3 | Hashing criptográfico irreversible de contraseñas (coste 11) |
+| `DotNetEnv` | 3.1.1 | Carga de variables de entorno (.env) |
+| `Swashbuckle.AspNetCore` | 7.2.0 | Swagger UI con soporte Bearer Token |
+| SQL Server | 2022 (Docker) | Motor de base de datos relacional (puerto 11467) |
 | System.Text.Json | — | Serialización con `JsonNamingPolicy.SnakeCaseLower` |
+| Frontend SPA | Vanilla HTML/CSS/JS | Interfaz gráfica servida desde `wwwroot/` |
 
 ---
 
@@ -101,81 +107,65 @@ DB_CONNECTION_STRING=Server=localhost,11467;Database=gestion_profesoral;User Id=
 
 # Contraseña del usuario sa para el contenedor docker-compose
 MSSQL_SA_PASSWORD=TU_CONTRASENA_AQUI
+
+# Configuración de Seguridad y Tokens JWT (V3)
+JWT_SECRET=clave_secreta_super_segura_de_mas_de_32_caracteres_itm_2026!
+JWT_ISSUER=ApiGestionProfesoral
+JWT_AUDIENCE=GestionProfesoralApp
 ```
 
-Para LocalDB (desarrollo local sin Docker):
-
-```dotenv
-DB_CONNECTION_STRING=Server=(localdb)\MSSQLLocalDB;Database=gestion_profesoral;Integrated Security=true;TrustServerCertificate=True;
-```
-
-> ⚠️ `.env` está en `.gitignore`: **nunca se versiona**. `docker-compose.yml`
-> lee `MSSQL_SA_PASSWORD` de `.env`; si falta, el contenedor no arranca.
+> ⚠️ `.env` está en `.gitignore`: **nunca se versiona**. `Program.cs` valida que existan estas variables al arrancar; si falta alguna, arroja una excepción explicativa inmediata.
 
 ---
 
 ## Levantar la base de datos
 
-### Opción A: SQL Server en Docker
+### 1. Iniciar SQL Server en Docker
 
 ```bash
 docker compose up -d
 ```
 
-### Opción B: LocalDB (Windows)
+### 2. Aplicar los scripts de migración (19 tablas)
 
-```powershell
-SqlLocalDB.exe start MSSQLLocalDB
-```
-
-### Crear las 5 tablas
-
-Ejecute el script de esquema dentro de la BD `gestion_profesoral`:
+Para inicializar la base de datos completa con las 19 tablas y usuarios semilla:
 
 ```bash
-# La DB se crea sola si no existe; el script crea las 5 tablas
-# (area_conocimiento, termino_clave, linea_investigacion, programa, red)
+# 1. Esquema base V1 (5 tablas iniciales)
+docker exec -i gestion-profesoral-sqlserver /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "TU_CONTRASENA" -C -i /db/gestion_profesoral_v1.sql
+
+# 2. Esquema relacional V2 (11 tablas con FK)
+docker exec -i gestion-profesoral-sqlserver /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "TU_CONTRASENA" -C -i /db/gestion_profesoral_v2.sql
+
+# 3. Módulo de Seguridad V3 (tablas rol, usuario, rol_usuario y semillas hasheadas)
+docker exec -i gestion-profesoral-sqlserver /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "TU_CONTRASENA" -C -i /db/gestion_profesoral_v3.sql
 ```
 
-El script `db/gestion_profesoral_v1.sql` se puede ejecutar desde SQL Server
-Management Studio o desde la propia conexión (por ejemplo, con `sqlcmd` o el
-equivalente de su herramienta).
-
----
-
-## Cargar la semilla
-
-La semilla **no está incluida en el script SQL** (decisión documentada). Contiene
-los datos oficiales del Excel `Base de Datos v6.xlsx` del proyecto:
-
-- `area_conocimiento`: **218 registros** (por ejemplo `1A01` Matemáticas).
-- `programa`: **191 registros** (por ejemplo `10101` Administración de Empresas).
-
-Para reproducir la BD con datos, la semilla se carga manualmente (INSERTs
-generados a partir del Excel oficial). El resto de tablas nacen vacías.
+Las semillas iniciales crean dos usuarios con contraseña `PasswordSegura123!` (hasheada en BCrypt coste 11):
+- `admin` (Rol: `Administrador`)
+- `lector` (Rol: `Consulta`)
 
 ---
 
 ## Ejecutar la API
 
 ```bash
-cd ApiGestionProfesoral
-dotnet run --launch-profile http
+dotnet run --project ApiGestionProfesoral/ApiGestionProfesoral.csproj --launch-profile http
 ```
 
-La API queda en `http://localhost:5156`. Compruebe el estado:
+La API queda en `http://localhost:5156`.
+- **Frontend SPA:** `http://localhost:5156/index.html` (o `http://localhost:5156/`)
+- **Swagger UI:** `http://localhost:5156/swagger` (con botón `Authorize` para token Bearer)
+- **Diagnóstico:** `http://localhost:5156/api`
 
-```bash
-curl http://localhost:5156/
-```
-
-Respuesta esperada:
+Respuesta esperada de `/api`:
 
 ```json
 {
   "mensaje": "API Gestión Profesoral funcionando",
-  "version": "v1",
-  "contratos": "docs/spec_kit/versiones/v1_gestion_profesoral/6_contracts.md"
+  "version": "v3",
+  "frontend": "http://localhost:5156/index.html",
+  "contratos": "docs/spec_kit/versiones/v3_seguridad_jwt_roles/6_contracts.md"
 }
 ```
 
@@ -351,88 +341,64 @@ gh release create v1 --title "Gestión Profesoral v1" --notes "CRUD de 5 tablas,
 
 ---
 
-## Versión 2 — Tablas con claves foráneas
+## Versión 3 — Seguridad, Autenticación JWT y Roles (RBAC)
 
-La V2 conserva los cinco catálogos de la V1 y añade once tablas relacionadas. La API expone endpoints REST para administrar las entidades, valida la integridad referencial y el frontend usa listas desplegables para seleccionar registros relacionados. En total, el módulo contempla dieciséis tablas.
+La V3 blinda todo el sistema incorporando seguridad perimetral, gestión de identidad y control de acceso basado en roles sobre las **19 entidades** del sistema:
 
-| Grupo | Entidades |
-|---|---|
-| Catálogos V1 | `area_conocimiento`, `termino_clave`, `linea_investigacion`, `programa`, `red` |
-| Docente y relaciones 1:N | `docente`, `estudios_realizados`, `evaluacion_docente`, `reconocimiento`, `experiecia` |
-| Relaciones 1:1 | `apoyo_profesoral`, `beca` |
-| Relaciones N:M | `docente_departamento`, `intereses_futuros`, `red_docente`, `estudio_ac` |
+| Grupo | Entidades | Acceso Rol Administrador | Acceso Rol Consulta |
+|---|---|:---:|:---:|
+| **Catálogos Base (v1)** | `area_conocimiento`, `termino_clave`, `linea_investigacion`, `programa`, `red` | Lectura / Escritura | Solo Lectura (`GET`) |
+| **Docente y Relaciones (v2)** | `docente`, `estudios_realizados`, `evaluacion_docente`, `reconocimiento`, `experiecia`, `apoyo_profesoral`, `beca`, `docente_departamento`, `intereses_futuros`, `red_docente`, `estudio_ac` | Lectura / Escritura | Solo Lectura (`GET`) |
+| **Seguridad y Usuarios (v3)** | `usuario`, `rol`, `rol_usuario` | Control Total Exclusivo | Denegado (`403 Forbidden`) |
 
-Las relaciones N:M usan claves compuestas; los errores de integridad referencial de SQL Server se traducen a HTTP 400. La V2 mantiene el borrado lógico y excluye autenticación, usuarios y JWT, reservados para una versión futura.
+### Reglas de Seguridad y Criptografía
+- **Autenticación Stateless (JWT):** Encabezado HTTP `Authorization: Bearer <token>` obligatorio para todas las operaciones protegidas.
+- **Hashing Irreversible (BCrypt):** Contraseñas hasheadas mediante algoritmo BCrypt con coste 11 y sal criptográfica (`BCrypt.Net-Next`). Cero texto plano.
+- **Respuestas Semánticas:**
+  - `401 Unauthorized`: Token no enviado, expirado o credenciales inválidas.
+  - `403 Forbidden`: Token válido pero el usuario no posee el rol necesario para la operación.
+  - `422 Unprocessable Entity`: Cuerpos JSON incompletos o tipos incompatibles.
+  - `400 Bad Request`: Violación de llaves foráneas (SQL Server 547) o duplicados.
+  - `204 No Content`: Eliminación lógica exitosa (`activo = 0`).
 
-La especificación completa está en [`docs/spec_kit/versiones/v2_tablas_con_fk/`](docs/spec_kit/versiones/v2_tablas_con_fk/), en particular el [modelo de datos](docs/spec_kit/versiones/v2_tablas_con_fk/5_data_model.md), los [contratos HTTP](docs/spec_kit/versiones/v2_tablas_con_fk/6_contracts.md) y el [quickstart y smoke test](docs/spec_kit/versiones/v2_tablas_con_fk/7_quickstart.md).
+---
 
-## Ejecutar la versión actual (Windows)
+## Ejecutar la versión actual (Windows / Linux)
 
-Siga estos pasos desde la raíz del repositorio. La API requiere **.NET SDK 9** (`ApiGestionProfesoral.csproj` apunta a `net9.0`), Docker Desktop y una base SQL Server.
+### 1. Variables de entorno (.env)
 
-### 1. Configurar las credenciales locales
-
-En PowerShell:
-
-```powershell
-Copy-Item .\.env.example .\.env
-notepad .\.env
-```
-
-Edite `.env` y configure la misma contraseña segura para SQL Server en ambas variables. Ejemplo de formato:
+Copie `.env.example` a `.env` y configure:
 
 ```dotenv
-DB_CONNECTION_STRING=Server=localhost,11467;Database=gestion_profesoral;User Id=sa;Password=SU_CONTRASENA;TrustServerCertificate=True;
-MSSQL_SA_PASSWORD=SU_CONTRASENA
+DB_CONNECTION_STRING=Server=localhost,11467;Database=gestion_profesoral;User Id=sa;Password=TU_CONTRASENA_AQUI;TrustServerCertificate=True;
+MSSQL_SA_PASSWORD=TU_CONTRASENA_AQUI
+JWT_SECRET=clave_secreta_super_segura_de_mas_de_32_caracteres_itm_2026!
+JWT_ISSUER=ApiGestionProfesoral
+JWT_AUDIENCE=GestionProfesoralApp
 ```
-
-Reemplace `SU_CONTRASENA` por un valor local que cumpla los requisitos de SQL Server. No comparta ni versione `.env`.
 
 ### 2. Iniciar SQL Server con Docker
 
-Inicie Docker Desktop y espere a que el motor esté disponible. Después, desde la raíz del repositorio:
-
-```powershell
+```bash
 docker compose up -d
-docker compose ps
 ```
 
-Compruebe que `gestion-profesoral-sqlserver` está en ejecución y publica el puerto `11467`.
+Asegúrese de aplicar las migraciones en orden si es una base de datos nueva:
+1. `db/gestion_profesoral_v1.sql`
+2. `db/gestion_profesoral_v2.sql`
+3. `db/gestion_profesoral_v3.sql` (Crea las tablas `rol`, `usuario`, `rol_usuario` y las semillas con hash BCrypt).
 
-### 3. Crear el esquema de base de datos
+### 3. Iniciar la API REST
 
-Con SQL Server Management Studio (SSMS), conéctese a `localhost,11467` usando autenticación SQL Server y el usuario `sa`. Abra y ejecute los scripts en este orden:
-
-1. `db/gestion_profesoral_v1.sql` — crea la base `gestion_profesoral` y los cinco catálogos iniciales. **Solo ejecútelo si va a crear la base desde cero**; no lo vuelva a aplicar sobre tablas existentes.
-2. `db/gestion_profesoral_v2.sql` — crea las once tablas V2 y sus claves foráneas. El script usa `IF OBJECT_ID`, por lo que las tablas ya existentes no se vuelven a crear.
-
-Los scripts crean el esquema, pero no cargan la semilla oficial de catálogos. Para probar los selects y las relaciones, cargue los datos de referencia en las tablas V1. También puede probar primero los CRUD de catálogos para crear registros válidos. Sin registros padre, los selects aparecerán vacíos y no se podrán probar las relaciones que los requieren.
-
-### 4. Iniciar la API
-
-Abra una nueva ventana de PowerShell en la raíz del repositorio:
-
-```powershell
-dotnet --version
-dotnet run --project .\ApiGestionProfesoral\ApiGestionProfesoral.csproj --launch-profile http
+```bash
+dotnet run --project ApiGestionProfesoral/ApiGestionProfesoral.csproj --launch-profile http
 ```
 
-La API escucha en `http://localhost:5156`. Mantenga esta terminal abierta. Para comprobarla desde otra ventana:
+La API escuchará en `http://localhost:5156`.
+- Interfaz gráfica: [http://localhost:5156/index.html](http://localhost:5156/index.html)
+- Swagger con Authorize: [http://localhost:5156/swagger](http://localhost:5156/swagger)
+- Diagnóstico: [http://localhost:5156/api](http://localhost:5156/api)
 
-```powershell
-Invoke-RestMethod http://localhost:5156/api/area_conocimiento
-```
-
-En entorno de desarrollo, Swagger está disponible en `http://localhost:5156/swagger`.
-
-### 5. Abrir el frontend y detener los servicios
-
-Abra `http://localhost:5156/` en el navegador; el middleware de archivos estáticos sirve `ApiGestionProfesoral/wwwroot/index.html`. El frontend y la API comparten origen, por lo que los formularios llaman directamente a los endpoints locales.
-
-Para apagar la API, use `Ctrl+C` en su terminal. Para detener SQL Server sin borrar la base ni su volumen:
-
-```powershell
-docker compose stop
-```
-
-Para iniciarlo de nuevo, use `docker compose start`. Evite `docker compose down -v` salvo que quiera eliminar también el volumen y **borrar todos los datos**.
+Credenciales semilla para pruebas:
+- **Administrador:** `admin` / `PasswordSegura123!`
+- **Consulta:** `lector` / `PasswordSegura123!`
