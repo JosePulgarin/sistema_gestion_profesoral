@@ -1,0 +1,13 @@
+{
+  "_comentario": "Plantilla de configuración para el entorno de producción (MonsterASP / IIS). Copie este archivo a appsettings.Production.json y complete las credenciales reales.",
+
+  "ConnectionStrings": {
+    "SqlServer": "Server=db81747.databaseasp.net; Database=db81747; User Id=db81747; Password=SU_CONTRASENA_AQUI; Encrypt=False; MultipleActiveResultSets=True; TrustServerCertificate=True;"
+  },
+
+  "Jwt": {
+    "Secret": "clave_secreta_super_segura_de_mas_de_32_caracteres_itm_2026!",
+    "Issuer": "ApiGestionProfesoral",
+    "Audience": "GestionProfesoralApp"
+  }
+}

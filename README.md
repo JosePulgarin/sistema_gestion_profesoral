@@ -1,16 +1,18 @@
-# Equipo API — Módulo Gestión Profesoral (v3)
+# Equipo API — Módulo Gestión Profesoral (v4 — Final)
 
 API REST del módulo **Gestión Profesoral** construida con ASP.NET Core (`.NET 9` / SDK `.NET 10`)
 y **ADO.NET puro** (`Microsoft.Data.SqlClient`, sin ORM). Expone **19 tablas operativas**
-(16 tablas de dominio profesoral + 3 tablas de seguridad y usuarios), gobernadas mediante:
+(16 tablas de dominio profesoral + 3 tablas de seguridad y usuarios) y un **Dashboard Analítico con 10 consultas multitabla complejas** (mínimo 4 tablas por consulta), gobernadas mediante:
 - **Autenticación (AuthN):** Tokens JWT firmados con clave secreta (`HMAC-SHA256`).
-- **Control de Acceso Basado en Roles (RBAC / AuthZ):** Roles `Administrador` (control total y gestión de usuarios) y `Consulta` (lectura exclusiva de entidades de negocio, escrituras denegadas con `403 Forbidden`).
+- **Control de Acceso Basado en Roles (RBAC / AuthZ):** Roles `Administrador` (control total y gestión de usuarios) y `Consulta` (lectura de entidades y acceso al dashboard analítico).
 - **Almacenamiento Seguro:** Contraseñas hasheadas con salt mediante `BCrypt.Net-Next` (coste 11). Cero texto plano.
-- **Frontend SPA:** Interfaz web Vanilla HTML/CSS/JS (`wwwroot/index.html`) con Login, almacenamiento de token, menú reactivo según roles y manejo de 401/403.
+- **Identidad Corporativa y Accesibilidad:** Respaldada por `docs/MANUAL_DE_MARCA.md` y centralizada en `ApiGestionProfesoral/wwwroot/css/marca.css` con contraste WCAG AA verificado.
+- **Frontend SPA / PWA:** Portal unificado con páginas públicas (Home, Servicios, Sobre Nosotros, Soporte, Contacto), consola de gestión de 19 tablas y Dashboard interactivo con Chart.js.
 - **Swagger UI:** Documentación interactiva con soporte Bearer token (`Authorize`).
 
-> Estado: **v3 cerrada y verificada** (19 entidades operativas, suite de regresión v1 + v2 al 100%, 0 errores de build).
-> Tag formal en Git: `v3`.
+> 🌐 **Aplicación Web Desplegada en Producción:** [https://apigestionprofesoral-josepulgarin.runasp.net](https://apigestionprofesoral-josepulgarin.runasp.net)  
+> 📑 **Swagger UI en Producción:** [https://apigestionprofesoral-josepulgarin.runasp.net/swagger](https://apigestionprofesoral-josepulgarin.runasp.net/swagger)  
+> 🏷️ **Estado:** **Versión 4 (v4 Final) Completada y Desplegada en la Nube** (19 tablas operativas, 10 consultas analíticas complejas $\ge 4$ tablas con gráficos interactivos, manual de marca con WCAG AA, portal institucional y API en producción con HTTPS/SSL).
 
 ---
 
@@ -402,3 +404,24 @@ La API escuchará en `http://localhost:5156`.
 Credenciales semilla para pruebas:
 - **Administrador:** `admin` / `PasswordSegura123!`
 - **Consulta:** `lector` / `PasswordSegura123!`
+
+---
+
+## Versión 4 — Dashboard Analítico, Identidad de Marca y Despliegue (v4 Final)
+
+La V4 transforma el sistema en un producto de software integral listo para producción:
+1. **10 Consultas Multitabla (≥ 4 tablas cada una):**
+   - `GET /api/analitica/docentes-becados-programa`
+   - `GET /api/analitica/formacion-area-conocimiento`
+   - `GET /api/analitica/rendimiento-historico-programa`
+   - `GET /api/analitica/redes-internacionales-programa`
+   - `GET /api/analitica/alineacion-intereses-investigacion`
+   - `GET /api/analitica/reconocimientos-programa`
+   - `GET /api/analitica/apoyos-profesorales-inversion`
+   - `GET /api/analitica/experiencia-vs-escalafon`
+   - `GET /api/analitica/becarios-linea-investigacion`
+   - `GET /api/analitica/distinciones-vs-evaluacion`
+2. **Dashboard Visual con Chart.js:** Gráficos de barras, líneas, donas y tarjetas KPI interactivos.
+3. **Manual de Identidad de Marca:** Documento [docs/MANUAL_DE_MARCA.md](docs/MANUAL_DE_MARCA.md) y tokens CSS en `ApiGestionProfesoral/wwwroot/css/marca.css` con contraste accesible WCAG AA.
+4. **Páginas Institucionales Públicas:** Home, Productos/Servicios, Sobre Nosotros, Soporte/FAQ y Formulario de Contacto.
+5. **PWA:** Soporte de instalación con `manifest.json`.

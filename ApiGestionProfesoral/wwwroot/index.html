@@ -3,1610 +3,1266 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gestión Profesoral CRUD - V3</title>
+  <title>ITM · Gestión Profesoral y Analítica Académica (v4)</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0A3A60" />
+  
+  <!-- Hojas de estilo: Tokens institucionales de marca y fuentes -->
+  <link rel="stylesheet" href="css/marca.css" />
   <link rel="preconnect" href="https://api.fontshare.com" />
   <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
+  
+  <!-- Chart.js para visualizaciones del Dashboard Analítico -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
   <style>
-    /* ── Design tokens ───────────────────────────────────────────── */
-    :root, [data-theme="light"] {
-      --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
-      --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
-      --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
-      --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
-      --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
-      --space-1:.25rem;--space-2:.5rem;--space-3:.75rem;--space-4:1rem;
-      --space-5:1.25rem;--space-6:1.5rem;--space-8:2rem;--space-10:2.5rem;
-      --color-bg:#f7f6f2;--color-surface:#f9f8f5;--color-surface-2:#fbfbf9;
-      --color-surface-offset:#edeae5;--color-border:#d4d1ca;--color-divider:#dcd9d5;
-      --color-text:#28251d;--color-text-muted:#7a7974;--color-text-faint:#bab9b4;
-      --color-text-inverse:#f9f8f4;--color-primary:#01696f;--color-primary-hover:#0c4e54;
-      --color-success:#437a22;--color-warning:#964219;--color-error:#a12c7b;
-      --shadow-sm:0 1px 2px rgba(40,37,29,.06);--shadow-md:0 4px 12px rgba(40,37,29,.08);
-      --radius-sm:.375rem;--radius-md:.5rem;--radius-lg:.75rem;--radius-xl:1rem;
-      --radius-full:9999px;
-      --transition-interactive:180ms cubic-bezier(0.16,1,0.3,1);
-      --font-body:'Satoshi',Inter,sans-serif;
+    /* ── Reset y bases globales ────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; font-family: var(--fuente-sans); background: var(--color-fondo); color: var(--color-texto); line-height: 1.5; }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    table { border-collapse: collapse; width: 100%; }
+    a { color: var(--color-acento); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ── Top Global Navbar (Páginas Corporativas + Acceso) ─────────────── */
+    .global-nav {
+      position: sticky; top: 0; z-index: 1000;
+      background: var(--color-primario); color: var(--color-texto-inverso);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 var(--espacio-6); height: 64px;
+      box-shadow: var(--sombra-md);
     }
-    [data-theme="dark"] {
-      --color-bg:#171614;--color-surface:#1c1b19;--color-surface-2:#201f1d;
-      --color-surface-offset:#22211f;--color-border:#393836;--color-divider:#262523;
-      --color-text:#cdccca;--color-text-muted:#979590;--color-text-faint:#6b6966;
-      --color-text-inverse:#2b2a28;--color-primary:#4f98a3;--color-primary-hover:#227f8b;
-      --color-success:#6daa45;--color-warning:#bb653b;--color-error:#d163a7;
-      --shadow-sm:0 1px 2px rgba(0,0,0,.25);--shadow-md:0 4px 12px rgba(0,0,0,.35);
+    .brand-logo-wrap {
+      display: flex; align-items: center; gap: var(--espacio-3); cursor: pointer;
     }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: var(--radio-md);
+      background: var(--color-secundario); color: var(--color-primario);
+      display: grid; place-items: center; font-weight: 800; font-size: 16px;
+      box-shadow: var(--sombra-sm); flex-shrink: 0;
+    }
+    .brand-titles h1 { font-size: var(--texto-base); font-weight: 700; line-height: 1.1; color: #FFFFFF; }
+    .brand-titles p { font-size: 10px; color: rgba(255, 255, 255, 0.75); letter-spacing: 0.05em; }
 
-    /* ── Reset & base ────────────────────────────────────────────── */
-    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-    html,body{height:100%;overflow:hidden}
-    body{font-family:var(--font-body);font-size:var(--text-base);background:var(--color-bg);color:var(--color-text);line-height:1.5}
-    button,input,textarea,select{font:inherit;color:inherit}
-    button{cursor:pointer;border:none;background:none}
-    table{border-collapse:collapse;width:100%}
-    a,button,input,textarea,select{transition:background var(--transition-interactive),color var(--transition-interactive),border-color var(--transition-interactive),box-shadow var(--transition-interactive)}
-
-    /* ── Layout ──────────────────────────────────────────────────── */
-    .dashboard{display:grid;grid-template-columns:300px 1fr;grid-template-rows:68px 1fr;height:100dvh}
-    .sidebar{grid-row:1/-1;background:var(--color-surface);border-right:1px solid var(--color-border);padding:var(--space-5) var(--space-4);overflow-y:auto;display:flex;flex-direction:column;gap:var(--space-3)}
-    .header{grid-column:2;display:flex;align-items:center;justify-content:space-between;padding:0 var(--space-6);border-bottom:1px solid var(--color-border);background:color-mix(in srgb, var(--color-surface) 90%, transparent);backdrop-filter:blur(10px)}
-    .main{grid-column:2;overflow-y:auto;padding:var(--space-6)}
-
-    /* ── Brand / sidebar ─────────────────────────────────────────── */
-    .brand{display:flex;gap:var(--space-3);align-items:center;padding-bottom:var(--space-3);border-bottom:1px solid var(--color-border)}
-    .logo{width:38px;height:38px;border-radius:var(--radius-md);display:grid;place-items:center;background:var(--color-primary);color:var(--color-text-inverse);box-shadow:var(--shadow-md);flex-shrink:0}
-    .brand h1{font-size:var(--text-sm);font-weight:700;line-height:1.2}
-    .brand p{font-size:10px;color:var(--color-text-muted)}
-
-    /* ── Nav ─────────────────────────────────────────────────────── */
-    .nav-section-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--color-text-faint);margin:var(--space-3) 0 var(--space-1);padding-left:var(--space-2)}
-    .nav-group{display:grid;gap:2px}
-    .nav-button{width:100%;text-align:left;padding:var(--space-2) var(--space-3);border-radius:var(--radius-md);background:transparent;color:var(--color-text);font-size:var(--text-sm);display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}
-    .nav-button:hover{background:var(--color-surface-2)}
-    .nav-button.active{background:color-mix(in srgb, var(--color-primary) 14%, var(--color-surface));color:var(--color-primary);font-weight:700}
-    .nav-badge{font-size:10px;padding:1px 6px;border-radius:var(--radius-full);background:var(--color-surface-offset);color:var(--color-text-muted);white-space:nowrap;flex-shrink:0}
-    .nav-button.active .nav-badge{background:var(--color-primary);color:var(--color-text-inverse)}
-    .sidebar-footer{margin-top:auto;padding-top:var(--space-3);border-top:1px solid var(--color-border)}
-
-    /* ── Header / topbar ─────────────────────────────────────────── */
-    .topbar-left h2{font-size:var(--text-lg);font-weight:700}
-    .topbar-left p{font-size:var(--text-xs);color:var(--color-text-muted)}
-    .header-actions{display:flex;gap:var(--space-2);align-items:center;flex-wrap:wrap}
-
-    /* ── Chips & buttons ─────────────────────────────────────────── */
-    .chip,.theme-toggle,.toolbar-btn,.action-btn,.status-pill{display:inline-flex;align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-3);border:1px solid var(--color-border);border-radius:var(--radius-full);background:var(--color-surface-2)}
-    .theme-toggle:hover,.toolbar-btn:hover,.action-btn:hover{background:var(--color-surface-offset)}
-    .btn-primary{background:var(--color-primary);color:var(--color-text-inverse);border-color:var(--color-primary)}
-    .btn-primary:hover{background:var(--color-primary-hover)}
-    .btn-danger{color:var(--color-error);border-color:color-mix(in srgb, var(--color-error) 30%, var(--color-border))}
-    .btn-success{color:var(--color-success);border-color:color-mix(in srgb, var(--color-success) 30%, var(--color-border))}
-    .small{font-size:var(--text-xs)}
-
-    /* ── Cards / grid ────────────────────────────────────────────── */
-    .grid{display:grid;gap:var(--space-6)}
-    .card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-xl);box-shadow:var(--shadow-sm)}
-    .card-body{padding:var(--space-6)}
-
-    /* ── KPI strip ───────────────────────────────────────────────── */
-    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-3)}
-    .kpi{padding:var(--space-3) var(--space-4);border-radius:var(--radius-lg);background:var(--color-surface-2);border:1px solid var(--color-border)}
-    .kpi .label{font-size:var(--text-xs);color:var(--color-text-muted);margin-bottom:2px}
-    .kpi .value{font-size:var(--text-base);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-
-    /* ── Section header / toolbar ────────────────────────────────── */
-    .section-head{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--space-4);margin-bottom:var(--space-4)}
-    .section-head p{font-size:var(--text-sm);color:var(--color-text-muted)}
-    .toolbar{display:flex;gap:var(--space-2);flex-wrap:wrap}
-
-    /* ── Main layout (table + form) ──────────────────────────────── */
-    .layout{display:grid;grid-template-columns:1.3fr .7fr;gap:var(--space-6)}
-    .layout.read-only{grid-template-columns:1fr}
-
-    /* ── Table ───────────────────────────────────────────────────── */
-    .table-wrap{overflow:auto;max-height:520px;border-radius:var(--radius-lg);border:1px solid var(--color-border)}
-    th,td{padding:var(--space-3) var(--space-4);text-align:left;border-bottom:1px solid var(--color-divider);vertical-align:top;font-size:var(--text-sm);white-space:nowrap}
-    th{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--color-text-muted);background:var(--color-surface-2);position:sticky;top:0;z-index:2}
-    tr:hover td{background:color-mix(in srgb, var(--color-primary) 4%, var(--color-surface))}
-    .cell-actions{display:flex;gap:var(--space-2);flex-wrap:nowrap}
-    .status-pill.active{color:var(--color-success)}
-    .status-pill.inactive{color:var(--color-warning)}
-    .empty{padding:var(--space-8);text-align:center;color:var(--color-text-muted)}
-
-    /* ── Form ────────────────────────────────────────────────────── */
-    .form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--space-3)}
-    .field{display:grid;gap:var(--space-1)}
-    .field.full{grid-column:1/-1}
-    label{font-size:10px;font-weight:700;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:.05em}
-    input,textarea,select{width:100%;padding:var(--space-2) var(--space-3);background:var(--color-surface-2);border:1px solid var(--color-border);border-radius:var(--radius-md);font-size:var(--text-sm)}
-    textarea{min-height:80px;resize:vertical}
-    input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}
-    .form-actions{display:flex;gap:var(--space-2);flex-wrap:wrap;margin-top:var(--space-4);padding-top:var(--space-4);border-top:1px solid var(--color-border)}
-
-    /* ── Notices ─────────────────────────────────────────────────── */
-    .notice{padding:var(--space-3) var(--space-4);border-radius:var(--radius-lg);font-size:var(--text-sm);border:1px solid var(--color-border);background:var(--color-surface-2)}
-    .notice.success{border-color:color-mix(in srgb, var(--color-success) 35%, var(--color-border));color:var(--color-success)}
-    .notice.error{border-color:color-mix(in srgb, var(--color-error) 35%, var(--color-border));color:var(--color-error)}
-    .notice.warn{border-color:color-mix(in srgb, var(--color-warning) 35%, var(--color-border));color:var(--color-warning)}
-
-    /* ── Misc ────────────────────────────────────────────────────── */
-    .mono{font-variant-numeric:tabular-nums lining-nums;font-family:monospace}
-    .muted{color:var(--color-text-muted)}
-    .role-badge{display:inline-block;font-size:10px;font-weight:600;padding:2px 7px;margin:1px 2px;border-radius:var(--radius-full);border:1px solid var(--color-border);background:color-mix(in srgb, var(--color-primary) 12%, transparent);color:var(--color-text)}
-    .role-row{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);padding:var(--space-2) 0;border-bottom:1px solid var(--color-border)}
-    .role-row:last-child{border-bottom:none}
-    .role-row .role-meta{display:flex;flex-direction:column;gap:2px}
-    .role-row .role-meta small{color:var(--color-text-muted);font-size:var(--text-xs)}
-
-    /* ── Login modal ─────────────────────────────────────────────── */
-    .modal-overlay{position:fixed;inset:0;background:rgba(23,22,20,.65);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:9999;padding:var(--space-4)}
-    .modal-card{width:100%;max-width:440px;background:var(--color-surface);box-shadow:var(--shadow-md);border-radius:var(--radius-xl);border:1px solid var(--color-border)}
-
-    /* ── Responsive: tablet ──────────────────────────────────────── */
-    @media(max-width:1200px){
-      .dashboard{grid-template-columns:250px 1fr}
-      .layout{grid-template-columns:1fr}
-      .kpis{grid-template-columns:repeat(2,1fr)}
+    .nav-links {
+      display: flex; align-items: center; gap: var(--espacio-2);
+    }
+    .nav-link-btn {
+      color: rgba(255, 255, 255, 0.85); font-size: var(--texto-sm); font-weight: 500;
+      padding: var(--espacio-2) var(--espacio-3); border-radius: var(--radio-md);
+      transition: all 0.15s ease; display: inline-flex; align-items: center; gap: var(--espacio-1);
+    }
+    .nav-link-btn:hover {
+      background: rgba(255, 255, 255, 0.12); color: #FFFFFF; text-decoration: none;
+    }
+    .nav-link-btn.active {
+      background: var(--color-secundario); color: var(--color-primario); font-weight: 700; text-decoration: none;
     }
 
-    /* ── Responsive: mobile (Android / pantallas <= 768px) ───────── */
-    @media(max-width:768px){
-      html,body{overflow:auto}
-      .dashboard{display:block;height:auto}
-      /* Header en flujo normal para no solapar ni tapar pantalla */
-      .header{position:static;padding:var(--space-3) var(--space-4);flex-direction:column;align-items:flex-start;gap:var(--space-2)}
-      .header-actions{width:100%;justify-content:space-between}
-      /* Sidebar colapsa a barra horizontal fija y táctil */
-      .sidebar{position:sticky;top:0;z-index:20;border-right:none;border-bottom:1px solid var(--color-border);padding:var(--space-2) var(--space-3)}
-      .brand,.sidebar-footer,.nav-section-title{display:none}
-      nav#entityNav{display:flex;overflow-x:auto;gap:var(--space-2);padding:2px 0;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
-      .nav-group{display:contents}
-      .nav-button{white-space:nowrap;width:auto;min-height:38px;padding:var(--space-2) var(--space-3);border:1px solid var(--color-border);border-radius:var(--radius-full);font-size:var(--text-xs)}
-      /* Main & tarjetas */
-      .main{padding:var(--space-4);overflow:visible}
-      .card-body{padding:var(--space-4)}
-      .kpis{grid-template-columns:repeat(2,1fr)}
-      .section-head{flex-direction:column;align-items:stretch;gap:var(--space-2)}
-      .form-grid{grid-template-columns:1fr}
-      .toolbar,.form-actions{display:flex;flex-wrap:wrap;gap:var(--space-2)}
-      .toolbar-btn,.action-btn{min-height:40px;justify-content:center}
-      .form-actions .action-btn{flex:1 1 calc(50% - var(--space-2))}
-      .cell-actions{flex-wrap:wrap}
-      .layout{grid-template-columns:1fr}
+    .nav-auth {
+      display: flex; align-items: center; gap: var(--espacio-3);
     }
+    .user-pill {
+      background: rgba(255, 255, 255, 0.15); padding: 4px 10px; border-radius: var(--radio-full);
+      font-size: var(--texto-xs); display: inline-flex; align-items: center; gap: var(--espacio-2);
+    }
+
+    /* ── Contenedores de Vistas ────────────────────────────────────────── */
+    .app-view { display: none; min-height: calc(100vh - 64px); }
+    .app-view.active-view { display: block; }
+
+    /* ── Estilos de Páginas Institucionales (Home, Servicios, etc.) ────── */
+    .page-container {
+      max-width: 1200px; margin: 0 auto; padding: var(--espacio-8) var(--espacio-6);
+    }
+    .hero-banner {
+      background: linear-gradient(135deg, var(--color-primario) 0%, #082E4D 60%, var(--color-acento) 100%);
+      color: #FFFFFF; border-radius: var(--radio-lg); padding: var(--espacio-12) var(--espacio-8);
+      margin-bottom: var(--espacio-8); box-shadow: var(--sombra-lg); text-align: center;
+    }
+    .hero-badge {
+      display: inline-block; background: var(--color-secundario); color: var(--color-primario);
+      font-weight: 700; font-size: var(--texto-xs); padding: 4px 12px; border-radius: var(--radio-full);
+      margin-bottom: var(--espacio-4); text-transform: uppercase; letter-spacing: 0.08em;
+    }
+    .hero-banner h2 { font-size: var(--texto-3xl); font-weight: 800; margin-bottom: var(--espacio-4); line-height: 1.2; }
+    .hero-banner p { font-size: var(--texto-lg); max-width: 780px; margin: 0 auto var(--espacio-6); color: rgba(255,255,255,0.9); }
+    .hero-actions { display: flex; justify-content: center; gap: var(--espacio-4); flex-wrap: wrap; }
+
+    .feature-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--espacio-6);
+      margin-bottom: var(--espacio-8);
+    }
+    .feature-card {
+      background: var(--color-superficie); border: 1px solid var(--color-borde); border-radius: var(--radio-lg);
+      padding: var(--espacio-6); box-shadow: var(--sombra-sm); transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .feature-card:hover { transform: translateY(-3px); box-shadow: var(--sombra-md); }
+    .feature-icon {
+      width: 44px; height: 44px; border-radius: var(--radio-md); background: var(--color-primario-suave);
+      color: var(--color-primario); display: grid; place-items: center; font-size: 22px; margin-bottom: var(--espacio-4);
+    }
+    .feature-card h3 { font-size: var(--texto-lg); font-weight: 700; margin-bottom: var(--espacio-2); color: var(--color-primario); }
+    .feature-card p { font-size: var(--texto-sm); color: var(--color-texto-muted); line-height: 1.6; }
+
+    /* ── Estilos del Dashboard Analítico (v4) ─────────────────────────── */
+    .dashboard-view-wrap {
+      max-width: 1400px; margin: 0 auto; padding: var(--espacio-6);
+    }
+    .analytics-selector-bar {
+      display: flex; gap: var(--espacio-2); overflow-x: auto; padding-bottom: var(--espacio-4);
+      margin-bottom: var(--espacio-4); border-bottom: 1px solid var(--color-borde);
+    }
+    .query-tab-btn {
+      padding: var(--espacio-2) var(--espacio-4); border-radius: var(--radio-md);
+      background: var(--color-superficie); border: 1px solid var(--color-borde);
+      font-size: var(--texto-xs); font-weight: 600; color: var(--color-texto-muted);
+      white-space: nowrap; transition: all 0.15s; display: flex; align-items: center; gap: var(--espacio-2);
+    }
+    .query-tab-btn:hover { background: var(--color-superficie-alt); color: var(--color-primario); }
+    .query-tab-btn.active {
+      background: var(--color-primario); color: #FFFFFF; border-color: var(--color-primario);
+    }
+    .query-badge {
+      background: rgba(0,0,0,0.1); padding: 1px 6px; border-radius: var(--radio-full); font-size: 10px;
+    }
+    .query-tab-btn.active .query-badge { background: var(--color-secundario); color: var(--color-primario); }
+
+    .chart-container-card {
+      background: var(--color-superficie); border: 1px solid var(--color-borde);
+      border-radius: var(--radio-lg); padding: var(--espacio-6); box-shadow: var(--sombra-md);
+      margin-bottom: var(--espacio-6);
+    }
+    .chart-box { position: relative; width: 100%; min-height: 380px; max-height: 480px; }
+
+    /* ── Layout de la Consola CRUD (19 tablas) ────────────────────────── */
+    .dashboard { display: grid; grid-template-columns: 300px 1fr; grid-template-rows: 64px 1fr; height: calc(100vh - 64px); }
+    .sidebar { grid-row: 1/-1; background: var(--color-superficie); border-right: 1px solid var(--color-borde); padding: var(--espacio-4); overflow-y: auto; display: flex; flex-direction: column; gap: var(--espacio-3); }
+    .header { grid-column: 2; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--espacio-6); border-bottom: 1px solid var(--color-borde); background: color-mix(in srgb, var(--color-superficie) 90%, transparent); backdrop-filter: blur(10px); }
+    .main { grid-column: 2; overflow-y: auto; padding: var(--espacio-6); }
+
+    .nav-section-title { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .09em; color: var(--color-texto-muted); margin: var(--espacio-3) 0 var(--espacio-1); padding-left: var(--espacio-2); }
+    .nav-group { display: grid; gap: 2px; }
+    .nav-button { width: 100%; text-align: left; padding: var(--espacio-2) var(--espacio-3); border-radius: var(--radio-md); background: transparent; color: var(--color-texto); font-size: var(--texto-sm); display: flex; align-items: center; justify-content: space-between; gap: var(--espacio-2); }
+    .nav-button:hover { background: var(--color-superficie-alt); }
+    .nav-button.active { background: var(--color-primario-suave); color: var(--color-primario); font-weight: 700; }
+    .nav-badge { font-size: 10px; padding: 1px 6px; border-radius: var(--radio-full); background: var(--color-borde); color: var(--color-texto-muted); white-space: nowrap; flex-shrink: 0; }
+    .nav-button.active .nav-badge { background: var(--color-primario); color: #FFFFFF; }
+
+    /* Modales y Notificaciones */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: var(--espacio-4); }
+    .modal-card { background: var(--color-superficie); border-radius: var(--radio-lg); box-shadow: var(--sombra-elevada); border: 1px solid var(--color-borde); width: 100%; max-width: 440px; }
+    .notice { padding: var(--espacio-3) var(--espacio-4); border-radius: var(--radio-md); margin-bottom: var(--espacio-4); font-size: var(--texto-sm); }
+    .notice.error { background: var(--color-peligro-bg); color: var(--color-peligro-texto); border: 1px solid rgba(220, 38, 38, 0.3); }
+    .notice.success { background: var(--color-exito-bg); color: var(--color-exito-texto); border: 1px solid rgba(22, 163, 74, 0.3); }
+    .notice.warn { background: var(--color-alerta-bg); color: var(--color-alerta-texto); border: 1px solid rgba(202, 138, 4, 0.3); }
+
+    /* Tablas y Formularios */
+    .data-table th, .data-table td { padding: var(--espacio-2) var(--espacio-3); text-align: left; font-size: var(--texto-sm); border-bottom: 1px solid var(--color-borde); }
+    .data-table th { background: var(--color-superficie-alt); color: var(--color-primario); font-weight: 700; }
+    .data-table tr:hover { background: var(--color-superficie-alt); }
+    .form-group { display: flex; flex-direction: column; gap: var(--espacio-1); margin-bottom: var(--espacio-3); }
+    .form-group label { font-size: var(--texto-xs); font-weight: 600; color: var(--color-texto-muted); }
+    .form-group input, .form-group select, .form-group textarea {
+      padding: var(--espacio-2) var(--espacio-3); border-radius: var(--radio-md); border: 1px solid var(--color-borde); background: var(--color-superficie); font-size: var(--texto-sm);
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      outline: 2px solid var(--color-acento); outline-offset: 1px;
+    }
+
+    /* Footer Institucional */
+    .global-footer {
+      background: var(--color-superficie-alt); border-top: 1px solid var(--color-borde);
+      padding: var(--espacio-8) var(--espacio-6); color: var(--color-texto-muted); font-size: var(--texto-sm);
+    }
+    .footer-grid {
+      max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--espacio-6);
+    }
+    .footer-col h4 { color: var(--color-primario); font-weight: 700; margin-bottom: var(--espacio-3); font-size: var(--texto-base); }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: var(--espacio-2); }
+    .footer-col a { color: var(--color-texto-muted); }
+    .footer-col a:hover { color: var(--color-primario); }
+    .footer-bottom { max-width: 1200px; margin: var(--espacio-6) auto 0; padding-top: var(--espacio-4); border-top: 1px solid var(--color-borde); text-align: center; font-size: var(--texto-xs); }
   </style>
 </head>
 <body>
 
-  <!-- ── Login Modal (V3 JWT) ───────────────────────────────────────── -->
-  <div id="loginModal" class="modal-overlay" style="display:none;">
-    <div class="card modal-card">
-      <div class="card-body">
-        <div class="brand" style="margin-bottom:var(--space-4);border-bottom:none;padding-bottom:0;">
-          <div class="logo">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-            </svg>
-          </div>
+  <!-- ── Global Navigation Bar (Header Institucional) ───────────────────── -->
+  <header class="global-nav">
+    <div class="brand-logo-wrap" onclick="navigateView('home')">
+      <div class="brand-icon">ITM</div>
+      <div class="brand-titles">
+        <h1>Gestión Profesoral</h1>
+        <p>MÓDULO ACADÉMICO & ANALÍTICA · V4</p>
+      </div>
+    </div>
+
+    <nav class="nav-links">
+      <button class="nav-link-btn active" id="navBtn-home" onclick="navigateView('home')">Inicio</button>
+      <button class="nav-link-btn" id="navBtn-servicios" onclick="navigateView('servicios')">Servicios</button>
+      <button class="nav-link-btn" id="navBtn-nosotros" onclick="navigateView('nosotros')">Sobre Nosotros</button>
+      <button class="nav-link-btn" id="navBtn-soporte" onclick="navigateView('soporte')">Soporte</button>
+      <button class="nav-link-btn" id="navBtn-contacto" onclick="navigateView('contacto')">Contacto</button>
+      <button class="nav-link-btn" id="navBtn-dashboard" onclick="navigateView('dashboard')" style="font-weight:700; color:var(--color-secundario);">📊 Dashboard</button>
+      <button class="nav-link-btn" id="navBtn-crud" onclick="navigateView('crud')">⚙️ Gestión 19 Tablas</button>
+    </nav>
+
+    <div class="nav-auth">
+      <div id="userBadge" class="user-pill" style="display:none;">
+        <span style="width:8px;height:8px;border-radius:50%;background:var(--color-exito);"></span>
+        <span id="loggedUsername" style="font-weight:700;">-</span>
+        <span id="loggedRole" style="opacity:0.8;font-size:10px;">-</span>
+        <button class="btn-brand-secondary" style="padding:2px 8px;font-size:10px;border-radius:var(--radio-sm);" onclick="handleLogoutClick()">Salir</button>
+      </div>
+      <button id="loginOpenBtn" class="btn-brand-secondary" onclick="openLoginModal()">Ingresar</button>
+    </div>
+  </header>
+
+  <!-- ════════════════════════════════════════════════════════════════════════
+       1. VISTA: HOME (Página Principal)
+  ═════════════════════════════════════════════════════════════════════════ -->
+  <main id="view-home" class="app-view active-view">
+    <div class="page-container">
+      <div class="hero-banner">
+        <span class="hero-badge">Acreditación Institucional de Alta Calidad</span>
+        <h2>Gobierno y Analítica del Cuerpo Docente ITM</h2>
+        <p>
+          Plataforma centralizada para la administración de escalafón docente, trayectoria de investigación, distinciones y toma de decisiones académicas estratégicas.
+        </p>
+        <div class="hero-actions">
+          <button class="btn-brand-secondary" onclick="navigateView('dashboard')">Explorar Dashboard Analítico</button>
+          <button class="btn-brand-outline" style="border-color:#FFF;color:#FFF;" onclick="navigateView('crud')">Consola de Gestión (CRUD)</button>
+        </div>
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🎓</div>
+          <h3>Cuerpo Profesoral Calificado</h3>
+          <p>Trazabilidad completa de títulos de posgrado (Especializaciones, Maestrías y Doctorados) y áreas de conocimiento Minciencias.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🌐</div>
+          <h3>Redes y Cooperación Global</h3>
+          <p>Monitoreo activo de participación en redes académicas nacionales e internacionales y actividades científicas destacadas.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📈</div>
+          <h3>10 Consultas Analíticas</h3>
+          <p>Dashboard de inteligencia de negocios con cruces multitabla complejos (≥ 4 tablas) para auditoría y evaluación profesoral.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🛡️</div>
+          <h3>Seguridad JWT & RBAC</h3>
+          <p>Control de acceso basado en roles (Administrador y Consulta) y contraseñas cifradas irreversiblemente mediante BCrypt.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ════════════════════════════════════════════════════════════════════════
+       2. VISTA: SERVICIOS
+  ═════════════════════════════════════════════════════════════════════════ -->
+  <main id="view-servicios" class="app-view">
+    <div class="page-container">
+      <div style="text-align:center;margin-bottom:var(--espacio-8);">
+        <h2 style="font-size:var(--texto-2xl);color:var(--color-primario);font-weight:800;">Catálogo de Servicios y Módulos</h2>
+        <p style="color:var(--color-texto-muted);">Arquitectura integral para la gestión y proyección académica universitaria.</p>
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-icon">📋</div>
+          <h3>Gestión Curricular y Programas</h3>
+          <p>Vinculación de docentes con facultades y programas académicos bajo diversas modalidades y dedicaciones laborales.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔬</div>
+          <h3>Líneas de Investigación e Intereses</h3>
+          <p>Mapeo taxonómico entre términos clave de investigación y las líneas adscritas al cuerpo docente.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">💡</div>
+          <h3>Becas y Apoyos Institucionales</h3>
+          <p>Control financiero y seguimiento a comisiones remuneradas de estudio y becas otorgadas a docentes.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🏆</div>
+          <h3>Distinciones y Evaluación</h3>
+          <p>Historial de reconocimientos institucionales, nacionales e internacionales correlacionados con la evaluación semestral.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ════════════════════════════════════════════════════════════════════════
+       3. VISTA: SOBRE NOSOTROS
+  ═════════════════════════════════════════════════════════════════════════ -->
+  <main id="view-nosotros" class="app-view">
+    <div class="page-container">
+      <div class="brand-card" style="padding:var(--espacio-8);margin-bottom:var(--espacio-8);">
+        <h2 style="font-size:var(--texto-2xl);color:var(--color-primario);font-weight:800;margin-bottom:var(--espacio-4);">
+          Sobre el Módulo de Gestión Profesoral
+        </h2>
+        <p style="color:var(--color-texto);line-height:1.8;margin-bottom:var(--espacio-4);">
+          El Instituto Tecnológico Metropolitano (ITM) como institución universitaria pública de vocación tecnológica promueve la formación integral, la investigación aplicada y la extensión comunitaria.
+        </p>
+        <p style="color:var(--color-texto-muted);line-height:1.8;">
+          Este módulo de software, desarrollado bajo la metodología <strong>Spec-Driven Development (SDD)</strong> en el marco del curso de <em>Aplicación y Servicios Web</em>, integra 19 tablas relacionales, seguridad perimetral JWT, control de acceso basado en roles y un robusto panel de analítica multitabla para la toma de decisiones informadas.
+        </p>
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature-card">
+          <h3>Misión</h3>
+          <p>Brindar una infraestructura de datos transparente y confiable que potencie el desarrollo académico y científico del talento profesoral.</p>
+        </div>
+        <div class="feature-card">
+          <h3>Visión</h3>
+          <p>Consolidarse como la plataforma referente de inteligencia analítica profesoral para la acreditación y auditoría institucional.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ════════════════════════════════════════════════════════════════════════
+       4. VISTA: SOPORTE Y FAQ
+  ═════════════════════════════════════════════════════════════════════════ -->
+  <main id="view-soporte" class="app-view">
+    <div class="page-container">
+      <h2 style="font-size:var(--texto-2xl);color:var(--color-primario);font-weight:800;margin-bottom:var(--espacio-6);text-align:center;">
+        Preguntas Frecuentes y Soporte Técnico
+      </h2>
+
+      <div style="max-width:800px;margin:0 auto;display:flex;flex-direction:column;gap:var(--espacio-4);">
+        <div class="feature-card">
+          <h3 style="font-size:var(--texto-base);">¿Cómo se accede al Dashboard Analítico y al módulo de Gestión?</h3>
+          <p>El sistema requiere autenticación mediante credenciales institucionales. Puedes usar los botones de acceso rápido en el modal de ingreso con los roles preconfigurados (Administrador o Consulta).</p>
+        </div>
+        <div class="feature-card">
+          <h3 style="font-size:var(--texto-base);">¿Qué diferencia de privilegios existe entre roles?</h3>
+          <p>El rol <strong>Administrador</strong> tiene control total (lectura, creación, edición, borrado lógico y administración de usuarios). El rol <strong>Consulta</strong> cuenta con permisos exclusivos de lectura sobre las entidades y el dashboard analítico.</p>
+        </div>
+        <div class="feature-card">
+          <h3 style="font-size:var(--texto-base);">¿Cómo se garantiza la seguridad de las contraseñas?</h3>
+          <p>Las contraseñas se almacenan mediante el algoritmo criptográfico adaptativo BCrypt con sal y factor de coste 11, imposibilitando su reconstrucción en texto plano.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ════════════════════════════════════════════════════════════════════════
+       5. VISTA: CONTACTO
+  ═════════════════════════════════════════════════════════════════════════ -->
+  <main id="view-contacto" class="app-view">
+    <div class="page-container">
+      <div style="max-width:700px;margin:0 auto;" class="brand-card">
+        <div style="padding:var(--espacio-6);border-bottom:1px solid var(--color-borde);">
+          <h2 style="font-size:var(--texto-xl);color:var(--color-primario);font-weight:700;">Canal de Contacto Institucional</h2>
+          <p style="font-size:var(--texto-sm);color:var(--color-texto-muted);">Envíanos tus consultas técnicas o requerimientos sobre el módulo profesoral.</p>
+        </div>
+        <div style="padding:var(--espacio-6);">
+          <form id="contactForm" onsubmit="handleContactSubmit(event)">
+            <div class="form-group">
+              <label for="contactNombre">Nombre Completo</label>
+              <input type="text" id="contactNombre" required placeholder="Tu nombre" />
+            </div>
+            <div class="form-group">
+              <label for="contactEmail">Correo Institucional</label>
+              <input type="email" id="contactEmail" required placeholder="ejemplo@itm.edu.co" />
+            </div>
+            <div class="form-group">
+              <label for="contactDependencia">Facultad / Dependencia</label>
+              <select id="contactDependencia">
+                <option value="Ingenierías">Facultad de Ingenierías</option>
+                <option value="Ciencias Exactas">Facultad de Ciencias Exactas y Aplicadas</option>
+                <option value="Económicas">Facultad de Ciencias Económicas y Administrativas</option>
+                <option value="Artes">Facultad de Artes y Humanidades</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="contactMensaje">Mensaje / Consulta</label>
+              <textarea id="contactMensaje" rows="4" required placeholder="Escribe tu mensaje..."></textarea>
+            </div>
+            <button type="submit" class="btn-brand-primary" style="width:100%;">Enviar Consulta</button>
+            <div id="contactFeedback" style="margin-top:var(--espacio-3);"></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ════════════════════════════════════════════════════════════════════════
+       6. VISTA: DASHBOARD ANALÍTICO (V4 — 10 Consultas Multitabla)
+  ═════════════════════════════════════════════════════════════════════════ -->
+  <main id="view-dashboard" class="app-view">
+    <div class="dashboard-view-wrap">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--espacio-4);flex-wrap:wrap;gap:var(--espacio-3);">
+        <div>
+          <h2 style="font-size:var(--texto-xl);color:var(--color-primario);font-weight:800;">
+            📊 Dashboard Analítico — Gestión Profesoral
+          </h2>
+          <p style="font-size:var(--texto-xs);color:var(--color-texto-muted);">
+            Inteligencia institucional basada en 10 consultas multitabla complejas (≥ 4 tablas).
+          </p>
+        </div>
+        <div style="display:flex;gap:var(--espacio-2);">
+          <button class="btn-brand-outline" style="font-size:var(--texto-xs);" onclick="recargarConsultaActual()">🔄 Actualizar Consulta</button>
+        </div>
+      </div>
+
+      <!-- Selector horizontal de las 10 consultas -->
+      <div class="analytics-selector-bar">
+        <button class="query-tab-btn active" onclick="seleccionarConsulta(1, this)"><span class="query-badge">1</span> Becas por Programa</button>
+        <button class="query-tab-btn" onclick="seleccionarConsulta(2, this)"><span class="query-badge">2</span> Formación por Área</button>
+        <button class="query-tab-btn" onclick="seleccionarConsulta(3, this)"><span class="query-badge">3</span> Rendimiento Histórico</button>
+        <button class="query-tab-btn" onclick="seleccionarConsulta(4, this)"><span class="query-badge">4</span> Redes Globales</button>
+        <button class="query-tab-btn" onclick="seleccionarConsulta(5, this)"><span class="query-badge">5</span> Intereses vs Líneas</button>
+        <button class="query-tab-btn" onclick="seleccionarConsulta(6, this)"><span class="query-badge">6</span> Reconocimientos</button>
+        <button class="query-tab-btn" onclick="seleccionarConsulta(7, this)"><span class="query-badge">7</span> Apoyos e Inversión</button>
+        <button class="query-tab-btn" onclick="seleccionarConsulta(8, this)"><span class="query-badge">8</span> Trayectoria vs Escalafón</button>
+        <button class="query-tab-btn" onclick="seleccionarConsulta(9, this)"><span class="query-badge">9</span> Becarios Minciencias</button>
+        <button class="query-tab-btn" onclick="seleccionarConsulta(10, this)"><span class="query-badge">10</span> Distinciones vs Evaluación</button>
+      </div>
+
+      <!-- Encabezado de la consulta activa -->
+      <div id="analyticsHeader" class="notice info" style="margin-bottom:var(--espacio-4);">
+        <strong id="analyticsTitle">Cargando consulta…</strong>
+        <p id="analyticsDesc" style="font-size:var(--texto-xs);margin-top:2px;"></p>
+      </div>
+
+      <!-- Tarjeta de Gráfico -->
+      <div class="chart-container-card">
+        <div class="chart-box">
+          <canvas id="analyticsChartCanvas"></canvas>
+        </div>
+      </div>
+
+      <!-- Tabla de Datos Resumen -->
+      <div class="brand-card" style="padding:var(--espacio-4);">
+        <h4 style="font-size:var(--texto-sm);color:var(--color-primario);font-weight:700;margin-bottom:var(--espacio-3);">
+          Registros Tabulares de la Consulta
+        </h4>
+        <div style="overflow-x:auto;">
+          <table class="data-table" id="analyticsDataTable">
+            <thead id="analyticsTableHead"></thead>
+            <tbody id="analyticsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ════════════════════════════════════════════════════════════════════════
+       7. VISTA: GESTIÓN OPERATIVA CRUD (19 Tablas)
+  ═════════════════════════════════════════════════════════════════════════ -->
+  <main id="view-crud" class="app-view">
+    <div class="dashboard" id="mainLayout">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="logo">ITM</div>
           <div>
-            <h2 style="font-size:var(--text-lg);font-weight:700;">Iniciar Sesión — V3</h2>
-            <p style="font-size:var(--text-xs);color:var(--color-text-muted);">Gestión Profesoral · Autenticación JWT Bearer</p>
+            <h1>Consola de Gestión</h1>
+            <p>19 TABLAS DE NEGOCIO Y SEGURIDAD</p>
           </div>
         </div>
-        <form id="loginForm">
-          <div class="field" style="margin-bottom:var(--space-3);">
+        <div id="entityNav"></div>
+      </aside>
+
+      <!-- Header CRUD -->
+      <div class="header">
+        <div class="topbar-left">
+          <h2 id="currentEntityTitle">Área de conocimiento</h2>
+          <p id="currentEntitySubtitle">Catálogo de áreas de conocimiento y disciplinas</p>
+        </div>
+        <div class="header-actions">
+          <span class="chip small" id="kpiCount">0 registros</span>
+          <button class="btn-primary small" id="newBtn" onclick="setMode('create')">+ Nuevo</button>
+        </div>
+      </div>
+
+      <!-- Main CRUD Body -->
+      <div class="main">
+        <div id="appMessage"></div>
+        <div class="grid" style="grid-template-columns: 1fr 340px;">
+          <!-- Tabla de Entidad -->
+          <div class="card">
+            <div class="card-body" style="padding:0;overflow-x:auto;">
+              <table class="data-table" id="dataTable">
+                <thead id="tableHead"></thead>
+                <tbody id="tableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Formulario de Edición -->
+          <div class="card" id="entityEditorCard">
+            <div class="card-body">
+              <div class="section-head">
+                <h3 id="formTitle" style="font-size:var(--texto-base);font-weight:700;">Crear registro</h3>
+              </div>
+              <form id="entityForm" onsubmit="handleFormSubmit(event)">
+                <div id="formFields"></div>
+                <div style="display:flex;gap:var(--espacio-2);margin-top:var(--espacio-4);">
+                  <button type="submit" class="btn-brand-primary small" id="saveBtn">Guardar</button>
+                  <button type="button" class="btn-brand-outline small" id="clearBtn" onclick="resetForm()">Limpiar</button>
+                  <button type="button" class="btn-danger small" id="deleteBtn" style="display:none;" onclick="handleDelete()">Eliminar</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ── Footer Institucional ─────────────────────────────────────────── -->
+  <footer class="global-footer">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>Instituto Tecnológico Metropolitano</h4>
+        <p>Institución Universitaria pública adscrita a la Alcaldía de Medellín. Acreditada en Alta Calidad.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Campus y Sedes</h4>
+        <ul>
+          <li>Campus Robledo: Calle 73 No. 76A - 354</li>
+          <li>Campus Fraternidad: Calle 54A No. 30 - 01</li>
+          <li>Sede Prado: Carrera 51 No. 60 - 24</li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Plataforma</h4>
+        <ul>
+          <li><a href="#home" onclick="navigateView('home')">Inicio</a></li>
+          <li><a href="#dashboard" onclick="navigateView('dashboard')">Dashboard Analítico (v4)</a></li>
+          <li><a href="#crud" onclick="navigateView('crud')">Gestión 19 Tablas</a></li>
+          <li><a href="/swagger" target="_blank">Documentación OpenAPI / Swagger</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      &copy; 2026 ITM · Aplicación y Servicios Web · Módulo Gestión Profesoral (v4 Final).
+    </div>
+  </footer>
+
+  <!-- ── Modal de Login (JWT) ─────────────────────────────────────────── -->
+  <div id="loginModal" class="modal-overlay" style="display:none;">
+    <div class="modal-card">
+      <div style="padding:var(--espacio-6);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--espacio-4);">
+          <h3 style="font-size:var(--texto-lg);font-weight:700;color:var(--color-primario);">Iniciar Sesión</h3>
+          <button type="button" onclick="closeLoginModal()" style="font-size:18px;">&times;</button>
+        </div>
+        <div id="loginMessage"></div>
+        <form id="loginForm" onsubmit="handleLoginSubmit(event)">
+          <div class="form-group">
             <label for="loginUsername">Usuario</label>
-            <input type="text" id="loginUsername" placeholder="ej. admin o lector" required autofocus autocomplete="username" />
+            <input type="text" id="loginUsername" required placeholder="admin o lector" />
           </div>
-          <div class="field" style="margin-bottom:var(--space-4);">
+          <div class="form-group">
             <label for="loginPassword">Contraseña</label>
-            <input type="password" id="loginPassword" placeholder="Contraseña segura" required autocomplete="current-password" />
+            <input type="password" id="loginPassword" required placeholder="PasswordSegura123!" />
           </div>
-          <div id="loginMessage" style="margin-bottom:var(--space-3);"></div>
-          <div style="display:flex;gap:var(--space-2);margin-bottom:var(--space-3);flex-wrap:wrap;">
-            <button type="button" class="action-btn small" id="quickAdminBtn" style="font-size:11px;">Rellenar Admin</button>
-            <button type="button" class="action-btn small" id="quickLectorBtn" style="font-size:11px;">Rellenar Consulta</button>
+          <div style="display:flex;gap:var(--espacio-2);margin-bottom:var(--espacio-4);">
+            <button type="button" class="btn-brand-outline small" style="font-size:11px;" onclick="quickFill('admin')">Rellenar Admin</button>
+            <button type="button" class="btn-brand-outline small" style="font-size:11px;" onclick="quickFill('lector')">Rellenar Consulta</button>
           </div>
-          <button type="submit" class="btn-primary" style="width:100%;padding:var(--space-3);border-radius:var(--radius-md);font-weight:700;border:none;" id="loginSubmitBtn">Entrar al Sistema</button>
+          <button type="submit" class="btn-brand-primary" style="width:100%;" id="loginSubmitBtn">Entrar al Sistema</button>
         </form>
       </div>
     </div>
   </div>
 
-  <!-- ── Roles Modal (V3 — Administrador only) ─────────────────────── -->
+  <!-- ── Modal Roles de Usuario (V3 — Exclusivo Administrador) ────────── -->
   <div id="rolesModal" class="modal-overlay" style="display:none;">
-    <div class="card modal-card" style="max-width:520px;">
-      <div class="card-body">
-        <div class="section-head" style="margin-bottom:var(--space-3);">
+    <div class="modal-card" style="max-width:520px;">
+      <div style="padding:var(--espacio-6);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--espacio-4);">
           <div>
-            <h3 style="font-size:var(--text-lg);">Roles del usuario</h3>
-            <p style="font-size:var(--text-xs);color:var(--color-text-muted);">
-              Usuario: <span class="mono" id="rolesModalUser">-</span>
-            </p>
+            <h3 style="font-size:var(--texto-lg);font-weight:700;color:var(--color-primario);">Roles del Usuario</h3>
+            <p style="font-size:var(--texto-xs);color:var(--color-texto-muted);">Usuario: <span id="rolesModalUser" style="font-weight:700;">-</span></p>
           </div>
-          <button class="action-btn" type="button" id="rolesModalClose">Cerrar</button>
+          <button type="button" onclick="closeRolesModal()" style="font-size:18px;">&times;</button>
         </div>
         <div id="rolesModalList"></div>
-        <div id="rolesModalMessage" style="margin-top:var(--space-3);"></div>
+        <div id="rolesModalMessage" style="margin-top:var(--espacio-3);"></div>
       </div>
     </div>
   </div>
 
-  <!-- ── Dashboard shell ───────────────────────────────────────────── -->
-  <div class="dashboard">
-
-    <!-- Sidebar -->
-    <aside class="sidebar">
-      <div class="brand">
-        <div class="logo" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 19V5h12l4 4v10H4Z"></path>
-            <path d="M8 9h8"></path><path d="M8 13h8"></path><path d="M8 17h5"></path>
-          </svg>
-        </div>
-        <div>
-          <h1>Gestión Profesoral</h1>
-          <p>Panel CRUD V3 · JWT &amp; RBAC</p>
-        </div>
-      </div>
-
-      <nav id="entityNav" aria-label="Entidades"></nav>
-
-      <div class="sidebar-footer">
-        <div class="notice small" style="font-size:11px;">
-          Autenticación <span class="mono">Bearer JWT</span> activa. API en mismo origen.
-        </div>
-      </div>
-    </aside>
-
-    <!-- Top header -->
-    <header class="header">
-      <div class="topbar-left">
-        <h2 id="pageTitle">Área de conocimiento</h2>
-        <p id="pageSubtitle">CRUD completo con validación de integridad referencial.</p>
-      </div>
-      <div class="header-actions">
-        <span class="chip small">API <span id="apiStatus" style="color:var(--color-warning);">pendiente</span></span>
-        <div id="userBadge" style="display:none;align-items:center;gap:var(--space-2);">
-          <span class="chip small" style="font-weight:600;">
-            <span id="loggedUsername">-</span>
-            <span class="nav-badge" id="loggedRole" style="margin-left:2px;">-</span>
-          </span>
-          <button class="action-btn small btn-danger" type="button" id="logoutBtn" title="Cerrar sesión">Salir</button>
-        </div>
-        <button class="action-btn small btn-primary" type="button" id="loginOpenBtn">Ingresar</button>
-        <button class="theme-toggle" type="button" id="themeToggle" aria-label="Cambiar tema">🌙</button>
-      </div>
-    </header>
-
-    <!-- Main content -->
-    <main class="main">
-      <div class="grid">
-
-        <!-- KPI strip -->
-        <div class="card">
-          <div class="card-body" style="padding:var(--space-4) var(--space-6);">
-            <div class="kpis">
-              <div class="kpi">
-                <div class="label">Entidad activa</div>
-                <div class="value" id="kpiEntity">-</div>
-              </div>
-              <div class="kpi">
-                <div class="label">Registros visibles</div>
-                <div class="value mono" id="kpiVisible">0</div>
-              </div>
-              <div class="kpi">
-                <div class="label">Modo formulario</div>
-                <div class="value" id="kpiMode">Crear</div>
-              </div>
-              <div class="kpi">
-                <div class="label">Usuario / Rol</div>
-                <div class="value small" id="kpiUser">-</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Table + Form -->
-        <section class="layout" id="mainLayout">
-
-          <!-- Table card -->
-          <article class="card">
-            <div class="card-body">
-              <div class="section-head">
-                <div>
-                  <h3 id="tableTitle" style="font-size:var(--text-lg);">Listado</h3>
-                  <p id="tableHint">Datos activos obtenidos desde la API.</p>
-                </div>
-                <div class="toolbar">
-                  <button class="toolbar-btn" type="button" id="refreshBtn" title="GET · Recargar lista">Actualizar</button>
-                  <button class="toolbar-btn" type="button" id="newBtn" title="Limpiar formulario para nuevo registro">Nuevo</button>
-                  <button class="toolbar-btn" type="button" id="reloadApiBtn" title="Verificar conectividad con la API">Probar API</button>
-                </div>
-              </div>
-              <div class="table-wrap">
-                <table>
-                  <thead><tr id="tableHead"></tr></thead>
-                  <tbody id="tableBody"></tbody>
-                </table>
-              </div>
-            </div>
-          </article>
-
-          <!-- Editor card (hidden for Consulta role) -->
-          <article class="card" id="entityEditorCard">
-            <div class="card-body">
-              <div class="section-head">
-                <div>
-                  <h3 id="formTitle" style="font-size:var(--text-lg);">Crear registro</h3>
-                  <p id="formHint">Completa el formulario y presiona Guardar.</p>
-                </div>
-              </div>
-              <form id="entityForm">
-                <div class="form-grid" id="formFields"></div>
-                <div class="form-actions">
-                  <!-- Guardar (POST / PUT) -->
-                  <button class="action-btn btn-primary" type="submit" id="saveBtn" title="POST (crear) · PUT (editar completo)">
-                    Guardar
-                  </button>
-                  <!-- PATCH parcial -->
-                  <button class="action-btn btn-success" type="button" id="patchBtn" title="PATCH · Actualizar solo los campos modificados">
-                    PATCH parcial
-                  </button>
-                  <!-- Limpiar -->
-                  <button class="action-btn" type="button" id="clearBtn" title="Limpiar formulario y volver al modo Crear">
-                    Limpiar
-                  </button>
-                  <!-- Eliminar (solo en modo Editar) -->
-                  <button class="action-btn btn-danger" type="button" id="deleteBtn" style="display:none;" title="DELETE · Borrado lógico (activo = 0)">
-                    Eliminar registro
-                  </button>
-                </div>
-              </form>
-              <div id="messageBox" style="margin-top:var(--space-4);"></div>
-            </div>
-          </article>
-
-        </section>
-      </div>
-    </main>
-  </div><!-- /dashboard -->
-
+  <!-- ════════════════════════════════════════════════════════════════════════
+       LÓGICA JAVASCRIPT: NAVEGACIÓN, AUTH, DASHBOARD Y CRUD
+  ═════════════════════════════════════════════════════════════════════════ -->
   <script>
-    /* ══════════════════════════════════════════════════════════════
-       CONSTANTES Y ALMACENAMIENTO
-    ══════════════════════════════════════════════════════════════ */
-    const API_BASE = '';
-    const TOKEN_KEY = 'token_jwt_gestion_profesoral';
-    const USER_KEY  = 'usuario_gestion_profesoral';
-    const parentCache = {};
+    const API_BASE = window.location.origin;
+    const TOKEN_KEY = 'gp_jwt_token';
+    const USER_KEY  = 'gp_jwt_user';
 
+    /* ── 1. Almacenamiento y Estado de Sesión ────────────────────────── */
     function getStoredToken() { return localStorage.getItem(TOKEN_KEY); }
     function getStoredUser() {
       try { return JSON.parse(localStorage.getItem(USER_KEY)); } catch { return null; }
     }
-    function setStoredSession(token, usuario) {
-      if (token)   localStorage.setItem(TOKEN_KEY, token);
-      if (usuario) localStorage.setItem(USER_KEY, JSON.stringify(usuario));
+    function setStoredSession(token, user) {
+      if (token) localStorage.setItem(TOKEN_KEY, token);
+      if (user)  localStorage.setItem(USER_KEY, JSON.stringify(user));
       updateAuthUI();
     }
     function clearStoredSession() {
       localStorage.removeItem(TOKEN_KEY);
       localStorage.removeItem(USER_KEY);
-      Object.keys(parentCache).forEach(k => delete parentCache[k]);
       updateAuthUI();
     }
-
-    /* ══════════════════════════════════════════════════════════════
-       JWT / RBAC
-    ══════════════════════════════════════════════════════════════ */
-    function tieneRol(nombreRol) {
-      const token = getStoredToken();
-      if (!token) return false;
-      try {
-        const seg = token.split('.')[1];
-        if (!seg) return false;
-        const b64 = seg.replace(/-/g, '+').replace(/_/g, '/')
-          .padEnd(Math.ceil(seg.length / 4) * 4, '=');
-        const payload = JSON.parse(new TextDecoder().decode(
-          Uint8Array.from(atob(b64), c => c.charCodeAt(0))
-        ));
-        const claim = 'http://schemas.microsoft.com/ws/2008/06/identity/claims/role';
-        const roles = [payload.role, payload[claim], payload.roles]
-          .flatMap(v => Array.isArray(v) ? v : v ? [v] : []);
-        return roles.some(r => String(r).toLowerCase() === String(nombreRol).toLowerCase());
-      } catch { return false; }
+    function tieneRol(rol) {
+      const u = getStoredUser();
+      return u?.roles?.some(r => r.toLowerCase() === rol.toLowerCase()) || false;
     }
 
-    /* ══════════════════════════════════════════════════════════════
-       AUTH FETCH — inyecta Bearer, maneja 401 / 403
-    ══════════════════════════════════════════════════════════════ */
+    /* ── 2. Cliente Fetch Autenticado ────────────────────────────────── */
     async function authFetch(url, options = {}) {
       const headers = new Headers(options.headers || {});
       const token = getStoredToken();
       if (token) headers.set('Authorization', `Bearer ${token}`);
-
-      const response = await fetch(url, { ...options, headers });
-
-      if (response.status === 401 && !url.includes('/api/login')) {
+      const res = await fetch(url, { ...options, headers });
+      if (res.status === 401 && !url.includes('/api/login')) {
         clearStoredSession();
-        openLoginModal('Tu sesión ha expirado. Por favor inicia sesión nuevamente.', 'warn');
-      } else if (response.status === 403) {
-        setMessage('No tienes permisos para realizar esta acción.', 'error');
+        openLoginModal('Tu sesión ha expirado. Por favor ingresa nuevamente.', 'warn');
+      } else if (res.status === 403) {
+        showGlobalMessage('Acceso denegado: tu rol no tiene privilegios para ejecutar esta acción.', 'error');
       }
-      return response;
+      return res;
     }
 
-    /* ══════════════════════════════════════════════════════════════
-       MODAL DE LOGIN
-    ══════════════════════════════════════════════════════════════ */
+    /* ── 3. Navegación entre Vistas Principales ──────────────────────── */
+    function navigateView(viewName) {
+      document.querySelectorAll('.app-view').forEach(v => v.classList.remove('active-view'));
+      document.querySelectorAll('.nav-link-btn').forEach(b => b.classList.remove('active'));
+
+      const target = document.getElementById(`view-${viewName}`);
+      const btn = document.getElementById(`navBtn-${viewName}`);
+      if (target) target.classList.add('active-view');
+      if (btn) btn.classList.add('active');
+
+      if (viewName === 'dashboard') {
+        initDashboard();
+      } else if (viewName === 'crud') {
+        initCrud();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showGlobalMessage(msg, type = 'info') {
+      const el = document.getElementById('appMessage');
+      if (el) el.innerHTML = `<div class="notice ${type}">${msg}</div>`;
+      setTimeout(() => { if (el) el.innerHTML = ''; }, 5000);
+    }
+
+    /* ── 4. Login y Modal ────────────────────────────────────────────── */
     function openLoginModal(msg = '', type = 'warn') {
       const modal = document.getElementById('loginModal');
-      if (!modal) return;
-      modal.style.display = 'flex';
-      const msgBox = document.getElementById('loginMessage');
-      msgBox.innerHTML = msg ? `<div class="notice ${type}">${msg}</div>` : '';
-      setTimeout(() => document.getElementById('loginUsername')?.focus(), 50);
+      const box = document.getElementById('loginMessage');
+      if (modal) modal.style.display = 'flex';
+      if (box) box.innerHTML = msg ? `<div class="notice ${type}">${msg}</div>` : '';
     }
     function closeLoginModal() {
       const modal = document.getElementById('loginModal');
       if (modal) modal.style.display = 'none';
-      document.getElementById('loginMessage').innerHTML = '';
     }
-
+    function quickFill(user) {
+      document.getElementById('loginUsername').value = user;
+      document.getElementById('loginPassword').value = 'PasswordSegura123!';
+    }
     async function handleLoginSubmit(e) {
       e.preventDefault();
-      const username = document.getElementById('loginUsername').value.trim();
-      const password = document.getElementById('loginPassword').value;
-      const submitBtn = document.getElementById('loginSubmitBtn');
-      const msgBox = document.getElementById('loginMessage');
-
-      if (!username || !password) {
-        msgBox.innerHTML = '<div class="notice error">Por favor completa usuario y contraseña.</div>';
-        return;
-      }
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Autenticando...';
-      msgBox.innerHTML = '';
+      const u = document.getElementById('loginUsername').value.trim();
+      const p = document.getElementById('loginPassword').value;
+      const box = document.getElementById('loginMessage');
+      const btn = document.getElementById('loginSubmitBtn');
+      btn.disabled = true; btn.textContent = 'Autenticando…';
 
       try {
-        const response = await fetch(API_BASE + '/api/login', {
+        const res = await fetch(API_BASE + '/api/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username, password })
+          body: JSON.stringify({ username: u, password: p })
         });
-        const data = await response.json().catch(() => null);
-        if (!response.ok) {
-          const msg = (data && (data.mensaje || data.detail || data.errores?.[0])) || `Error ${response.status}: Credenciales inválidas.`;
-          msgBox.innerHTML = `<div class="notice error">${msg}</div>`;
-          submitBtn.disabled = false;
-          submitBtn.textContent = 'Entrar al Sistema';
+        const data = await res.json().catch(() => null);
+        if (!res.ok) {
+          box.innerHTML = `<div class="notice error">${data?.mensaje || 'Credenciales inválidas.'}</div>`;
+          btn.disabled = false; btn.textContent = 'Entrar al Sistema';
           return;
         }
         setStoredSession(data.token, data.usuario);
         closeLoginModal();
-        renderStaticEntityUI();
-        setMessage(`Sesión iniciada como <strong>${data.usuario.username}</strong> (${data.usuario.roles.join(', ')}). Token Bearer activo.`, 'success');
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Entrar al Sistema';
-        fetchRows();
+        btn.disabled = false; btn.textContent = 'Entrar al Sistema';
+        showGlobalMessage(`Bienvenido, <strong>${data.usuario.username}</strong> (${data.usuario.roles.join(', ')}).`, 'success');
+        if (document.getElementById('view-dashboard').classList.contains('active-view')) {
+          initDashboard();
+        } else if (document.getElementById('view-crud').classList.contains('active-view')) {
+          initCrud();
+        }
       } catch (err) {
-        msgBox.innerHTML = `<div class="notice error">No fue posible conectar con el servidor: ${err.message}</div>`;
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Entrar al Sistema';
+        box.innerHTML = `<div class="notice error">Error de conexión: ${err.message}</div>`;
+        btn.disabled = false; btn.textContent = 'Entrar al Sistema';
       }
     }
-
     async function handleLogoutClick() {
-      if (!confirm('¿Deseas cerrar tu sesión actual?')) return;
+      if (!confirm('¿Deseas cerrar tu sesión?')) return;
       const token = getStoredToken();
       if (token) {
-        try {
-          await fetch(API_BASE + '/api/logout', { method: 'POST', headers: { 'Authorization': `Bearer ${token}` } });
-        } catch {}
+        try { await fetch(API_BASE + '/api/logout', { method: 'POST', headers: { 'Authorization': `Bearer ${token}` } }); } catch {}
       }
       clearStoredSession();
-      setMessage('Sesión finalizada. Inicia sesión para interactuar con la API.', 'warn');
-      openLoginModal('Sesión cerrada correctamente. Ingresa tus credenciales para continuar.', 'warn');
+      showGlobalMessage('Sesión cerrada correctamente.', 'warn');
     }
-
-    /* ══════════════════════════════════════════════════════════════
-       UPDATE AUTH UI  (badge, write controls, nav rebuild)
-    ══════════════════════════════════════════════════════════════ */
     function updateAuthUI() {
-      const token = getStoredToken();
-      const user  = getStoredUser();
+      const u = getStoredUser();
+      const t = getStoredToken();
       const badge = document.getElementById('userBadge');
       const loginBtn = document.getElementById('loginOpenBtn');
-
-      if (token && user) {
+      if (t && u) {
         if (badge) badge.style.display = 'inline-flex';
         if (loginBtn) loginBtn.style.display = 'none';
-        const usernameEl = document.getElementById('loggedUsername');
-        if (usernameEl) usernameEl.textContent = user.username || 'Usuario';
-        const roleEl = document.getElementById('loggedRole');
-        if (roleEl) roleEl.textContent = user.roles?.length ? user.roles.join(', ') : 'Usuario';
-        const kpiUserEl = document.getElementById('kpiUser');
-        if (kpiUserEl) kpiUserEl.textContent = `${user.username} · ${user.roles?.join(', ') || 'Usuario'}`;
+        document.getElementById('loggedUsername').textContent = u.username;
+        document.getElementById('loggedRole').textContent = u.roles?.join(', ') || 'Usuario';
       } else {
         if (badge) badge.style.display = 'none';
         if (loginBtn) loginBtn.style.display = 'inline-flex';
-        const kpiUserEl = document.getElementById('kpiUser');
-        if (kpiUserEl) kpiUserEl.textContent = 'No autenticado';
       }
-
-      // Write controls — hidden for Consulta role
-      const puedeEscribir = Boolean(token && tieneRol('Administrador'));
-      const mainLayout = document.getElementById('mainLayout');
-      if (mainLayout) mainLayout.classList.toggle('read-only', !puedeEscribir);
-      const editorCard = document.getElementById('entityEditorCard');
-      if (editorCard) editorCard.style.display = puedeEscribir ? '' : 'none';
-      for (const id of ['newBtn', 'saveBtn', 'clearBtn']) {
-        const btn = document.getElementById(id);
-        if (btn) btn.style.display = puedeEscribir ? '' : 'none';
-      }
-      const patchBtn = document.getElementById('patchBtn');
-      if (patchBtn) {
-        const cfgActual = typeof entities !== 'undefined' && typeof state !== 'undefined' ? entities[state.currentEntity] : null;
-        patchBtn.style.display = (puedeEscribir && !cfgActual?.compositeKey) ? '' : 'none';
-      }
-      const deleteBtn = document.getElementById('deleteBtn');
-      if (deleteBtn) {
-        deleteBtn.style.display = (puedeEscribir && typeof state !== 'undefined' && state.mode === 'edit') ? 'inline-flex' : 'none';
-      }
-
-      // If current entity is adminOnly and user lost that role, reset to safe entity
-      if (typeof buildNav === 'function' && refs?.entityNav) {
-        const cfg = entities[state.currentEntity];
-        if (cfg?.adminOnly && !tieneRol('Administrador')) {
-          state.currentEntity = 'area_conocimiento';
-          state.mode = 'create';
-          state.editingKey = null;
-          state.editingRow = null;
-          state.formData = {};
-          if (typeof renderStaticEntityUI === 'function') renderStaticEntityUI();
-        }
-        buildNav();
-      }
-
-      if (typeof renderTableHeader === 'function' && refs?.tableHead) renderTableHeader();
-      if (typeof renderRows === 'function' && refs?.tableBody) renderRows();
+      buildCrudNav();
     }
 
-    /* ══════════════════════════════════════════════════════════════
-       ENTIDADES — 19 entidades, 4 grupos
-    ══════════════════════════════════════════════════════════════ */
-    const entityGroups = [
-      { id: 'v1_catalogos', label: '1. Catálogos Base (V1)' },
-      { id: 'v2_docente',   label: '2. Núcleo Docente y Académico (V2)' },
-      { id: 'v2_nm',        label: '3. Tablas Puente N:M (V2)' },
-      { id: 'v3_seguridad', label: '4. Seguridad (V3)' }
-    ];
+    function handleContactSubmit(e) {
+      e.preventDefault();
+      document.getElementById('contactFeedback').innerHTML = `
+        <div class="notice success">¡Gracias! Tu mensaje ha sido recibido por la coordinación académica.</div>
+      `;
+      e.target.reset();
+    }
 
-    const entities = {
-      /* ── GRUPO 1: Catálogos Base (V1) ─────────────────────────── */
-      area_conocimiento: {
-        group: 'v1_catalogos', label: 'Área de conocimiento',
-        endpoint: '/api/area_conocimiento', key: 'id', keyEditableOnCreate: true,
-        headers: ['id','nombre','disciplina'],
-        fields: [
-          { name:'id',         label:'ID',         type:'text',   required:true },
-          { name:'nombre',     label:'Nombre',     type:'text',   required:true },
-          { name:'disciplina', label:'Disciplina', type:'text',   required:true }
-        ]
-      },
-      termino_clave: {
-        group: 'v1_catalogos', label: 'Término clave',
-        endpoint: '/api/termino_clave', key: 'termino', keyEditableOnCreate: true,
-        headers: ['termino','descripcion'],
-        fields: [
-          { name:'termino',     label:'Término',     type:'text',     required:true },
-          { name:'descripcion', label:'Descripción', type:'textarea', required:true }
-        ]
-      },
-      linea_investigacion: {
-        group: 'v1_catalogos', label: 'Línea de investigación',
-        endpoint: '/api/linea_investigacion', key: 'id', keyEditableOnCreate: false,
-        headers: ['id','nombre','descripcion'],
-        fields: [
-          { name:'id',          label:'ID',          type:'number',   readonly:true },
-          { name:'nombre',      label:'Nombre',      type:'text',     required:true },
-          { name:'descripcion', label:'Descripción', type:'textarea', required:true }
-        ]
-      },
-      programa: {
-        group: 'v1_catalogos', label: 'Programa',
-        endpoint: '/api/programa', key: 'id', keyEditableOnCreate: true,
-        headers: ['id','nombre','tipo','facultad','nivel','metodologia'],
-        fields: [
-          { name:'id',                  label:'ID',                  type:'number', required:true },
-          { name:'nombre',              label:'Nombre',              type:'text',   required:true },
-          { name:'tipo',                label:'Tipo',                type:'text',   required:true },
-          { name:'facultad',            label:'Facultad',            type:'text',   required:true },
-          { name:'nivel',               label:'Nivel',               type:'text',   required:false },
-          { name:'metodologia',         label:'Metodología',         type:'text',   required:false },
-          { name:'numero_creditos',     label:'Núm. créditos',       type:'number', required:false },
-          { name:'duracion_semestres',  label:'Duración semestres',  type:'number', required:false },
-          { name:'titulo_otorgado',     label:'Título otorgado',     type:'text',   required:false },
-          { name:'estado',              label:'Estado',              type:'text',   required:false },
-          { name:'fecha_creacion',      label:'Fecha creación',      type:'date',   required:false },
-          { name:'fecha_cierre',        label:'Fecha cierre',        type:'date',   required:false }
-        ]
-      },
-      red: {
-        group: 'v1_catalogos', label: 'Red',
-        endpoint: '/api/red', key: 'idr', keyEditableOnCreate: true,
-        headers: ['idr','nombre','descripcion'],
-        fields: [
-          { name:'idr',         label:'IDR',         type:'number',   required:true },
-          { name:'nombre',      label:'Nombre',      type:'text',     required:true },
-          { name:'descripcion', label:'Descripción', type:'textarea', required:true }
-        ]
-      },
+    /* ════════════════════════════════════════════════════════════════════════
+       5. DASHBOARD ANALÍTICO — 10 CONSULTAS MULTITABLA
+    ═════════════════════════════════════════════════════════════════════════ */
+    let chartInstance = null;
+    let consultaActiva = 1;
 
-      /* ── GRUPO 2: Núcleo Docente y Académico (V2) ─────────────── */
-      docente: {
-        group: 'v2_docente', label: 'Docente (Núcleo)',
-        endpoint: '/api/docente', key: 'cedula', keyEditableOnCreate: true,
-        headers: ['cedula','nombres','apellidos','cargo','correo','escalafon','linea_investigacion_principal'],
-        fields: [
-          { name:'cedula',    label:'Cédula (PK)', type:'number', required:true },
-          { name:'nombres',   label:'Nombres',     type:'text',   required:true },
-          { name:'apellidos', label:'Apellidos',   type:'text',   required:true },
-          { name:'genero',    label:'Género',      type:'select', required:true, options:[
-            { value:'M',    label:'Masculino (M)' },
-            { value:'F',    label:'Femenino (F)' },
-            { value:'Otro', label:'Otro' }
-          ]},
-          { name:'cargo',                       label:'Cargo',                      type:'text',   required:true },
-          { name:'fecha_nacimiento',            label:'Fecha nacimiento',           type:'date',   required:true },
-          { name:'correo',                      label:'Correo',                     type:'text',   required:true },
-          { name:'telefono',                    label:'Teléfono',                   type:'text',   required:true },
-          { name:'url_cvlac',                   label:'URL CvLAC',                  type:'text',   required:false },
-          { name:'fecha_actualizacion',         label:'Fecha actualización',        type:'date',   required:false },
-          { name:'escalafon',                   label:'Escalafón',                  type:'text',   required:false },
-          { name:'cat_minciencia',              label:'Cat. Minciencias',           type:'text',   required:false },
-          { name:'conv_minciencia',             label:'Conv. Minciencias',          type:'text',   required:false },
-          { name:'nacionalidaad',               label:'Nacionalidad',               type:'text',   required:false },
-          { name:'linea_investigacion_principal', label:'Línea Inv. Principal (FK)', type:'select', required:false,
-            parent:'linea_investigacion', valueKey:'id',
-            displayFn: item => `${item.id} - ${item.nombre}` },
-          { name:'perfil', label:'Perfil profesional', type:'textarea', required:false }
-        ]
+    const METADATOS_CONSULTAS = {
+      1: {
+        titulo: 'Docentes Posgraduados Becados por Programa (5 tablas)',
+        desc: 'Relaciona docente, estudios realizados, becas, departamento y programa académico.',
+        endpoint: '/api/analitica/docentes-becados-programa',
+        tipoGrafico: 'bar',
+        parser: data => ({
+          labels: data.map(d => `${d.programa} (${d.nivel_estudio})`),
+          datasets: [{
+            label: 'Total Docentes Becados',
+            data: data.map(d => d.total_docentes_becados),
+            backgroundColor: '#0A3A60'
+          }],
+          headers: ['Programa Académico', 'Nivel de Estudio', 'Docentes Becados'],
+          rows: data.map(d => [d.programa, d.nivel_estudio, d.total_docentes_becados])
+        })
       },
-      evaluacion_docente: {
-        group: 'v2_docente', label: 'Evaluación Docente',
-        endpoint: '/api/evaluacion_docente', key: 'id', keyEditableOnCreate: false,
-        headers: ['id','calificacion','semestre','docente'],
-        fields: [
-          { name:'id',           label:'ID',                   type:'number', readonly:true },
-          { name:'docente',      label:'Docente (FK)',          type:'select', required:true,
-            parent:'docente', valueKey:'cedula', displayFn: d => `${d.cedula} - ${d.nombres} ${d.apellidos}` },
-          { name:'calificacion', label:'Calificación (0 – 5)', type:'number', step:'0.01', required:true },
-          { name:'semestre',     label:'Semestre (ej. 2026-1)', type:'text', required:true }
-        ]
+      2: {
+        titulo: 'Formación Docente por Área de Conocimiento (4 tablas)',
+        desc: 'Distribución de docentes según gran área y disciplina del conocimiento.',
+        endpoint: '/api/analitica/formacion-area-conocimiento',
+        tipoGrafico: 'doughnut',
+        parser: data => ({
+          labels: data.map(d => `${d.gran_area} - ${d.disciplina}`),
+          datasets: [{
+            label: 'Total Docentes',
+            data: data.map(d => d.total_docentes),
+            backgroundColor: ['#0A3A60', '#D49B24', '#0084C9', '#16A34A', '#7C3AED', '#EA580C', '#64748B']
+          }],
+          headers: ['Gran Área', 'Disciplina', 'Total Docentes'],
+          rows: data.map(d => [d.gran_area, d.disciplina, d.total_docentes])
+        })
       },
-      reconocimiento: {
-        group: 'v2_docente', label: 'Reconocimiento',
-        endpoint: '/api/reconocimiento', key: 'id', keyEditableOnCreate: false,
-        headers: ['id','nombre','tipo','fecha','institucion','ambito','docente'],
-        fields: [
-          { name:'id',          label:'ID',                    type:'number', readonly:true },
-          { name:'docente',     label:'Docente (FK)',           type:'select', required:true,
-            parent:'docente', valueKey:'cedula', displayFn: d => `${d.cedula} - ${d.nombres} ${d.apellidos}` },
-          { name:'nombre',      label:'Nombre reconocimiento', type:'text', required:true },
-          { name:'tipo',        label:'Tipo',                  type:'text', required:true },
-          { name:'fecha',       label:'Fecha',                 type:'date', required:true },
-          { name:'institucion', label:'Institución',           type:'text', required:true },
-          { name:'ambito',      label:'Ámbito',                type:'text', required:true }
-        ]
+      3: {
+        titulo: 'Rendimiento Docente Histórico por Programa (4 tablas)',
+        desc: 'Promedio histórico de evaluación semestral por programa académico.',
+        endpoint: '/api/analitica/rendimiento-historico-programa',
+        tipoGrafico: 'line',
+        parser: data => ({
+          labels: data.map(d => `${d.programa} [${d.semestre}]`),
+          datasets: [{
+            label: 'Promedio Evaluación',
+            data: data.map(d => d.promedio_calificacion),
+            borderColor: '#0084C9',
+            backgroundColor: 'rgba(0, 132, 201, 0.1)',
+            fill: true
+          }],
+          headers: ['Programa Académico', 'Semestre', 'Calificación Promedio'],
+          rows: data.map(d => [d.programa, d.semestre, d.promedio_calificacion])
+        })
       },
-      experiecia: {
-        group: 'v2_docente', label: 'Experiencia',
-        endpoint: '/api/experiecia', key: 'id', keyEditableOnCreate: false,
-        headers: ['id','nombre_cargo','institucion','tipo','fecha_inicio','fecha_fin','docente'],
-        fields: [
-          { name:'id',           label:'ID',                type:'number', readonly:true },
-          { name:'docente',      label:'Docente (FK)',       type:'select', required:true,
-            parent:'docente', valueKey:'cedula', displayFn: d => `${d.cedula} - ${d.nombres} ${d.apellidos}` },
-          { name:'nombre_cargo', label:'Nombre cargo',      type:'text', required:true },
-          { name:'institucion',  label:'Institución',       type:'text', required:true },
-          { name:'tipo',         label:'Tipo',              type:'text', required:true },
-          { name:'fecha_inicio', label:'Fecha inicio',      type:'date', required:true },
-          { name:'fecha_fin',    label:'Fecha fin (opt.)',  type:'date', required:false }
-        ]
+      4: {
+        titulo: 'Internacionalización y Redes Académicas (5 tablas)',
+        desc: 'Docentes vinculados a redes de investigación según el país de la red.',
+        endpoint: '/api/analitica/redes-internacionales-programa',
+        tipoGrafico: 'bar',
+        parser: data => ({
+          labels: data.map(d => `${d.pais} - ${d.programa}`),
+          datasets: [{
+            label: 'Docentes en Red',
+            data: data.map(d => d.total_docentes_en_red),
+            backgroundColor: '#D49B24'
+          }],
+          headers: ['País de la Red', 'Programa Académico', 'Docentes en Red'],
+          rows: data.map(d => [d.pais, d.programa, d.total_docentes_en_red])
+        })
       },
-      estudios_realizados: {
-        group: 'v2_docente', label: 'Estudios Realizados',
-        endpoint: '/api/estudios_realizados', key: 'id', keyEditableOnCreate: true,
-        headers: ['id','titulo','universidad','fecha','tipo','ciudad','pais','docente'],
-        fields: [
-          { name:'id',              label:'ID (PK)',             type:'number',   required:true },
-          { name:'docente',         label:'Docente (FK)',        type:'select',   required:true,
-            parent:'docente', valueKey:'cedula', displayFn: d => `${d.cedula} - ${d.nombres} ${d.apellidos}` },
-          { name:'titulo',          label:'Título obtenido',     type:'text',     required:true },
-          { name:'universidad',     label:'Universidad',         type:'text',     required:true },
-          { name:'fecha',           label:'Fecha graduación',    type:'date',     required:true },
-          { name:'tipo',            label:'Nivel / Tipo',        type:'text',     required:true },
-          { name:'ciudad',          label:'Ciudad',              type:'text',     required:true },
-          { name:'pais',            label:'País',                type:'text',     required:true },
-          { name:'ins_acreditada',  label:'Inst. acreditada',    type:'select',   required:true, options:[
-            { value:'1', label:'Sí (1)' }, { value:'0', label:'No (0)' }
-          ]},
-          { name:'metodologia',     label:'Metodología',         type:'text',     required:true },
-          { name:'perfil_egresado', label:'Perfil egresado',     type:'textarea', required:false }
-        ]
+      5: {
+        titulo: 'Alineación de Intereses con Líneas de Investigación (4 tablas)',
+        desc: 'Términos clave de investigación agrupados por línea de investigación principal.',
+        endpoint: '/api/analitica/alineacion-intereses-investigacion',
+        tipoGrafico: 'bar',
+        parser: data => ({
+          labels: data.map(d => `${d.linea_investigacion}: ${d.termino}`),
+          datasets: [{
+            label: 'Docentes Interesados',
+            data: data.map(d => d.docentes_interesados),
+            backgroundColor: '#16A34A'
+          }],
+          headers: ['Línea de Investigación', 'Término Clave', 'Docentes Interesados'],
+          rows: data.map(d => [d.linea_investigacion, d.termino, d.docentes_interesados])
+        })
       },
-      apoyo_profesoral: {
-        group: 'v2_docente', label: 'Apoyo Profesoral (1:1)',
-        endpoint: '/api/apoyo_profesoral', key: 'estudios', keyEditableOnCreate: true,
-        headers: ['estudios','con_apoyo','institucion','tipo'],
-        fields: [
-          { name:'estudios',    label:'Estudio (FK/PK)',      type:'select', required:true,
-            parent:'estudios_realizados', valueKey:'id', displayFn: e => `#${e.id} - ${e.titulo} (${e.universidad})` },
-          { name:'con_apoyo',   label:'¿Tiene apoyo?',        type:'select', required:true, options:[
-            { value:'1', label:'Sí (1)' }, { value:'0', label:'No (0)' }
-          ]},
-          { name:'institucion', label:'Institución otorgante', type:'text',   required:true },
-          { name:'tipo',        label:'Tipo de apoyo',         type:'text',   required:true }
-        ]
+      6: {
+        titulo: 'Reconocimientos Académicos por Programa (4 tablas)',
+        desc: 'Volumen de distinciones y premios según el ámbito y programa académico.',
+        endpoint: '/api/analitica/reconocimientos-programa',
+        tipoGrafico: 'bar',
+        parser: data => ({
+          labels: data.map(d => `${d.programa} (${d.ambito})`),
+          datasets: [{
+            label: 'Total Reconocimientos',
+            data: data.map(d => d.total_reconocimientos),
+            backgroundColor: '#7C3AED'
+          }],
+          headers: ['Programa Académico', 'Ámbito', 'Total Reconocimientos'],
+          rows: data.map(d => [d.programa, d.ambito, d.total_reconocimientos])
+        })
       },
-      beca: {
-        group: 'v2_docente', label: 'Beca (1:1)',
-        endpoint: '/api/beca', key: 'estudios', keyEditableOnCreate: true,
-        headers: ['estudios','tipo','institucion','fecha_inicio','fecha_fin'],
-        fields: [
-          { name:'estudios',    label:'Estudio (FK/PK)',      type:'select', required:true,
-            parent:'estudios_realizados', valueKey:'id', displayFn: e => `#${e.id} - ${e.titulo} (${e.universidad})` },
-          { name:'tipo',        label:'Tipo de beca',         type:'text', required:true },
-          { name:'institucion', label:'Institución otorgante', type:'text', required:true },
-          { name:'fecha_inicio', label:'Fecha inicio',        type:'date', required:true },
-          { name:'fecha_fin',    label:'Fecha fin',           type:'date', required:false }
-        ]
+      7: {
+        titulo: 'Inversión y Apoyos Profesorales a Estudios (5 tablas)',
+        desc: 'Monitoreo de apoyos institucionales a estudios posgraduales por departamento.',
+        endpoint: '/api/analitica/apoyos-profesorales-inversion',
+        tipoGrafico: 'doughnut',
+        parser: data => ({
+          labels: data.map(d => `${d.programa} - ${d.tipo_apoyo}`),
+          datasets: [{
+            label: 'Beneficiarios',
+            data: data.map(d => d.total_beneficiarios),
+            backgroundColor: ['#0A3A60', '#0084C9', '#D49B24', '#16A34A', '#EA580C']
+          }],
+          headers: ['Programa Académico', 'Tipo de Apoyo', 'Total Beneficiarios'],
+          rows: data.map(d => [d.programa, d.tipo_apoyo, d.total_beneficiarios])
+        })
       },
-
-      /* ── GRUPO 3: Tablas Puente N:M (V2) ─────────────────────── */
-      estudio_ac: {
-        group: 'v2_nm', label: 'Estudio ↔ Área Con.',
-        endpoint: '/api/estudio_ac', compositeKey: ['estudio','area_conocimiento'],
-        headers: ['estudio','area_conocimiento'],
-        fields: [
-          { name:'estudio',          label:'Estudio (FK 1)',           type:'select', required:true,
-            parent:'estudios_realizados', valueKey:'id', displayFn: e => `#${e.id} - ${e.titulo}` },
-          { name:'area_conocimiento', label:'Área conocimiento (FK 2)', type:'select', required:true,
-            parent:'area_conocimiento', valueKey:'id', displayFn: a => `${a.id} - ${a.nombre}` }
-        ]
+      8: {
+        titulo: 'Trayectoria Laboral vs Escalafón Docente (4 tablas)',
+        desc: 'Registros de experiencia laboral previa según el escalafón docente.',
+        endpoint: '/api/analitica/experiencia-vs-escalafon',
+        tipoGrafico: 'bar',
+        parser: data => ({
+          labels: data.map(d => `${d.programa} - ${d.escalafon} (${d.tipo_experiencia})`),
+          datasets: [{
+            label: 'Registros de Experiencia',
+            data: data.map(d => d.registros_experiencia),
+            backgroundColor: '#EA580C'
+          }],
+          headers: ['Programa Académico', 'Escalafón', 'Tipo Experiencia', 'Total Registros'],
+          rows: data.map(d => [d.programa, d.escalafon, d.tipo_experiencia, d.registros_experiencia])
+        })
       },
-      docente_departamento: {
-        group: 'v2_nm', label: 'Docente ↔ Programa',
-        endpoint: '/api/docente_departamento', compositeKey: ['docente','departamento'],
-        headers: ['docente','departamento','dedicacion','modalidad','fecha_ingreso','fecha_salida'],
-        fields: [
-          { name:'docente',       label:'Docente (FK 1)',        type:'select', required:true,
-            parent:'docente', valueKey:'cedula', displayFn: d => `${d.cedula} - ${d.nombres} ${d.apellidos}` },
-          { name:'departamento',  label:'Programa / Dpto (FK 2)', type:'select', required:true,
-            parent:'programa', valueKey:'id', displayFn: p => `${p.id} - ${p.nombre}` },
-          { name:'dedicacion',    label:'Dedicación',    type:'text', required:true },
-          { name:'modalidad',     label:'Modalidad',     type:'text', required:true },
-          { name:'fecha_ingreso', label:'Fecha ingreso', type:'date', required:true },
-          { name:'fecha_salida',  label:'Fecha salida',  type:'date', required:false }
-        ]
+      9: {
+        titulo: 'Becarios por Línea de Investigación y Minciencias (4 tablas)',
+        desc: 'Docentes becarios clasificados por línea de adscripción y categoría Minciencias.',
+        endpoint: '/api/analitica/becarios-linea-investigacion',
+        tipoGrafico: 'bar',
+        parser: data => ({
+          labels: data.map(d => `${d.linea_investigacion} [${d.categoria_minciencias}]`),
+          datasets: [{
+            label: 'Total Becarios',
+            data: data.map(d => d.total_becarios),
+            backgroundColor: '#0A3A60'
+          }],
+          headers: ['Línea de Investigación', 'Categoría Minciencias', 'Total Becarios'],
+          rows: data.map(d => [d.linea_investigacion, d.categoria_minciencias, d.total_becarios])
+        })
       },
-      intereses_futuros: {
-        group: 'v2_nm', label: 'Docente ↔ Término Clave',
-        endpoint: '/api/intereses_futuros', compositeKey: ['docente','termino_clave'],
-        headers: ['docente','termino_clave'],
-        fields: [
-          { name:'docente',       label:'Docente (FK 1)',       type:'select', required:true,
-            parent:'docente', valueKey:'cedula', displayFn: d => `${d.cedula} - ${d.nombres} ${d.apellidos}` },
-          { name:'termino_clave', label:'Término Clave (FK 2)', type:'select', required:true,
-            parent:'termino_clave', valueKey:'termino', displayFn: t => t.termino }
-        ]
-      },
-      red_docente: {
-        group: 'v2_nm', label: 'Red ↔ Docente',
-        endpoint: '/api/red_docente', compositeKey: ['red','docente'],
-        headers: ['red','docente','fecha_inicio','fecha_fin','act_destacadas'],
-        fields: [
-          { name:'red',            label:'Red académica (FK 1)', type:'select', required:true,
-            parent:'red', valueKey:'idr', displayFn: r => `${r.idr} - ${r.nombre}` },
-          { name:'docente',        label:'Docente (FK 2)',       type:'select', required:true,
-            parent:'docente', valueKey:'cedula', displayFn: d => `${d.cedula} - ${d.nombres} ${d.apellidos}` },
-          { name:'fecha_inicio',   label:'Fecha inicio',         type:'date',   required:true },
-          { name:'fecha_fin',      label:'Fecha fin',            type:'date',   required:false },
-          { name:'act_destacadas', label:'Actividades destacadas', type:'textarea', required:false }
-        ]
-      },
-
-      /* ── GRUPO 4: Seguridad (V3) — Administrador only ─────────── */
-      usuario: {
-        group: 'v3_seguridad', label: 'Usuario', adminOnly: true,
-        endpoint: '/api/usuario', key: 'id', keyEditableOnCreate: false,
-        headers: ['id','username','email','nombre_completo','activo','roles'],
-        fields: [
-          { name:'id',             label:'ID',                       type:'number',   readonly:true },
-          { name:'username',       label:'Username',                 type:'text',     required:true, readonlyOnEdit:true },
-          { name:'password',       label:'Contraseña',               type:'password', required:true },
-          { name:'email',          label:'Email',                    type:'email',    required:true },
-          { name:'nombre_completo', label:'Nombre completo',         type:'text',     required:false },
-          { name:'rol_id',         label:'Rol inicial (opcional)',   type:'select',   required:false, createOnly:true,
-            parent:'rol', valueKey:'id', displayFn: r => r.nombre }
-        ]
-      },
-      rol: {
-        group: 'v3_seguridad', label: 'Rol', adminOnly: true,
-        endpoint: '/api/rol', key: 'id', keyEditableOnCreate: false,
-        headers: ['id','nombre','descripcion','activo'],
-        fields: [
-          { name:'id',          label:'ID',           type:'number',   readonly:true },
-          { name:'nombre',      label:'Nombre del rol', type:'text',   required:true },
-          { name:'descripcion', label:'Descripción',  type:'textarea', required:false }
-        ]
+      10: {
+        titulo: 'Distinciones vs Calificación Docente Promedio (5 tablas)',
+        desc: 'Correlación entre el número de premios obtenidos y la evaluación promedio del docente.',
+        endpoint: '/api/analitica/distinciones-vs-evaluacion',
+        tipoGrafico: 'bar',
+        parser: data => ({
+          labels: data.map(d => d.docente_nombre),
+          datasets: [
+            {
+              label: 'Calificación Promedio',
+              data: data.map(d => d.promedio_evaluacion),
+              backgroundColor: '#0084C9',
+              yAxisID: 'y'
+            },
+            {
+              label: 'Total Distinciones',
+              data: data.map(d => d.total_reconocimientos),
+              backgroundColor: '#D49B24',
+              yAxisID: 'y1'
+            }
+          ],
+          headers: ['Programa', 'Docente', 'Calificación Promedio', 'Total Distinciones'],
+          rows: data.map(d => [d.programa, d.docente_nombre, d.promedio_evaluacion, d.total_reconocimientos])
+        })
       }
     };
 
-    /* ══════════════════════════════════════════════════════════════
-       ESTADO Y REFERENCIAS DOM
-    ══════════════════════════════════════════════════════════════ */
-    const state = {
-      currentEntity: 'area_conocimiento',
-      mode: 'create',    // 'create' | 'edit'
-      editingKey: null,
-      editingRow: null,
-      formData: {},
-      rows: []
-    };
-
-    const refs = {
-      entityNav:   document.getElementById('entityNav'),
-      pageTitle:   document.getElementById('pageTitle'),
-      pageSubtitle: document.getElementById('pageSubtitle'),
-      tableTitle:  document.getElementById('tableTitle'),
-      tableHint:   document.getElementById('tableHint'),
-      formTitle:   document.getElementById('formTitle'),
-      formHint:    document.getElementById('formHint'),
-      formFields:  document.getElementById('formFields'),
-      entityForm:  document.getElementById('entityForm'),
-      tableHead:   document.getElementById('tableHead'),
-      tableBody:   document.getElementById('tableBody'),
-      messageBox:  document.getElementById('messageBox'),
-      kpiEntity:   document.getElementById('kpiEntity'),
-      kpiVisible:  document.getElementById('kpiVisible'),
-      kpiMode:     document.getElementById('kpiMode'),
-      apiStatus:   document.getElementById('apiStatus')
-    };
-
-    /* ══════════════════════════════════════════════════════════════
-       TEMA
-    ══════════════════════════════════════════════════════════════ */
-    function initTheme() {
-      const root = document.documentElement;
-      let theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      root.setAttribute('data-theme', theme);
-      const btn = document.getElementById('themeToggle');
-      btn.textContent = theme === 'dark' ? '☀️' : '🌙';
-      btn.addEventListener('click', () => {
-        theme = theme === 'dark' ? 'light' : 'dark';
-        root.setAttribute('data-theme', theme);
-        btn.textContent = theme === 'dark' ? '☀️' : '🌙';
-      });
+    function initDashboard() {
+      if (!getStoredToken()) {
+        openLoginModal('El Dashboard Analítico requiere inicio de sesión.', 'warn');
+        return;
+      }
+      cargarConsultaAnalitica(consultaActiva);
     }
 
-    /* ══════════════════════════════════════════════════════════════
-       NAV — se reconstruye en cada cambio de auth/rol
-    ══════════════════════════════════════════════════════════════ */
-    function buildNav() {
-      refs.entityNav.innerHTML = '';
-      entityGroups.forEach(group => {
-        const entries = Object.entries(entities)
-          .filter(([, cfg]) => cfg.group === group.id)
-          .filter(([, cfg]) => !cfg.adminOnly || tieneRol('Administrador'));
-
-        if (!entries.length) return;
-
-        const header = document.createElement('div');
-        header.className = 'nav-section-title';
-        header.textContent = group.label;
-        refs.entityNav.appendChild(header);
-
-        const container = document.createElement('div');
-        container.className = 'nav-group';
-
-        entries.forEach(([key, cfg]) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'nav-button' + (key === state.currentEntity ? ' active' : '');
-          const badge = cfg.compositeKey ? 'N:M' : cfg.adminOnly ? 'V3' : (cfg.key || 'FK');
-          btn.innerHTML = `<span>${cfg.label}</span><span class="nav-badge">${badge}</span>`;
-          btn.addEventListener('click', () => changeEntity(key));
-          container.appendChild(btn);
-        });
-
-        refs.entityNav.appendChild(container);
-      });
+    function seleccionarConsulta(id, btn) {
+      consultaActiva = id;
+      document.querySelectorAll('.query-tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      cargarConsultaAnalitica(id);
     }
 
-    /* ══════════════════════════════════════════════════════════════
-       CAMBIO DE ENTIDAD
-    ══════════════════════════════════════════════════════════════ */
-    function changeEntity(entityKey) {
-      state.currentEntity = entityKey;
-      resetForm();
-      buildNav();
-      renderStaticEntityUI();
-      fetchRows();
+    function recargarConsultaActual() {
+      cargarConsultaAnalitica(consultaActiva);
     }
 
-    /* ══════════════════════════════════════════════════════════════
-       UI ESTÁTICA DE ENTIDAD (títulos, hints, cabeceras)
-    ══════════════════════════════════════════════════════════════ */
-    function renderStaticEntityUI() {
-      const cfg = entities[state.currentEntity];
-      refs.pageTitle.textContent   = cfg.label;
-      refs.pageSubtitle.textContent = `Gestión CRUD — ${cfg.endpoint}`;
-      refs.tableTitle.textContent   = `Listado de ${cfg.label.toLowerCase()}`;
-      refs.tableHint.textContent    = `Registros activos desde ${cfg.endpoint}.`;
-      refs.formHint.textContent     = cfg.compositeKey
-        ? 'Tabla puente: selecciona los registros padre para asociarlos.'
-        : `Formulario en modo ${state.mode === 'create' ? 'POST (crear)' : 'PUT (actualizar)'}.`;
-      refs.kpiEntity.textContent = cfg.label;
-      refs.kpiMode.textContent   = state.mode === 'create' ? 'Crear' : 'Editar';
+    async function cargarConsultaAnalitica(id) {
+      const meta = METADATOS_CONSULTAS[id];
+      if (!meta) return;
 
-      // PATCH no aplica a tablas puente
-      const patchBtn = document.getElementById('patchBtn');
-      if (patchBtn) patchBtn.style.display = cfg.compositeKey ? 'none' : '';
+      document.getElementById('analyticsTitle').textContent = meta.titulo;
+      document.getElementById('analyticsDesc').textContent = meta.desc;
 
-      renderForm();
-      renderTableHeader();
-    }
-
-    /* ══════════════════════════════════════════════════════════════
-       CARGA DE OPCIONES PADRE (con caché)
-    ══════════════════════════════════════════════════════════════ */
-    async function loadParentOptions(parentKey) {
-      if (parentCache[parentKey]) return parentCache[parentKey];
-      const parentCfg = entities[parentKey];
-      if (!parentCfg) return [];
       try {
-        const res = await authFetch(API_BASE + parentCfg.endpoint);
+        const res = await authFetch(API_BASE + meta.endpoint);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        parentCache[parentKey] = Array.isArray(data) ? data : (data.datos || data.items || []);
-        return parentCache[parentKey];
-      } catch (err) {
-        console.warn(`No se pudieron cargar opciones para ${parentKey}:`, err);
-        return null;
-      }
-    }
+        const parsed = meta.parser(data || []);
 
-    /* ══════════════════════════════════════════════════════════════
-       RENDER FORM
-    ══════════════════════════════════════════════════════════════ */
-    function renderForm() {
-      const cfg = entities[state.currentEntity];
-      refs.formFields.innerHTML = '';
+        // Renderizar gráfico con Chart.js
+        const ctx = document.getElementById('analyticsChartCanvas').getContext('2d');
+        if (chartInstance) chartInstance.destroy();
 
-      cfg.fields.forEach(field => {
-        if (field.createOnly && state.mode === 'edit') return;
-
-        const wrapper = document.createElement('div');
-        wrapper.className = 'field' + (field.type === 'textarea' || cfg.fields.length > 8 ? ' full' : '');
-
-        const lbl = document.createElement('label');
-        lbl.setAttribute('for', field.name);
-        lbl.textContent = field.label + (field.required ? ' *' : '');
-
-        let input;
-
-        if (field.type === 'textarea') {
-          input = document.createElement('textarea');
-        } else if (field.type === 'select') {
-          input = document.createElement('select');
-          const defOpt = document.createElement('option');
-          defOpt.value = '';
-          defOpt.textContent = field.required ? '-- Seleccionar --' : '-- Ninguno (opcional) --';
-          input.appendChild(defOpt);
-
-          if (field.options) {
-            field.options.forEach(opt => {
-              const o = document.createElement('option');
-              o.value = opt.value; o.textContent = opt.label;
-              input.appendChild(o);
-            });
-          } else if (field.parent) {
-            const loadingOpt = document.createElement('option');
-            loadingOpt.disabled = true;
-            loadingOpt.textContent = `Cargando ${entities[field.parent]?.label || field.parent}…`;
-            input.appendChild(loadingOpt);
-
-            loadParentOptions(field.parent).then(items => {
-              input.innerHTML = '';
-              input.appendChild(defOpt);
-              if (items === null) {
-                const e = document.createElement('option');
-                e.disabled = true;
-                e.textContent = `(Error al cargar ${entities[field.parent]?.label || field.parent})`;
-                input.appendChild(e);
-              } else if (!items?.length) {
-                const e = document.createElement('option');
-                e.disabled = true;
-                e.textContent = `(Sin registros en ${entities[field.parent]?.label || field.parent})`;
-                input.appendChild(e);
-              } else {
-                items.forEach(item => {
-                  const o = document.createElement('option');
-                  const val = item[field.valueKey || entities[field.parent].key];
-                  o.value = String(val);
-                  o.textContent = field.displayFn ? field.displayFn(item) : String(val);
-                  input.appendChild(o);
-                });
-              }
-              if (state.formData?.[field.name] !== undefined) {
-                input.value = String(state.formData[field.name]);
-              }
-            });
-          }
-        } else {
-          input = document.createElement('input');
-          input.type = field.type || 'text';
-          if (field.step) input.step = field.step;
-        }
-
-        input.id = field.name;
-        input.name = field.name;
-        input.required = !!field.required && !(field.readonly && state.mode === 'create');
-
-        if (field.readonly) input.readOnly = true;
-
-        if (field.type === 'password' && state.mode === 'edit') {
-          input.required = false;
-          input.placeholder = 'Dejar vacío para conservar contraseña actual';
-        }
-        if (field.readonlyOnEdit && state.mode === 'edit') input.readOnly = true;
-
-        if (state.mode === 'create' && field.name === cfg.key && !cfg.keyEditableOnCreate) {
-          input.placeholder = 'Auto-generado por el servidor';
-          input.readOnly = true;
-        }
-        if (state.mode === 'edit' && field.name === cfg.key) input.readOnly = true;
-
-        if (state.formData?.[field.name] !== undefined) {
-          input.value = state.formData[field.name];
-        }
-
-        wrapper.append(lbl, input);
-        refs.formFields.appendChild(wrapper);
-      });
-
-      refs.formTitle.textContent = state.mode === 'create' ? 'Crear registro' : 'Editar registro';
-    }
-
-    /* ══════════════════════════════════════════════════════════════
-       RENDER TABLE HEADER
-    ══════════════════════════════════════════════════════════════ */
-    function renderTableHeader() {
-      const cfg = entities[state.currentEntity];
-      const esAdmin = tieneRol('Administrador');
-      const cols = esAdmin ? [...cfg.headers, 'estado', 'acciones'] : [...cfg.headers, 'estado'];
-      refs.tableHead.innerHTML = '';
-      cols.forEach(h => {
-        const th = document.createElement('th');
-        th.textContent = h.replace(/_/g, ' ');
-        refs.tableHead.appendChild(th);
-      });
-    }
-
-    /* ══════════════════════════════════════════════════════════════
-       RENDER ROWS
-    ══════════════════════════════════════════════════════════════ */
-    function getCompositeKeyUrl(cfg, row) {
-      if (!cfg.compositeKey) return '';
-      const [k1, k2] = cfg.compositeKey;
-      return `${encodeURIComponent(row[k1])}/${encodeURIComponent(row[k2])}`;
-    }
-
-    function renderRows() {
-      const cfg = entities[state.currentEntity];
-      const esAdmin = tieneRol('Administrador');
-      refs.tableBody.innerHTML = '';
-      refs.kpiVisible.textContent = String(state.rows.length);
-
-      if (!state.rows.length) {
-        refs.tableBody.innerHTML = `<tr><td colspan="${cfg.headers.length + (esAdmin ? 2 : 1)}"><div class="empty">No hay registros activos en esta tabla.</div></td></tr>`;
-        return;
-      }
-
-      state.rows.forEach(row => {
-        const tr = document.createElement('tr');
-
-        cfg.headers.forEach(header => {
-          const td = document.createElement('td');
-          const val = row[header];
-          if (Array.isArray(val)) {
-            if (!val.length) {
-              td.textContent = '—';
-            } else {
-              val.forEach(nombre => {
-                const badge = document.createElement('span');
-                badge.className = 'role-badge';
-                badge.textContent = String(nombre);
-                td.appendChild(badge);
-              });
+        const chartConfig = {
+          type: meta.tipoGrafico,
+          data: {
+            labels: parsed.labels,
+            datasets: parsed.datasets
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'top', labels: { font: { family: 'system-ui', size: 12 } } },
+              tooltip: { padding: 10, boxPadding: 6 }
             }
-          } else {
-            td.textContent = val !== null && val !== undefined ? String(val) : '';
           }
-          tr.appendChild(td);
+        };
+
+        if (id === 10) {
+          chartConfig.options.scales = {
+            y: { type: 'linear', display: true, position: 'left', title: { display: true, text: 'Calificación (1-5)' } },
+            y1: { type: 'linear', display: true, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Distinciones' } }
+          };
+        }
+
+        chartInstance = new Chart(ctx, chartConfig);
+
+        // Renderizar tabla
+        const head = document.getElementById('analyticsTableHead');
+        const body = document.getElementById('analyticsTableBody');
+        head.innerHTML = `<tr>${parsed.headers.map(h => `<th>${h}</th>`).join('')}</tr>`;
+        body.innerHTML = parsed.rows.length
+          ? parsed.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')
+          : `<tr><td colspan="${parsed.headers.length}" style="text-align:center;padding:1rem;">Sin datos registrados para esta consulta.</td></tr>`;
+
+      } catch (err) {
+        showGlobalMessage(`No se pudo cargar la consulta: ${err.message}`, 'error');
+      }
+    }
+
+    /* ════════════════════════════════════════════════════════════════════════
+       6. CONSOLA DE GESTIÓN OPERATIVA CRUD (19 TABLAS)
+    ═════════════════════════════════════════════════════════════════════════ */
+    const CRUD_GROUPS = [
+      { id: 'v1_cat', label: '1. Catálogos Maestros (v1)' },
+      { id: 'v2_doc', label: '2. Núcleo Docente (v2)' },
+      { id: 'v2_rel', label: '3. Tablas Relacionales N:M (v2)' },
+      { id: 'v3_sec', label: '4. Módulo de Seguridad (v3)' }
+    ];
+
+    const CRUD_ENTITIES = {
+      area_conocimiento: { group: 'v1_cat', label: 'Área de conocimiento', endpoint: '/api/area_conocimiento', key: 'id', fields: ['id', 'gran_area', 'area', 'disciplina'] },
+      termino_clave: { group: 'v1_cat', label: 'Término clave', endpoint: '/api/termino_clave', key: 'termino', fields: ['termino', 'termino_ingles'] },
+      linea_investigacion: { group: 'v1_cat', label: 'Línea de investigación', endpoint: '/api/linea_investigacion', key: 'id', fields: ['id', 'nombre', 'descripcion'] },
+      programa: { group: 'v1_cat', label: 'Programa académico', endpoint: '/api/programa', key: 'id', fields: ['id', 'nombre', 'tipo', 'facultad'] },
+      red: { group: 'v1_cat', label: 'Red académica', endpoint: '/api/red', key: 'idr', fields: ['idr', 'nombre', 'pais'] },
+      docente: { group: 'v2_doc', label: 'Docente', endpoint: '/api/docente', key: 'cedula', fields: ['cedula', 'nombres', 'apellidos', 'correo', 'escalafon'] },
+      estudios_realizados: { group: 'v2_doc', label: 'Estudios realizados', endpoint: '/api/estudios_realizados', key: 'id', fields: ['id', 'titulo', 'universidad', 'tipo', 'docente'] },
+      evaluacion_docente: { group: 'v2_doc', label: 'Evaluación docente', endpoint: '/api/evaluacion_docente', key: 'id', fields: ['id', 'semestre', 'calificacion', 'docente'] },
+      reconocimiento: { group: 'v2_doc', label: 'Reconocimiento', endpoint: '/api/reconocimiento', key: 'id', fields: ['id', 'nombre', 'ambito', 'docente'] },
+      experiecia: { group: 'v2_doc', label: 'Experiencia previa', endpoint: '/api/experiecia', key: 'id', fields: ['id', 'institucion', 'tipo', 'docente'] },
+      apoyo_profesoral: { group: 'v2_doc', label: 'Apoyo profesoral (1:1)', endpoint: '/api/apoyo_profesoral', key: 'estudios', fields: ['estudios', 'con_apoyo', 'institucion', 'tipo'] },
+      beca: { group: 'v2_doc', label: 'Beca (1:1)', endpoint: '/api/beca', key: 'estudios', fields: ['estudios', 'tipo', 'institucion'] },
+      estudio_ac: { group: 'v2_rel', label: 'Estudio ↔ Área Con.', endpoint: '/api/estudio_ac', compositeKey: ['estudio', 'area_conocimiento'], fields: ['estudio', 'area_conocimiento'] },
+      docente_departamento: { group: 'v2_rel', label: 'Docente ↔ Programa', endpoint: '/api/docente_departamento', compositeKey: ['docente', 'departamento'], fields: ['docente', 'departamento', 'dedicacion'] },
+      intereses_futuros: { group: 'v2_rel', label: 'Docente ↔ Término Clave', endpoint: '/api/intereses_futuros', compositeKey: ['docente', 'termino_clave'], fields: ['docente', 'termino_clave'] },
+      red_docente: { group: 'v2_rel', label: 'Red ↔ Docente', endpoint: '/api/red_docente', compositeKey: ['red', 'docente'], fields: ['red', 'docente', 'fecha_inicio'] },
+      usuario: { group: 'v3_sec', label: 'Usuario', endpoint: '/api/usuario', key: 'id', adminOnly: true, fields: ['id', 'username', 'email', 'nombre_completo', 'password'] },
+      rol: { group: 'v3_sec', label: 'Rol del sistema', endpoint: '/api/rol', key: 'id', adminOnly: true, fields: ['id', 'nombre', 'descripcion'] }
+    };
+
+    let activeEntity = 'docente';
+    let currentRows = [];
+    let crudMode = 'create'; // 'create' | 'edit'
+
+    function initCrud() {
+      buildCrudNav();
+      changeCrudEntity(activeEntity);
+    }
+
+    function buildCrudNav() {
+      const container = document.getElementById('entityNav');
+      if (!container) return;
+      container.innerHTML = '';
+
+      CRUD_GROUPS.forEach(g => {
+        const items = Object.entries(CRUD_ENTITIES)
+          .filter(([, cfg]) => cfg.group === g.id)
+          .filter(([, cfg]) => !cfg.adminOnly || tieneRol('Administrador'));
+
+        if (!items.length) return;
+
+        const title = document.createElement('div');
+        title.className = 'nav-section-title';
+        title.textContent = g.label;
+        container.appendChild(title);
+
+        const group = document.createElement('div');
+        group.className = 'nav-group';
+
+        items.forEach(([key, cfg]) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'nav-button' + (key === activeEntity ? ' active' : '');
+          btn.innerHTML = `<span>${cfg.label}</span><span class="nav-badge">${cfg.compositeKey ? 'N:M' : 'PK'}</span>`;
+          btn.onclick = () => changeCrudEntity(key);
+          group.appendChild(btn);
         });
-
-        // Estado
-        const statusTd = document.createElement('td');
-        const isActive = !(row.activo === false || row.activo === 0);
-        statusTd.innerHTML = `<span class="status-pill ${isActive ? 'active' : 'inactive'}">${isActive ? 'Activo' : 'Inactivo'}</span>`;
-        tr.appendChild(statusTd);
-
-        // Acciones (solo Administrador)
-        if (esAdmin) {
-          const actionsTd = document.createElement('td');
-          actionsTd.className = 'cell-actions';
-
-          // Botón Roles (solo entidad usuario)
-          if (!cfg.compositeKey && state.currentEntity === 'usuario') {
-            const rolesBtn = document.createElement('button');
-            rolesBtn.type = 'button';
-            rolesBtn.className = 'action-btn btn-primary';
-            rolesBtn.textContent = 'Roles';
-            rolesBtn.title = 'Gestionar roles asignados a este usuario';
-            rolesBtn.addEventListener('click', () => openRolesModal(row));
-            actionsTd.appendChild(rolesBtn);
-          }
-
-          if (!cfg.compositeKey) {
-            const editBtn = document.createElement('button');
-            editBtn.type = 'button';
-            editBtn.className = 'action-btn';
-            editBtn.textContent = 'Editar';
-            editBtn.title = 'PUT — Cargar en formulario para actualización completa';
-            editBtn.addEventListener('click', () => loadIntoForm(row));
-
-            const patchBtn = document.createElement('button');
-            patchBtn.type = 'button';
-            patchBtn.className = 'action-btn btn-success';
-            patchBtn.textContent = 'Patch';
-            patchBtn.title = 'PATCH — Actualización parcial';
-            patchBtn.addEventListener('click', () => loadIntoForm(row, true));
-
-            actionsTd.append(editBtn, patchBtn);
-          }
-
-          const deleteBtn = document.createElement('button');
-          deleteBtn.type = 'button';
-          deleteBtn.className = 'action-btn btn-danger';
-          deleteBtn.textContent = 'Eliminar';
-          deleteBtn.title = 'DELETE — Borrado lógico (activo = 0)';
-          deleteBtn.addEventListener('click', () => logicalDelete(row));
-          actionsTd.appendChild(deleteBtn);
-
-          tr.appendChild(actionsTd);
-        }
-        refs.tableBody.appendChild(tr);
+        container.appendChild(group);
       });
+
+      // Permisos de escritura en CRUD
+      const puedeEscribir = tieneRol('Administrador');
+      const editor = document.getElementById('entityEditorCard');
+      const newBtn = document.getElementById('newBtn');
+      if (editor) editor.style.display = puedeEscribir ? 'block' : 'none';
+      if (newBtn) newBtn.style.display = puedeEscribir ? 'inline-flex' : 'none';
     }
 
-    /* ══════════════════════════════════════════════════════════════
-       FETCH ROWS
-    ══════════════════════════════════════════════════════════════ */
-    async function fetchRows() {
-      const cfg = entities[state.currentEntity];
-      setMessage('Cargando registros desde la API…', 'warn');
+    async function changeCrudEntity(key) {
+      activeEntity = key;
+      const cfg = CRUD_ENTITIES[key];
+      document.getElementById('currentEntityTitle').textContent = cfg.label;
+      document.getElementById('currentEntitySubtitle').textContent = `Recurso REST: ${cfg.endpoint}`;
+      buildCrudNav();
+      buildFormFields();
+      await fetchCrudRows();
+    }
+
+    async function fetchCrudRows() {
+      const cfg = CRUD_ENTITIES[activeEntity];
       try {
-        const response = await authFetch(API_BASE + cfg.endpoint);
-        if (response.status === 403) {
-          state.rows = [];
-          renderRows();
-          setApiStatus(false);
-          setMessage('No tienes permisos para consultar este módulo.', 'error');
-          return;
-        }
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const data = await response.json();
-        state.rows = Array.isArray(data) ? data : (data.datos || data.items || []);
-        renderRows();
-        setApiStatus(true);
-        setMessage(`${state.rows.length} registros cargados de ${cfg.label.toLowerCase()}.`, 'success');
+        const res = await authFetch(API_BASE + cfg.endpoint);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        currentRows = await res.json() || [];
+        document.getElementById('kpiCount').textContent = `${currentRows.length} registros`;
+        renderCrudTable();
       } catch (err) {
-        state.rows = [];
-        renderRows();
-        setApiStatus(false);
-        setMessage(`No fue posible conectar con ${cfg.endpoint}. Verifica si el backend está activo.`, 'error');
+        showGlobalMessage(`No fue posible cargar registros: ${err.message}`, 'error');
       }
     }
 
-    function setApiStatus(ok) {
-      refs.apiStatus.textContent = ok ? 'conectada' : 'sin conexión';
-      refs.apiStatus.style.color = ok ? 'var(--color-success)' : 'var(--color-error)';
+    function renderCrudTable() {
+      const cfg = CRUD_ENTITIES[activeEntity];
+      const thead = document.getElementById('tableHead');
+      const tbody = document.getElementById('tableBody');
+      const fields = cfg.fields;
+
+      thead.innerHTML = `<tr>${fields.map(f => `<th>${f}</th>`).join('')}<th>Acciones</th></tr>`;
+      if (!currentRows.length) {
+        tbody.innerHTML = `<tr><td colspan="${fields.length + 1}" style="text-align:center;padding:1rem;">Sin registros activos.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = currentRows.map(r => `
+        <tr>
+          ${fields.map(f => `<td>${r[f] !== null && r[f] !== undefined ? r[f] : '-'}</td>`).join('')}
+          <td>
+            <button class="btn-brand-outline small" style="padding:2px 6px;font-size:10px;" onclick="editCrudRow('${r[cfg.key || fields[0]]}')">Ver</button>
+            ${activeEntity === 'usuario' && tieneRol('Administrador') ? `<button class="btn-brand-secondary small" style="padding:2px 6px;font-size:10px;" onclick="openRolesModal(${r.id}, '${r.username}')">Roles</button>` : ''}
+          </td>
+        </tr>
+      `).join('');
     }
 
-    /* ══════════════════════════════════════════════════════════════
-       CARGAR REGISTRO EN FORMULARIO
-    ══════════════════════════════════════════════════════════════ */
-    function loadIntoForm(row, patchOnly = false) {
-      const cfg = entities[state.currentEntity];
-      state.mode = 'edit';
-      state.editingKey = cfg.compositeKey ? null : row[cfg.key];
-      state.editingRow = row;
-      state.formData = { ...row };
+    function buildFormFields() {
+      const cfg = CRUD_ENTITIES[activeEntity];
+      const box = document.getElementById('formFields');
+      box.innerHTML = cfg.fields.map(f => `
+        <div class="form-group">
+          <label for="field_${f}">${f.toUpperCase()}</label>
+          <input type="${f.includes('password') ? 'password' : 'text'}" id="field_${f}" name="${f}" ${f === 'id' && !cfg.keyEditable ? 'placeholder="Auto generado"' : ''} />
+        </div>
+      `).join('');
+    }
 
-      renderStaticEntityUI();
+    function setMode(mode) {
+      crudMode = mode;
+      document.getElementById('formTitle').textContent = mode === 'create' ? 'Crear registro' : 'Modificar registro';
+      document.getElementById('deleteBtn').style.display = (mode === 'edit' && tieneRol('Administrador')) ? 'inline-flex' : 'none';
+      if (mode === 'create') resetForm();
+    }
 
-      cfg.fields.forEach(field => {
-        const input = document.getElementById(field.name);
-        if (input && row[field.name] !== undefined && row[field.name] !== null) {
-          const val = String(row[field.name]);
-          input.value = field.type === 'date' ? val.slice(0, 10) : val;
-        }
+    function resetForm() {
+      document.getElementById('entityForm').reset();
+    }
+
+    function editCrudRow(keyVal) {
+      const cfg = CRUD_ENTITIES[activeEntity];
+      const row = currentRows.find(r => String(r[cfg.key || cfg.fields[0]]) === String(keyVal));
+      if (!row) return;
+      setMode('edit');
+      cfg.fields.forEach(f => {
+        const inp = document.getElementById(`field_${f}`);
+        if (inp) inp.value = row[f] || '';
       });
-
-      refs.formTitle.textContent = patchOnly ? 'Preparado para PATCH' : 'Editar registro';
-      refs.formHint.textContent  = patchOnly
-        ? 'Modifica solo los campos necesarios y usa PATCH parcial.'
-        : 'Edita los campos y guarda con PUT completo.';
-      refs.kpiMode.textContent = patchOnly ? 'Patch' : 'Editar';
-      document.getElementById('deleteBtn').style.display = 'inline-flex';
-      document.getElementById('entityEditorCard')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
-    /* ══════════════════════════════════════════════════════════════
-       RECOLECTAR DATOS DEL FORMULARIO
-    ══════════════════════════════════════════════════════════════ */
-    function collectFormData({ partial = false } = {}) {
-      const cfg = entities[state.currentEntity];
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+      if (!tieneRol('Administrador')) {
+        showGlobalMessage('Acceso denegado: solo el Administrador puede modificar registros.', 'error');
+        return;
+      }
+      const cfg = CRUD_ENTITIES[activeEntity];
       const payload = {};
-
-      cfg.fields.forEach(field => {
-        const input = document.getElementById(field.name);
-        if (!input) return;
-        const rawValue = input.value;
-
-        // Password vacío en edición → conservar actual
-        if (state.currentEntity === 'usuario' && state.mode === 'edit'
-            && field.name === 'password' && rawValue === '') return;
-
-        if (partial) {
-          if (rawValue === '' || (field.name === cfg.key && !cfg.keyEditableOnCreate)) return;
-        }
-
-        if (rawValue === '' && !partial) {
-          payload[field.name] = field.required ? rawValue : null;
-        } else if (field.type === 'number' && rawValue !== '') {
-          payload[field.name] = Number(rawValue);
-        } else if (field.name === 'ins_acreditada' || field.name === 'con_apoyo') {
-          payload[field.name] = Number(rawValue);
-        } else {
-          payload[field.name] = rawValue;
-        }
+      cfg.fields.forEach(f => {
+        const val = document.getElementById(`field_${f}`)?.value;
+        if (val !== undefined && val !== '') payload[f] = val;
       });
 
-      if (state.mode === 'create' && !cfg.keyEditableOnCreate && cfg.key) {
-        delete payload[cfg.key];
-      }
-
-      // PUT de usuario: solo email, nombre_completo, password
-      if (state.currentEntity === 'usuario' && state.mode === 'edit') {
-        delete payload.username;
-        delete payload.rol_id;
-      }
-
-      return payload;
-    }
-
-    /* ══════════════════════════════════════════════════════════════
-       CREAR / ACTUALIZAR (POST / PUT)
-    ══════════════════════════════════════════════════════════════ */
-    async function createOrUpdate(event) {
-      event.preventDefault();
-      const cfg = entities[state.currentEntity];
-      const payload = collectFormData();
-
-      if (cfg.compositeKey) {
-        await sendRequest(API_BASE + cfg.endpoint, 'POST', payload, `Relación ${cfg.label} creada exitosamente.`);
-        return;
-      }
-
-      const method = state.mode === 'create' ? 'POST' : 'PUT';
-      const url = state.mode === 'create'
-        ? API_BASE + cfg.endpoint
-        : `${API_BASE + cfg.endpoint}/${encodeURIComponent(state.editingKey)}`;
-
-      await sendRequest(url, method, payload, `${cfg.label} ${state.mode === 'create' ? 'creado' : 'actualizado'} correctamente.`);
-    }
-
-    /* ══════════════════════════════════════════════════════════════
-       PATCH PARCIAL
-    ══════════════════════════════════════════════════════════════ */
-    async function partialUpdate() {
-      const cfg = entities[state.currentEntity];
-      if (state.mode !== 'edit' || state.editingKey === null) {
-        setMessage('Primero selecciona un registro de la tabla para aplicar PATCH.', 'warn');
-        return;
-      }
-      const payload = collectFormData({ partial: true });
-      if (cfg.key) delete payload[cfg.key];
-      if (state.currentEntity === 'usuario') {
-        delete payload.username;
-        delete payload.rol_id;
-      }
-      if (!Object.keys(payload).length) {
-        setMessage('PATCH debe incluir al menos un campo modificado.', 'warn');
-        return;
-      }
-      await sendRequest(`${API_BASE + cfg.endpoint}/${encodeURIComponent(state.editingKey)}`, 'PATCH', payload, `${cfg.label} actualizado parcialmente.`);
-    }
-
-    /* ══════════════════════════════════════════════════════════════
-       DELETE LÓGICO
-    ══════════════════════════════════════════════════════════════ */
-    async function logicalDelete(rowOrKey) {
-      const cfg = entities[state.currentEntity];
-      let url = '';
-      let displayId = '';
-
-      if (cfg.compositeKey) {
-        const row = typeof rowOrKey === 'object' ? rowOrKey : state.editingRow;
-        if (!row) { setMessage('No se pudo identificar el registro a eliminar.', 'error'); return; }
-        url = `${API_BASE + cfg.endpoint}/${getCompositeKeyUrl(cfg, row)}`;
-        displayId = `[${row[cfg.compositeKey[0]]}, ${row[cfg.compositeKey[1]]}]`;
-      } else {
-        const key = typeof rowOrKey === 'object' ? rowOrKey[cfg.key] : rowOrKey;
-        url = `${API_BASE + cfg.endpoint}/${encodeURIComponent(key)}`;
-        displayId = key;
-      }
-
-      if (!confirm(`DELETE para ${cfg.label.toLowerCase()} ${displayId}. El backend marcará borrado lógico (activo = 0). ¿Continuar?`)) return;
-
       try {
-        const response = await authFetch(url, { method: 'DELETE' });
-        if (response.status === 403) { setMessage('No tienes permisos para realizar esta acción.', 'error'); return; }
-        if (!response.ok && response.status !== 204) {
-          const text = await response.text();
-          let data = null;
-          try { data = JSON.parse(text); } catch {}
-          throw new Error((data && (data.mensaje || data.title)) || text || `HTTP ${response.status}`);
-        }
-        setMessage(`Registro ${displayId} eliminado lógicamente con éxito.`, 'success');
-        delete parentCache[state.currentEntity];
-        resetForm();
-        fetchRows();
-      } catch (err) {
-        setMessage(`Error al eliminar: ${err.message}`, 'error');
-      }
-    }
+        const isEdit = crudMode === 'edit';
+        const keyVal = payload[cfg.key || cfg.fields[0]];
+        const url = isEdit ? `${API_BASE}${cfg.endpoint}/${keyVal}` : `${API_BASE}${cfg.endpoint}`;
+        const method = isEdit ? 'PUT' : 'POST';
 
-    async function deleteFromForm() {
-      const cfg = entities[state.currentEntity];
-      if (cfg.compositeKey) {
-        if (!state.editingRow) { setMessage('Selecciona un registro de la tabla para eliminar.', 'warn'); return; }
-        await logicalDelete(state.editingRow);
-      } else {
-        if (state.mode !== 'edit' || state.editingKey === null) {
-          setMessage('Primero selecciona un registro de la tabla para eliminar.', 'warn'); return;
-        }
-        await logicalDelete(state.editingKey);
-      }
-    }
-
-    /* ══════════════════════════════════════════════════════════════
-       SEND REQUEST (helper)
-    ══════════════════════════════════════════════════════════════ */
-    async function sendRequest(url, method, payload, successMessage) {
-      try {
-        const response = await authFetch(url, {
+        const res = await authFetch(url, {
           method,
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
-        const text = await response.text();
-        let data = null;
-        try { data = text ? JSON.parse(text) : null; } catch {}
-
-        if (response.status === 403) { setMessage('No tienes permisos para realizar esta acción.', 'error'); return; }
-        if (!response.ok) {
-          const errorMsg = (data && (data.mensaje || data.detail || data.title)) || text || `HTTP ${response.status}`;
-          throw new Error(errorMsg);
+        if (!res.ok) {
+          const errData = await res.json().catch(() => null);
+          throw new Error(errData?.mensaje || `Error HTTP ${res.status}`);
         }
-        setMessage(successMessage, 'success');
-        // Invalidar caché si la entidad modificada actúa como tabla padre
-        delete parentCache[state.currentEntity];
+        showGlobalMessage(`Registro guardado exitosamente.`, 'success');
         resetForm();
-        fetchRows();
+        setMode('create');
+        await fetchCrudRows();
       } catch (err) {
-        setMessage(`Error en ${method}: ${err.message}`, 'error');
+        showGlobalMessage(`Error al guardar: ${err.message}`, 'error');
       }
     }
 
-    /* ══════════════════════════════════════════════════════════════
-       RESET FORM
-    ══════════════════════════════════════════════════════════════ */
-    function resetForm() {
-      state.mode = 'create';
-      state.editingKey = null;
-      state.editingRow = null;
-      state.formData = {};
-      renderStaticEntityUI();
-      refs.entityForm.reset();
-      refs.kpiMode.textContent = 'Crear';
-      document.getElementById('deleteBtn').style.display = 'none';
-      refs.messageBox.innerHTML = `<div class="notice success">Formulario listo. Completa los campos y presiona <strong>Guardar</strong>.</div>`;
-      const primerCampo = refs.formFields.querySelector('input:not([readonly]),textarea,select');
-      if (primerCampo) primerCampo.focus();
-    }
+    async function handleDelete() {
+      if (!confirm('¿Deseas realizar el borrado lógico de este registro?')) return;
+      const cfg = CRUD_ENTITIES[activeEntity];
+      const keyVal = document.getElementById(`field_${cfg.key || cfg.fields[0]}`)?.value;
+      if (!keyVal) return;
 
-    function setMessage(message, type = 'warn') {
-      refs.messageBox.innerHTML = `<div class="notice ${type}">${message}</div>`;
-    }
-
-    /* ══════════════════════════════════════════════════════════════
-       CHECK API
-    ══════════════════════════════════════════════════════════════ */
-    async function checkApi() {
       try {
-        const response = await authFetch(API_BASE + '/api/area_conocimiento');
-        if (!response.ok) throw new Error();
-        setApiStatus(true);
-        setMessage('API conectada y respondiendo correctamente.', 'success');
-      } catch {
-        setApiStatus(false);
-        setMessage('La API no respondió o el token expiró. Verifica que el backend esté corriendo.', 'error');
+        const res = await authFetch(`${API_BASE}${cfg.endpoint}/${keyVal}`, { method: 'DELETE' });
+        if (!res.ok && res.status !== 204) throw new Error(`HTTP ${res.status}`);
+        showGlobalMessage('Registro eliminado correctamente.', 'warn');
+        resetForm();
+        setMode('create');
+        await fetchCrudRows();
+      } catch (err) {
+        showGlobalMessage(`Error al eliminar: ${err.message}`, 'error');
       }
     }
 
-    /* ══════════════════════════════════════════════════════════════
-       MODAL ROLES (V3 — gestión de roles de usuario)
-    ══════════════════════════════════════════════════════════════ */
-    let rolesModalUsuario = null;
-
-    function openRolesModal(usuario) {
-      rolesModalUsuario = usuario;
-      const modal = document.getElementById('rolesModal');
-      if (!modal) return;
-      document.getElementById('rolesModalUser').textContent = usuario.username || `#${usuario.id}`;
-      const msg = document.getElementById('rolesModalMessage');
-      if (msg) msg.innerHTML = '';
-      modal.style.display = 'flex';
-      renderRolesModalList();
+    /* ── Roles Modal ─────────────────────────────────────────────────── */
+    let rolesModalUserId = null;
+    async function openRolesModal(userId, username) {
+      rolesModalUserId = userId;
+      document.getElementById('rolesModalUser').textContent = username || `#${userId}`;
+      document.getElementById('rolesModal').style.display = 'flex';
+      await renderRolesList();
     }
-
     function closeRolesModal() {
-      const modal = document.getElementById('rolesModal');
-      if (modal) modal.style.display = 'none';
-      rolesModalUsuario = null;
+      document.getElementById('rolesModal').style.display = 'none';
     }
-
-    async function renderRolesModalList() {
-      const cont = document.getElementById('rolesModalList');
-      if (!cont || !rolesModalUsuario) return;
-      cont.innerHTML = '<div class="empty">Cargando roles…</div>';
-
+    async function renderRolesList() {
+      const box = document.getElementById('rolesModalList');
+      box.innerHTML = 'Cargando roles…';
       try {
-        const [resTodos, resAsignados] = await Promise.all([
+        const [rTodos, rAsignados] = await Promise.all([
           authFetch(API_BASE + '/api/rol'),
-          authFetch(API_BASE + `/api/usuario/${rolesModalUsuario.id}/roles`)
+          authFetch(API_BASE + `/api/usuario/${rolesModalUserId}/roles`)
         ]);
+        const todos = await rTodos.json() || [];
+        const asignados = await rAsignados.json() || [];
 
-        if (resTodos.status === 403 || resAsignados.status === 403) {
-          cont.innerHTML = '<div class="notice error">No tienes permisos para administrar roles.</div>';
-          return;
-        }
-        if (!resTodos.ok || !resAsignados.ok) throw new Error(`HTTP ${resTodos.status}/${resAsignados.status}`);
-
-        const todos = await resTodos.json();
-        const asignados = await resAsignados.json();
-        const nombresAsignados = new Set((asignados || []).map(r => typeof r === 'string' ? r : r.nombre));
-
-        cont.innerHTML = '';
-        if (!Array.isArray(todos) || !todos.length) {
-          cont.innerHTML = '<div class="empty">No hay roles activos.</div>';
-          return;
-        }
-
-        todos.forEach(rol => {
-          const tiene = nombresAsignados.has(rol.nombre);
-          const row = document.createElement('div');
-          row.className = 'role-row';
-
-          const meta = document.createElement('div');
-          meta.className = 'role-meta';
-          const nombre = document.createElement('strong');
-          nombre.textContent = rol.nombre;
-          const desc = document.createElement('small');
-          desc.textContent = rol.descripcion || 'Sin descripción';
-          meta.append(nombre, desc);
-
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'action-btn ' + (tiene ? 'btn-danger' : 'btn-success');
-          btn.textContent = tiene ? 'Remover' : 'Asignar';
-          btn.addEventListener('click', () => toggleRol(rol.id, tiene));
-
-          row.append(meta, btn);
-          cont.appendChild(row);
-        });
+        box.innerHTML = todos.map(rol => {
+          const tiene = asignados.includes(rol.nombre);
+          return `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--color-borde);">
+              <div>
+                <strong style="font-size:var(--texto-sm);">${rol.nombre}</strong>
+                <p style="font-size:11px;color:var(--color-texto-muted);">${rol.descripcion || ''}</p>
+              </div>
+              <button class="${tiene ? 'btn-danger' : 'btn-brand-primary'} small" onclick="toggleRole(${rol.id}, ${tiene})">
+                ${tiene ? 'Remover' : 'Asignar'}
+              </button>
+            </div>
+          `;
+        }).join('');
       } catch (err) {
-        cont.innerHTML = `<div class="notice error">No se pudieron cargar los roles: ${err.message}</div>`;
+        box.innerHTML = `Error al cargar roles: ${err.message}`;
       }
     }
-
-    async function toggleRol(rolId, asignado) {
-      if (!rolesModalUsuario) return;
-      const url = `${API_BASE}/api/usuario/${rolesModalUsuario.id}/roles/${rolId}`;
-      const msg = document.getElementById('rolesModalMessage');
+    async function toggleRole(rolId, yaAsignado) {
       try {
-        const response = await authFetch(url, { method: asignado ? 'DELETE' : 'POST' });
-        if (response.status === 403) {
-          if (msg) msg.innerHTML = '<div class="notice error">No tienes permisos para realizar esta acción.</div>';
-          return;
-        }
-        if (!response.ok && response.status !== 204 && response.status !== 201) {
-          const text = await response.text();
-          let data = null;
-          try { data = text ? JSON.parse(text) : null; } catch {}
-          throw new Error((data && data.mensaje) || text || `HTTP ${response.status}`);
-        }
-        if (msg) msg.innerHTML = `<div class="notice success">Rol ${asignado ? 'removido' : 'asignado'} correctamente.</div>`;
-        await renderRolesModalList();
-        await fetchRows();
+        const url = `${API_BASE}/api/usuario/${rolesModalUserId}/roles/${rolId}`;
+        const res = await authFetch(url, { method: yaAsignado ? 'DELETE' : 'POST' });
+        if (!res.ok && res.status !== 204 && res.status !== 201) throw new Error(`HTTP ${res.status}`);
+        await renderRolesList();
       } catch (err) {
-        if (msg) msg.innerHTML = `<div class="notice error">Error al actualizar roles: ${err.message}</div>`;
+        document.getElementById('rolesModalMessage').innerHTML = `<div class="notice error">${err.message}</div>`;
       }
     }
 
-    /* ══════════════════════════════════════════════════════════════
-       EVENT LISTENERS
-    ══════════════════════════════════════════════════════════════ */
-    document.getElementById('refreshBtn').addEventListener('click', fetchRows);
-    document.getElementById('newBtn').addEventListener('click', resetForm);
-    document.getElementById('reloadApiBtn').addEventListener('click', checkApi);
-    document.getElementById('clearBtn').addEventListener('click', resetForm);
-    document.getElementById('patchBtn').addEventListener('click', partialUpdate);
-    document.getElementById('deleteBtn').addEventListener('click', deleteFromForm);
-    refs.entityForm.addEventListener('submit', createOrUpdate);
-
-    // Auth
-    document.getElementById('loginForm')?.addEventListener('submit', handleLoginSubmit);
-    document.getElementById('logoutBtn')?.addEventListener('click', handleLogoutClick);
-    document.getElementById('loginOpenBtn')?.addEventListener('click', () => openLoginModal());
-    document.getElementById('quickAdminBtn')?.addEventListener('click', () => {
-      document.getElementById('loginUsername').value = 'admin';
-      document.getElementById('loginPassword').value = 'PasswordSegura123!';
-    });
-    document.getElementById('quickLectorBtn')?.addEventListener('click', () => {
-      document.getElementById('loginUsername').value = 'lector';
-      document.getElementById('loginPassword').value = 'PasswordSegura123!';
-    });
-
-    // Roles modal
-    document.getElementById('rolesModalClose')?.addEventListener('click', closeRolesModal);
-    document.getElementById('rolesModal')?.addEventListener('click', e => {
-      if (e.target.id === 'rolesModal') closeRolesModal();
-    });
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') closeRolesModal();
-    });
-
-    /* ══════════════════════════════════════════════════════════════
-       INIT
-    ══════════════════════════════════════════════════════════════ */
-    initTheme();
-    buildNav();
+    /* ── Inicialización General ──────────────────────────────────────── */
     updateAuthUI();
-    renderStaticEntityUI();
-
-    // Si hay sesión guardada, cargar datos directamente; si no, mostrar login
-    if (getStoredToken()) {
-      fetchRows();
-    } else {
-      openLoginModal('Inicia sesión para comenzar a gestionar los datos.', 'warn');
-      refs.messageBox.innerHTML = `<div class="notice warn">Autentícate para acceder al sistema.</div>`;
-    }
   </script>
 </body>
 </html>

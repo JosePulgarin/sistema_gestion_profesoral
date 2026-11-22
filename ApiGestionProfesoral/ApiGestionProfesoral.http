@@ -1040,3 +1040,77 @@ Authorization: Bearer {{tokenConsulta}}
 Accept: application/json
 
 ###
+
+# =============================================================================
+# 21. ANALÍTICA Y DASHBOARD (V4 - 10 Consultas Multitabla >= 4 tablas)
+# =============================================================================
+
+# 1. Docentes becados por programa (5 tablas)
+GET {{ApiGestionProfesoral_HostAddress}}/api/analitica/docentes-becados-programa
+Authorization: Bearer {{tokenAdmin}}
+Accept: application/json
+
+###
+
+# 2. Formación por área de conocimiento (4 tablas)
+GET {{ApiGestionProfesoral_HostAddress}}/api/analitica/formacion-area-conocimiento
+Authorization: Bearer {{tokenAdmin}}
+Accept: application/json
+
+###
+
+# 3. Rendimiento histórico por programa (4 tablas)
+GET {{ApiGestionProfesoral_HostAddress}}/api/analitica/rendimiento-historico-programa
+Authorization: Bearer {{tokenAdmin}}
+Accept: application/json
+
+###
+
+# 4. Redes internacionales por programa (5 tablas)
+GET {{ApiGestionProfesoral_HostAddress}}/api/analitica/redes-internacionales-programa
+Authorization: Bearer {{tokenAdmin}}
+Accept: application/json
+
+###
+
+# 5. Alineación de intereses de investigación (4 tablas)
+GET {{ApiGestionProfesoral_HostAddress}}/api/analitica/alineacion-intereses-investigacion
+Authorization: Bearer {{tokenAdmin}}
+Accept: application/json
+
+###
+
+# 6. Reconocimientos por programa (4 tablas)
+GET {{ApiGestionProfesoral_HostAddress}}/api/analitica/reconocimientos-programa
+Authorization: Bearer {{tokenAdmin}}
+Accept: application/json
+
+###
+
+# 7. Apoyos profesorales e inversión (5 tablas)
+GET {{ApiGestionProfesoral_HostAddress}}/api/analitica/apoyos-profesorales-inversion
+Authorization: Bearer {{tokenAdmin}}
+Accept: application/json
+
+###
+
+# 8. Experiencia vs escalafón (4 tablas)
+GET {{ApiGestionProfesoral_HostAddress}}/api/analitica/experiencia-vs-escalafon
+Authorization: Bearer {{tokenAdmin}}
+Accept: application/json
+
+###
+
+# 9. Becarios por línea de investigación (4 tablas)
+GET {{ApiGestionProfesoral_HostAddress}}/api/analitica/becarios-linea-investigacion
+Authorization: Bearer {{tokenAdmin}}
+Accept: application/json
+
+###
+
+# 10. Distinciones vs evaluación docente (5 tablas)
+GET {{ApiGestionProfesoral_HostAddress}}/api/analitica/distinciones-vs-evaluacion
+Authorization: Bearer {{tokenAdmin}}
+Accept: application/json
+
+###

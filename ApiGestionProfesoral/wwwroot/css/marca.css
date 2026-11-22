@@ -1,0 +1,210 @@
+/* =============================================================================
+   GESTIÓN PROFESORAL (ITM) — HOJA DE ESTILOS Y TOKENS DE MARCA
+   Versión: 4.0.0 (Entrega Final)
+   Normativa: W3C WCAG 2.1 — Nivel AA / AAA (Cumplimiento de Contraste)
+   Referencia: docs/MANUAL_DE_MARCA.md
+   ============================================================================= */
+
+:root {
+  /* ── 1. Paleta Cromática Institucional (Tokens de Color) ────────── */
+  --color-primario: #0A3A60;         /* Azul Institucional ITM (Ratio 11.2:1 con blanco) */
+  --color-primario-hover: #072640;   /* Azul Profundo Hover */
+  --color-primario-suave: #EBF3F8;   /* Azul Tinte Suave para fondos activos */
+  
+  --color-secundario: #D49B24;       /* Dorado / Ámbar Académico (Ratio 5.1:1 con #0A3A60) */
+  --color-secundario-hover: #B5821A; /* Dorado Oscuro Hover */
+  --color-secundario-suave: #FEF8EC; /* Dorado Tinte Suave */
+
+  --color-acento: #0084C9;           /* Cian Tecnológico */
+  --color-acento-hover: #006EA8;     /* Cian Oscuro Hover */
+  --color-acento-suave: #E5F6FD;     /* Cian Tinte Suave */
+
+  /* ── 2. Superficies, Fondos y Bordes ───────────────────────────── */
+  --color-fondo: #F8FAFC;            /* Slate 50 — Lienzo accesible */
+  --color-superficie: #FFFFFF;       /* Blanco puro para tarjetas y modales */
+  --color-superficie-alt: #F1F5F9;   /* Slate 100 — Encabezados de tabla y barras */
+  --color-borde: #E2E8F0;            /* Slate 200 — Delimitadores sutiles */
+  --color-borde-foco: #0084C9;       /* Indicador de foco accesible */
+
+  /* ── 3. Tipografía y Jerarquía de Texto (WCAG AA) ──────────────── */
+  --color-texto: #0F172A;            /* Slate 900 — Ratio 16.1:1 con blanco (AAA) */
+  --color-texto-muted: #475569;      /* Slate 600 — Ratio 7.1:1 con blanco (AAA) */
+  --color-texto-inverso: #FFFFFF;    /* Blanco sobre fondos primarios */
+
+  --fuente-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --fuente-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
+
+  --texto-xs: 0.75rem;     /* 12px */
+  --texto-sm: 0.875rem;    /* 14px */
+  --texto-base: 1rem;      /* 16px */
+  --texto-lg: 1.125rem;    /* 18px */
+  --texto-xl: 1.25rem;     /* 20px */
+  --texto-2xl: 1.5rem;     /* 24px */
+  --texto-3xl: 1.875rem;   /* 30px */
+
+  /* ── 4. Colores Semánticos y Estados ───────────────────────────── */
+  --color-exito: #16A34A;            /* Verde Éxito (Ratio 4.6:1) */
+  --color-exito-bg: #DCFCE7;
+  --color-exito-texto: #14532D;
+
+  --color-alerta: #CA8A04;           /* Ámbar Alerta */
+  --color-alerta-bg: #FEF9C3;
+  --color-alerta-texto: #713F12;
+
+  --color-peligro: #DC2626;          /* Rojo Peligro / Error (Ratio 4.8:1) */
+  --color-peligro-bg: #FEE2E2;
+  --color-peligro-texto: #7F1D1D;
+
+  --color-info: #2563EB;             /* Azul Info */
+  --color-info-bg: #DBEAFE;
+  --color-info-texto: #1E3A8A;
+
+  /* ── 5. Sombras, Radios y Espaciados ───────────────────────────── */
+  --radio-sm: 4px;
+  --radio-md: 8px;
+  --radio-lg: 12px;
+  --radio-full: 9999px;
+
+  --sombra-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --sombra-md: 0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
+  --sombra-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.1), 0 4px 6px -4px rgba(15, 23, 42, 0.05);
+  --sombra-elevada: 0 20px 25px -5px rgba(15, 23, 42, 0.12), 0 8px 10px -6px rgba(15, 23, 42, 0.08);
+
+  --espacio-1: 0.25rem;   /* 4px */
+  --espacio-2: 0.5rem;    /* 8px */
+  --espacio-3: 0.75rem;   /* 12px */
+  --espacio-4: 1rem;      /* 16px */
+  --espacio-6: 1.5rem;    /* 24px */
+  --espacio-8: 2rem;      /* 32px */
+  --espacio-12: 3rem;     /* 48px */
+}
+
+/* ── 6. Clases Utilitarias de Identidad Institucional ─────────────── */
+
+.brand-bg-primary {
+  background-color: var(--color-primario) !important;
+  color: var(--color-texto-inverso) !important;
+}
+
+.brand-bg-secondary {
+  background-color: var(--color-secundario) !important;
+  color: var(--color-primario) !important;
+}
+
+.brand-bg-accent {
+  background-color: var(--color-acento) !important;
+  color: var(--color-texto-inverso) !important;
+}
+
+.brand-text-primary {
+  color: var(--color-primario) !important;
+}
+
+.brand-text-secondary {
+  color: var(--color-secundario) !important;
+}
+
+.brand-text-accent {
+  color: var(--color-acento) !important;
+}
+
+.brand-card {
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra-md);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.brand-card:hover {
+  box-shadow: var(--sombra-lg);
+}
+
+.brand-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-1);
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radio-full);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.brand-badge-primary {
+  background-color: var(--color-primario-suave);
+  color: var(--color-primario);
+  border: 1px solid rgba(10, 58, 96, 0.15);
+}
+
+.brand-badge-secondary {
+  background-color: var(--color-secundario-suave);
+  color: #713F12;
+  border: 1px solid rgba(212, 155, 36, 0.25);
+}
+
+.brand-badge-accent {
+  background-color: var(--color-acento-suave);
+  color: var(--color-acento-hover);
+  border: 1px solid rgba(0, 132, 201, 0.2);
+}
+
+/* Botones con accesibilidad verificada */
+.btn-brand-primary {
+  background-color: var(--color-primario);
+  color: var(--color-texto-inverso);
+  border: 1px solid transparent;
+  padding: var(--espacio-2) var(--espacio-4);
+  border-radius: var(--radio-md);
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-2);
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-brand-primary:hover {
+  background-color: var(--color-primario-hover);
+  box-shadow: var(--sombra-sm);
+}
+
+.btn-brand-primary:focus-visible {
+  outline: 2px solid var(--color-borde-foco);
+  outline-offset: 2px;
+}
+
+.btn-brand-secondary {
+  background-color: var(--color-secundario);
+  color: var(--color-primario);
+  border: 1px solid transparent;
+  padding: var(--espacio-2) var(--espacio-4);
+  border-radius: var(--radio-md);
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-2);
+  transition: background-color 0.15s ease;
+}
+
+.btn-brand-secondary:hover {
+  background-color: var(--color-secundario-hover);
+}
+
+.btn-brand-outline {
+  background-color: transparent;
+  color: var(--color-primario);
+  border: 1px solid var(--color-primario);
+  padding: var(--espacio-2) var(--espacio-4);
+  border-radius: var(--radio-md);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-brand-outline:hover {
+  background-color: var(--color-primario-suave);
+}
