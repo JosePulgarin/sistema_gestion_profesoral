@@ -1,7 +1,9 @@
 # Secretos
 .env
+appsettings.Production.json
 
-# Compilación y basura de .NET
+# Salidas de publicación y compilación
+publish/
 bin/
 obj/
 *.user

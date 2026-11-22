@@ -15,17 +15,29 @@ Env.TraversePath().Load();
 
 var builder = WebApplication.CreateBuilder(args);
 
-var cadenaConexion = Environment.GetEnvironmentVariable("DB_CONNECTION_STRING");
+// Soporte híbrido: variables de entorno (.env local) o configuración de producción (appsettings.Production.json en MonsterASP)
+var cadenaConexion = Environment.GetEnvironmentVariable("DB_CONNECTION_STRING")
+    ?? builder.Configuration.GetConnectionString("SqlServer")
+    ?? builder.Configuration["ConnectionStrings:SqlServer"]
+    ?? builder.Configuration["DB_CONNECTION_STRING"];
 
 if (string.IsNullOrWhiteSpace(cadenaConexion))
 {
     throw new InvalidOperationException(
-        "Falta la variable de entorno DB_CONNECTION_STRING en .env");
+        "Falta la cadena de conexión a la base de datos (DB_CONNECTION_STRING en .env o ConnectionStrings:SqlServer en appsettings.Production.json).");
 }
 
-var jwtSecret = Environment.GetEnvironmentVariable("JWT_SECRET");
-var jwtIssuer = Environment.GetEnvironmentVariable("JWT_ISSUER");
-var jwtAudience = Environment.GetEnvironmentVariable("JWT_AUDIENCE");
+var jwtSecret = Environment.GetEnvironmentVariable("JWT_SECRET")
+    ?? builder.Configuration["Jwt:Secret"]
+    ?? builder.Configuration["JWT_SECRET"];
+
+var jwtIssuer = Environment.GetEnvironmentVariable("JWT_ISSUER")
+    ?? builder.Configuration["Jwt:Issuer"]
+    ?? builder.Configuration["JWT_ISSUER"];
+
+var jwtAudience = Environment.GetEnvironmentVariable("JWT_AUDIENCE")
+    ?? builder.Configuration["Jwt:Audience"]
+    ?? builder.Configuration["JWT_AUDIENCE"];
 
 if (string.IsNullOrWhiteSpace(jwtSecret) || jwtSecret.Length < 32)
 {
@@ -36,7 +48,7 @@ if (string.IsNullOrWhiteSpace(jwtSecret) || jwtSecret.Length < 32)
 if (string.IsNullOrWhiteSpace(jwtIssuer) || string.IsNullOrWhiteSpace(jwtAudience))
 {
     throw new InvalidOperationException(
-        "Faltan las variables de entorno JWT_ISSUER o JWT_AUDIENCE.");
+        "Faltan las variables de entorno o configuración JWT_ISSUER / JWT_AUDIENCE.");
 }
 
 builder.Services.AddCors(opciones =>
@@ -137,8 +149,8 @@ builder.Services.AddSwaggerGen(c =>
     c.SwaggerDoc("v1", new OpenApiInfo
     {
         Title = "API Gestión Profesoral",
-        Version = "v3",
-        Description = "API REST del Módulo Gestión Profesoral con Autenticación JWT y Roles (RBAC)"
+        Version = "v4",
+        Description = "API REST del Módulo Gestión Profesoral con Autenticación JWT, RBAC y Dashboard Analítico (v4 Final)"
     });
 
     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
@@ -275,6 +287,10 @@ builder.Services.AddScoped<IInteresesFuturosServicio, ServicioInteresesFuturos>(
 builder.Services.AddScoped<IRedDocenteRepositorio>(_ => new RepositorioRedDocenteSqlServer(cadenaConexion));
 builder.Services.AddScoped<IRedDocenteServicio, ServicioRedDocente>();
 
+// V4 - Módulo de Analítica y Consultas Multitabla
+builder.Services.AddScoped<IRepositorioAnalitica>(_ => new RepositorioAnaliticaSqlServer(cadenaConexion));
+builder.Services.AddScoped<IServicioAnalitica, ServicioAnalitica>();
+
 var app = builder.Build();
 
 app.UseExceptionHandler(configuracion =>
@@ -342,13 +358,9 @@ app.UseExceptionHandler(configuracion =>
     });
 });
 
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+app.MapOpenApi();
+app.UseSwagger();
+app.UseSwaggerUI();
 
 app.UseDefaultFiles();
 app.UseStaticFiles();
@@ -356,10 +368,10 @@ app.UseStaticFiles();
 app.MapGet("/api", () => Results.Json(new
 {
     mensaje = "API Gestión Profesoral funcionando",
-    version = "v3",
+    version = "v4",
     frontend = "http://localhost:5156/index.html",
     contratos =
-        "docs/spec_kit/versiones/v3_seguridad_jwt_roles/6_contracts.md"
+        "docs/spec_kit/versiones/v4_dashboard_y_cierre/6_contracts.md"
 }));
 
 app.MapGet("/", () => Results.Redirect("/index.html"));
