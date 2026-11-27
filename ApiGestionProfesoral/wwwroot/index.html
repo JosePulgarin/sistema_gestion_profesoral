@@ -30,11 +30,11 @@
       position: sticky; top: 0; z-index: 1000;
       background: var(--color-primario); color: var(--color-texto-inverso);
       display: flex; align-items: center; justify-content: space-between;
-      padding: 0 var(--espacio-6); height: 64px;
+      padding: 0 var(--espacio-6); height: 64px; gap: var(--espacio-3);
       box-shadow: var(--sombra-md);
     }
     .brand-logo-wrap {
-      display: flex; align-items: center; gap: var(--espacio-3); cursor: pointer;
+      display: flex; align-items: center; gap: var(--espacio-3); cursor: pointer; min-width: 0; flex-shrink: 0;
     }
     .brand-icon {
       width: 36px; height: 36px; border-radius: var(--radio-md);
@@ -42,16 +42,17 @@
       display: grid; place-items: center; font-weight: 800; font-size: 16px;
       box-shadow: var(--sombra-sm); flex-shrink: 0;
     }
-    .brand-titles h1 { font-size: var(--texto-base); font-weight: 700; line-height: 1.1; color: #FFFFFF; }
-    .brand-titles p { font-size: 10px; color: rgba(255, 255, 255, 0.75); letter-spacing: 0.05em; }
+    .brand-titles h1 { font-size: var(--texto-base); font-weight: 700; line-height: 1.1; color: #FFFFFF; white-space: nowrap; }
+    .brand-titles p { font-size: 10px; color: rgba(255, 255, 255, 0.75); letter-spacing: 0.05em; white-space: nowrap; }
 
     .nav-links {
-      display: flex; align-items: center; gap: var(--espacio-2);
+      display: flex; align-items: center; gap: var(--espacio-1); flex-wrap: nowrap;
     }
     .nav-link-btn {
       color: rgba(255, 255, 255, 0.85); font-size: var(--texto-sm); font-weight: 500;
       padding: var(--espacio-2) var(--espacio-3); border-radius: var(--radio-md);
       transition: all 0.15s ease; display: inline-flex; align-items: center; gap: var(--espacio-1);
+      white-space: nowrap;
     }
     .nav-link-btn:hover {
       background: rgba(255, 255, 255, 0.12); color: #FFFFFF; text-decoration: none;
@@ -61,12 +62,27 @@
     }
 
     .nav-auth {
-      display: flex; align-items: center; gap: var(--espacio-3);
+      display: flex; align-items: center; gap: var(--espacio-2); flex-shrink: 0;
     }
     .user-pill {
       background: rgba(255, 255, 255, 0.15); padding: 4px 10px; border-radius: var(--radio-full);
       font-size: var(--texto-xs); display: inline-flex; align-items: center; gap: var(--espacio-2);
+      white-space: nowrap;
     }
+    .mobile-menu-btn {
+      display: none; align-items: center; justify-content: center;
+      width: 38px; height: 38px; border-radius: var(--radio-md);
+      background: rgba(255, 255, 255, 0.15); color: #FFFFFF;
+      font-size: 20px; line-height: 1; flex-shrink: 0;
+    }
+    .mobile-menu-btn:hover { background: rgba(255, 255, 255, 0.25); }
+
+    /* Toast Global Flotante (siempre visible en cualquier vista o scroll) */
+    .global-toast-wrap {
+      position: fixed; top: 74px; left: 50%; transform: translateX(-50%);
+      width: calc(100% - 2rem); max-width: 600px; z-index: 3000; pointer-events: none;
+    }
+    .global-toast-wrap .notice { pointer-events: auto; box-shadow: var(--sombra-elevada); }
 
     /* ── Contenedores de Vistas ────────────────────────────────────────── */
     .app-view { display: none; min-height: calc(100vh - 64px); }
@@ -137,10 +153,30 @@
     .chart-box { position: relative; width: 100%; min-height: 380px; max-height: 480px; }
 
     /* ── Layout de la Consola CRUD (19 tablas) ────────────────────────── */
-    .dashboard { display: grid; grid-template-columns: 300px 1fr; grid-template-rows: 64px 1fr; height: calc(100vh - 64px); }
+    .dashboard { display: grid; grid-template-columns: 280px 1fr; grid-template-rows: 64px 1fr; height: calc(100vh - 64px); }
     .sidebar { grid-row: 1/-1; background: var(--color-superficie); border-right: 1px solid var(--color-borde); padding: var(--espacio-4); overflow-y: auto; display: flex; flex-direction: column; gap: var(--espacio-3); }
-    .header { grid-column: 2; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--espacio-6); border-bottom: 1px solid var(--color-borde); background: color-mix(in srgb, var(--color-superficie) 90%, transparent); backdrop-filter: blur(10px); }
+    .sidebar .brand { display: flex; align-items: center; gap: var(--espacio-3); padding-bottom: var(--espacio-3); border-bottom: 1px solid var(--color-borde); }
+    .sidebar .logo { width: 34px; height: 34px; border-radius: var(--radio-md); background: var(--color-primario); color: #FFF; font-weight: 800; font-size: 13px; display: grid; place-items: center; flex-shrink: 0; }
+    .sidebar .brand h1 { font-size: var(--texto-sm); font-weight: 700; color: var(--color-primario); }
+    .sidebar .brand p { font-size: 10px; color: var(--color-texto-muted); }
+
+    .header { grid-column: 2; display: flex; align-items: center; justify-content: space-between; gap: var(--espacio-3); padding: 0 var(--espacio-6); border-bottom: 1px solid var(--color-borde); background: color-mix(in srgb, var(--color-superficie) 95%, transparent); backdrop-filter: blur(10px); }
+    .header .topbar-left h2 { font-size: var(--texto-lg); font-weight: 700; color: var(--color-primario); line-height: 1.2; }
+    .header .topbar-left p { font-size: var(--texto-xs); color: var(--color-texto-muted); }
+    .header-actions { display: flex; align-items: center; gap: var(--espacio-2); flex-shrink: 0; }
     .main { grid-column: 2; overflow-y: auto; padding: var(--espacio-6); }
+
+    .crud-grid { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: var(--espacio-6); align-items: start; }
+    .card { background: var(--color-superficie); border: 1px solid var(--color-borde); border-radius: var(--radio-lg); box-shadow: var(--sombra-sm); overflow: hidden; }
+    .card-body { padding: var(--espacio-4); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--espacio-3); padding-bottom: var(--espacio-2); border-bottom: 1px solid var(--color-borde); }
+    .chip { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: var(--radio-full); background: var(--color-primario-suave); color: var(--color-primario); font-size: var(--texto-xs); font-weight: 600; }
+
+    .btn-primary { background: var(--color-primario); color: #FFF; padding: var(--espacio-2) var(--espacio-4); border-radius: var(--radio-md); font-weight: 600; display: inline-flex; align-items: center; gap: var(--espacio-1); font-size: var(--texto-sm); }
+    .btn-primary:hover { background: var(--color-primario-hover); }
+    .btn-danger { background: var(--color-peligro); color: #FFF; padding: var(--espacio-2) var(--espacio-4); border-radius: var(--radio-md); font-weight: 600; display: inline-flex; align-items: center; gap: var(--espacio-1); font-size: var(--texto-sm); }
+    .btn-danger:hover { filter: brightness(0.9); }
+    .small { font-size: var(--texto-xs) !important; padding: 6px 12px !important; }
 
     .nav-section-title { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .09em; color: var(--color-texto-muted); margin: var(--espacio-3) 0 var(--espacio-1); padding-left: var(--espacio-2); }
     .nav-group { display: grid; gap: 2px; }
@@ -153,20 +189,23 @@
     /* Modales y Notificaciones */
     .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: var(--espacio-4); }
     .modal-card { background: var(--color-superficie); border-radius: var(--radio-lg); box-shadow: var(--sombra-elevada); border: 1px solid var(--color-borde); width: 100%; max-width: 440px; }
-    .notice { padding: var(--espacio-3) var(--espacio-4); border-radius: var(--radio-md); margin-bottom: var(--espacio-4); font-size: var(--texto-sm); }
+    .notice { padding: var(--espacio-3) var(--espacio-4); border-radius: var(--radio-md); margin-bottom: var(--espacio-3); font-size: var(--texto-sm); }
     .notice.error { background: var(--color-peligro-bg); color: var(--color-peligro-texto); border: 1px solid rgba(220, 38, 38, 0.3); }
     .notice.success { background: var(--color-exito-bg); color: var(--color-exito-texto); border: 1px solid rgba(22, 163, 74, 0.3); }
     .notice.warn { background: var(--color-alerta-bg); color: var(--color-alerta-texto); border: 1px solid rgba(202, 138, 4, 0.3); }
+    .notice.info { background: var(--color-info-bg); color: var(--color-info-texto); border: 1px solid rgba(37, 99, 235, 0.3); }
 
     /* Tablas y Formularios */
-    .data-table th, .data-table td { padding: var(--espacio-2) var(--espacio-3); text-align: left; font-size: var(--texto-sm); border-bottom: 1px solid var(--color-borde); }
+    .data-table th, .data-table td { padding: var(--espacio-2) var(--espacio-3); text-align: left; font-size: var(--texto-sm); border-bottom: 1px solid var(--color-borde); white-space: nowrap; }
     .data-table th { background: var(--color-superficie-alt); color: var(--color-primario); font-weight: 700; }
     .data-table tr:hover { background: var(--color-superficie-alt); }
     .form-group { display: flex; flex-direction: column; gap: var(--espacio-1); margin-bottom: var(--espacio-3); }
     .form-group label { font-size: var(--texto-xs); font-weight: 600; color: var(--color-texto-muted); }
     .form-group input, .form-group select, .form-group textarea {
-      padding: var(--espacio-2) var(--espacio-3); border-radius: var(--radio-md); border: 1px solid var(--color-borde); background: var(--color-superficie); font-size: var(--texto-sm);
+      padding: var(--espacio-2) var(--espacio-3); border-radius: var(--radio-md); border: 1px solid var(--color-borde); background: var(--color-superficie); font-size: var(--texto-sm); width: 100%;
     }
+    .form-group textarea { min-height: 76px; resize: vertical; }
+    .form-group input[readonly] { background: var(--color-superficie-alt); color: var(--color-texto-muted); cursor: not-allowed; }
     .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
       outline: 2px solid var(--color-acento); outline-offset: 1px;
     }
@@ -184,6 +223,56 @@
     .footer-col a { color: var(--color-texto-muted); }
     .footer-col a:hover { color: var(--color-primario); }
     .footer-bottom { max-width: 1200px; margin: var(--espacio-6) auto 0; padding-top: var(--espacio-4); border-top: 1px solid var(--color-borde); text-align: center; font-size: var(--texto-xs); }
+
+    /* ── Reglas Responsive (Tablets y Móviles) ─────────────────────────── */
+    @media (max-width: 1120px) {
+      .global-nav { padding: 0 var(--espacio-4); }
+      .mobile-menu-btn { display: inline-flex; }
+      .nav-links {
+        display: none; position: fixed; top: 64px; left: 0; right: 0;
+        background: var(--color-primario-hover); flex-direction: column; align-items: stretch;
+        padding: var(--espacio-4); gap: var(--espacio-2); box-shadow: var(--sombra-lg); z-index: 999;
+        max-height: calc(100vh - 64px); overflow-y: auto;
+      }
+      .nav-links.open { display: flex; }
+      .nav-link-btn { justify-content: flex-start; padding: var(--espacio-3); width: 100%; }
+      .crud-grid { grid-template-columns: 1fr; }
+      .dashboard { grid-template-columns: 240px 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .global-nav { padding: 0 var(--espacio-3); gap: var(--espacio-2); }
+      .brand-titles p { display: none; }
+      .brand-titles h1 { font-size: var(--texto-sm); }
+      .user-pill #loggedRole { display: none; }
+      .page-container, .dashboard-view-wrap { padding: var(--espacio-4) var(--espacio-3); }
+      .hero-banner { padding: var(--espacio-6) var(--espacio-4); }
+      .hero-banner h2 { font-size: var(--texto-2xl); }
+      .hero-banner p { font-size: var(--texto-base); }
+      .chart-container-card { padding: var(--espacio-4); }
+      .chart-box { min-height: 280px; }
+
+      /* Consola CRUD en móvil: sidebar horizontal y contenido apilado */
+      .dashboard { display: block; height: auto; }
+      .sidebar {
+        border-right: none; border-bottom: 1px solid var(--color-borde);
+        padding: var(--espacio-2) var(--espacio-3); position: sticky; top: 64px; z-index: 20;
+      }
+      .sidebar .brand, .sidebar .nav-section-title { display: none; }
+      #entityNav { display: flex; overflow-x: auto; gap: var(--espacio-2); padding: 2px 0; -webkit-overflow-scrolling: touch; }
+      .nav-group { display: contents; }
+      .nav-button {
+        white-space: nowrap; width: auto; padding: 6px 12px;
+        border: 1px solid var(--color-borde); border-radius: var(--radio-full); font-size: var(--texto-xs);
+      }
+      .header { padding: var(--espacio-3) var(--espacio-4); flex-direction: column; align-items: flex-start; }
+      .header-actions { width: 100%; justify-content: space-between; }
+      .main { padding: var(--espacio-4) var(--espacio-3); overflow: visible; }
+    }
+
+    @media (max-width: 440px) {
+      .brand-titles { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -198,7 +287,7 @@
       </div>
     </div>
 
-    <nav class="nav-links">
+    <nav class="nav-links" id="primaryNavLinks">
       <button class="nav-link-btn active" id="navBtn-home" onclick="navigateView('home')">Inicio</button>
       <button class="nav-link-btn" id="navBtn-servicios" onclick="navigateView('servicios')">Servicios</button>
       <button class="nav-link-btn" id="navBtn-nosotros" onclick="navigateView('nosotros')">Sobre Nosotros</button>
@@ -216,8 +305,12 @@
         <button class="btn-brand-secondary" style="padding:2px 8px;font-size:10px;border-radius:var(--radio-sm);" onclick="handleLogoutClick()">Salir</button>
       </div>
       <button id="loginOpenBtn" class="btn-brand-secondary" onclick="openLoginModal()">Ingresar</button>
+      <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Abrir menú de navegación" onclick="toggleMobileMenu()">☰</button>
     </div>
   </header>
+
+  <!-- Toast Global de Mensajes (siempre visible en cualquier vista) -->
+  <div id="appMessage" class="global-toast-wrap" aria-live="polite"></div>
 
   <!-- ════════════════════════════════════════════════════════════════════════
        1. VISTA: HOME (Página Principal)
@@ -485,8 +578,7 @@
 
       <!-- Main CRUD Body -->
       <div class="main">
-        <div id="appMessage"></div>
-        <div class="grid" style="grid-template-columns: 1fr 340px;">
+        <div class="crud-grid">
           <!-- Tabla de Entidad -->
           <div class="card">
             <div class="card-body" style="padding:0;overflow-x:auto;">
@@ -502,12 +594,14 @@
             <div class="card-body">
               <div class="section-head">
                 <h3 id="formTitle" style="font-size:var(--texto-base);font-weight:700;">Crear registro</h3>
+                <span class="chip" id="crudModeBadge">POST</span>
               </div>
+              <div id="crudFeedback"></div>
               <form id="entityForm" onsubmit="handleFormSubmit(event)">
                 <div id="formFields"></div>
-                <div style="display:flex;gap:var(--espacio-2);margin-top:var(--espacio-4);">
+                <div style="display:flex;flex-wrap:wrap;gap:var(--espacio-2);margin-top:var(--espacio-4);">
                   <button type="submit" class="btn-brand-primary small" id="saveBtn">Guardar</button>
-                  <button type="button" class="btn-brand-outline small" id="clearBtn" onclick="resetForm()">Limpiar</button>
+                  <button type="button" class="btn-brand-outline small" id="clearBtn" onclick="setMode('create')">Limpiar</button>
                   <button type="button" class="btn-danger small" id="deleteBtn" style="display:none;" onclick="handleDelete()">Eliminar</button>
                 </div>
               </form>
@@ -637,9 +731,16 @@
     }
 
     /* ── 3. Navegación entre Vistas Principales ──────────────────────── */
+    function toggleMobileMenu() {
+      const nav = document.getElementById('primaryNavLinks');
+      if (nav) nav.classList.toggle('open');
+    }
+
     function navigateView(viewName) {
       document.querySelectorAll('.app-view').forEach(v => v.classList.remove('active-view'));
       document.querySelectorAll('.nav-link-btn').forEach(b => b.classList.remove('active'));
+      const nav = document.getElementById('primaryNavLinks');
+      if (nav) nav.classList.remove('open');
 
       const target = document.getElementById(`view-${viewName}`);
       const btn = document.getElementById(`navBtn-${viewName}`);
@@ -654,10 +755,16 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    let globalToastTimer = null;
     function showGlobalMessage(msg, type = 'info') {
       const el = document.getElementById('appMessage');
       if (el) el.innerHTML = `<div class="notice ${type}">${msg}</div>`;
-      setTimeout(() => { if (el) el.innerHTML = ''; }, 5000);
+      const fb = document.getElementById('crudFeedback');
+      if (fb && document.getElementById('view-crud')?.classList.contains('active-view')) {
+        fb.innerHTML = `<div class="notice ${type}">${msg}</div>`;
+      }
+      if (globalToastTimer) clearTimeout(globalToastTimer);
+      globalToastTimer = setTimeout(() => { if (el) el.innerHTML = ''; }, 6000);
     }
 
     /* ── 4. Login y Modal ────────────────────────────────────────────── */
@@ -1008,31 +1115,278 @@
     ];
 
     const CRUD_ENTITIES = {
-      area_conocimiento: { group: 'v1_cat', label: 'Área de conocimiento', endpoint: '/api/area_conocimiento', key: 'id', fields: ['id', 'gran_area', 'area', 'disciplina'] },
-      termino_clave: { group: 'v1_cat', label: 'Término clave', endpoint: '/api/termino_clave', key: 'termino', fields: ['termino', 'termino_ingles'] },
-      linea_investigacion: { group: 'v1_cat', label: 'Línea de investigación', endpoint: '/api/linea_investigacion', key: 'id', fields: ['id', 'nombre', 'descripcion'] },
-      programa: { group: 'v1_cat', label: 'Programa académico', endpoint: '/api/programa', key: 'id', fields: ['id', 'nombre', 'tipo', 'facultad'] },
-      red: { group: 'v1_cat', label: 'Red académica', endpoint: '/api/red', key: 'idr', fields: ['idr', 'nombre', 'pais'] },
-      docente: { group: 'v2_doc', label: 'Docente', endpoint: '/api/docente', key: 'cedula', fields: ['cedula', 'nombres', 'apellidos', 'correo', 'escalafon'] },
-      estudios_realizados: { group: 'v2_doc', label: 'Estudios realizados', endpoint: '/api/estudios_realizados', key: 'id', fields: ['id', 'titulo', 'universidad', 'tipo', 'docente'] },
-      evaluacion_docente: { group: 'v2_doc', label: 'Evaluación docente', endpoint: '/api/evaluacion_docente', key: 'id', fields: ['id', 'semestre', 'calificacion', 'docente'] },
-      reconocimiento: { group: 'v2_doc', label: 'Reconocimiento', endpoint: '/api/reconocimiento', key: 'id', fields: ['id', 'nombre', 'ambito', 'docente'] },
-      experiecia: { group: 'v2_doc', label: 'Experiencia previa', endpoint: '/api/experiecia', key: 'id', fields: ['id', 'institucion', 'tipo', 'docente'] },
-      apoyo_profesoral: { group: 'v2_doc', label: 'Apoyo profesoral (1:1)', endpoint: '/api/apoyo_profesoral', key: 'estudios', fields: ['estudios', 'con_apoyo', 'institucion', 'tipo'] },
-      beca: { group: 'v2_doc', label: 'Beca (1:1)', endpoint: '/api/beca', key: 'estudios', fields: ['estudios', 'tipo', 'institucion'] },
-      estudio_ac: { group: 'v2_rel', label: 'Estudio ↔ Área Con.', endpoint: '/api/estudio_ac', compositeKey: ['estudio', 'area_conocimiento'], fields: ['estudio', 'area_conocimiento'] },
-      docente_departamento: { group: 'v2_rel', label: 'Docente ↔ Programa', endpoint: '/api/docente_departamento', compositeKey: ['docente', 'departamento'], fields: ['docente', 'departamento', 'dedicacion'] },
-      intereses_futuros: { group: 'v2_rel', label: 'Docente ↔ Término Clave', endpoint: '/api/intereses_futuros', compositeKey: ['docente', 'termino_clave'], fields: ['docente', 'termino_clave'] },
-      red_docente: { group: 'v2_rel', label: 'Red ↔ Docente', endpoint: '/api/red_docente', compositeKey: ['red', 'docente'], fields: ['red', 'docente', 'fecha_inicio'] },
-      usuario: { group: 'v3_sec', label: 'Usuario', endpoint: '/api/usuario', key: 'id', adminOnly: true, fields: ['id', 'username', 'email', 'nombre_completo', 'password'] },
-      rol: { group: 'v3_sec', label: 'Rol del sistema', endpoint: '/api/rol', key: 'id', adminOnly: true, fields: ['id', 'nombre', 'descripcion'] }
+      /* ── GRUPO 1: Catálogos Maestros (v1) ───────────────────────────── */
+      area_conocimiento: {
+        group: 'v1_cat', label: 'Área de conocimiento', endpoint: '/api/area_conocimiento',
+        key: 'id', keyEditableOnCreate: true,
+        headers: ['id', 'gran_area', 'area', 'disciplina'],
+        fields: [
+          { name: 'id', label: 'ID (máx. 10 car.)', type: 'text', required: true },
+          { name: 'gran_area', label: 'Gran Área', type: 'text', required: true },
+          { name: 'area', label: 'Área', type: 'text', required: true },
+          { name: 'disciplina', label: 'Disciplina', type: 'text', required: true }
+        ]
+      },
+      termino_clave: {
+        group: 'v1_cat', label: 'Término clave', endpoint: '/api/termino_clave',
+        key: 'termino', keyEditableOnCreate: true,
+        headers: ['termino', 'termino_ingles'],
+        fields: [
+          { name: 'termino', label: 'Término', type: 'text', required: true },
+          { name: 'termino_ingles', label: 'Término en inglés (opcional)', type: 'text', required: false }
+        ]
+      },
+      linea_investigacion: {
+        group: 'v1_cat', label: 'Línea de investigación', endpoint: '/api/linea_investigacion',
+        key: 'id', keyEditableOnCreate: false,
+        headers: ['id', 'nombre', 'descripcion'],
+        fields: [
+          { name: 'id', label: 'ID', type: 'number', readonly: true },
+          { name: 'nombre', label: 'Nombre', type: 'text', required: true },
+          { name: 'descripcion', label: 'Descripción', type: 'textarea', required: true }
+        ]
+      },
+      programa: {
+        group: 'v1_cat', label: 'Programa académico', endpoint: '/api/programa',
+        key: 'id', keyEditableOnCreate: true,
+        headers: ['id', 'nombre', 'tipo', 'nivel', 'ciudad', 'facultad'],
+        fields: [
+          { name: 'id', label: 'ID (PK)', type: 'number', required: true },
+          { name: 'nombre', label: 'Nombre', type: 'text', required: true },
+          { name: 'tipo', label: 'Tipo (ej. Pregrado/Posgrado)', type: 'text', required: true },
+          { name: 'nivel', label: 'Nivel (ej. Profesional/Maestría)', type: 'text', required: true },
+          { name: 'fecha_creacion', label: 'Fecha creación', type: 'date', required: true },
+          { name: 'fecha_cierre', label: 'Fecha cierre (opcional)', type: 'date', required: false },
+          { name: 'numero_cohortes', label: 'Número cohortes', type: 'text', required: true },
+          { name: 'cant_graduados', label: 'Cantidad graduados', type: 'text', required: true },
+          { name: 'fecha_actualizacion', label: 'Fecha actualización', type: 'date', required: true },
+          { name: 'ciudad', label: 'Ciudad', type: 'text', required: true },
+          { name: 'facultad', label: 'ID Facultad', type: 'number', required: true }
+        ]
+      },
+      red: {
+        group: 'v1_cat', label: 'Red académica', endpoint: '/api/red',
+        key: 'idr', keyEditableOnCreate: true,
+        headers: ['idr', 'nombre', 'url', 'pais'],
+        fields: [
+          { name: 'idr', label: 'IDR (PK)', type: 'number', required: true },
+          { name: 'nombre', label: 'Nombre', type: 'text', required: true },
+          { name: 'url', label: 'URL', type: 'text', required: true },
+          { name: 'pais', label: 'País', type: 'text', required: true }
+        ]
+      },
+
+      /* ── GRUPO 2: Núcleo Docente (v2) ───────────────────────────────── */
+      docente: {
+        group: 'v2_doc', label: 'Docente', endpoint: '/api/docente',
+        key: 'cedula', keyEditableOnCreate: true,
+        headers: ['cedula', 'nombres', 'apellidos', 'correo', 'escalafon'],
+        fields: [
+          { name: 'cedula', label: 'Cédula (PK)', type: 'number', required: true },
+          { name: 'nombres', label: 'Nombres', type: 'text', required: true },
+          { name: 'apellidos', label: 'Apellidos', type: 'text', required: true },
+          { name: 'genero', label: 'Género', type: 'select', required: true, options: [
+            { value: 'M', label: 'Masculino (M)' },
+            { value: 'F', label: 'Femenino (F)' },
+            { value: 'Otro', label: 'Otro' }
+          ]},
+          { name: 'cargo', label: 'Cargo', type: 'text', required: true },
+          { name: 'fecha_nacimiento', label: 'Fecha nacimiento', type: 'date', required: true },
+          { name: 'correo', label: 'Correo electrónico', type: 'email', required: true },
+          { name: 'telefono', label: 'Teléfono', type: 'text', required: true },
+          { name: 'url_cvlac', label: 'URL CvLAC', type: 'text', required: true },
+          { name: 'fecha_actualizacion', label: 'Fecha actualización', type: 'date', required: true },
+          { name: 'escalafon', label: 'Escalafón', type: 'text', required: true },
+          { name: 'cat_minciencia', label: 'Categoría Minciencias (opcional)', type: 'text', required: false },
+          { name: 'conv_minciencia', label: 'Convocatoria Minciencias', type: 'text', required: true },
+          { name: 'nacionalidaad', label: 'Nacionalidad', type: 'text', required: true },
+          { name: 'linea_investigacion_principal', label: 'Línea Inv. Principal (FK opcional)', type: 'select', required: false,
+            parent: 'linea_investigacion', valueKey: 'id', displayFn: item => `${item.id} - ${item.nombre}` },
+          { name: 'perfil', label: 'Perfil profesional', type: 'textarea', required: true }
+        ]
+      },
+      estudios_realizados: {
+        group: 'v2_doc', label: 'Estudios realizados', endpoint: '/api/estudios_realizados',
+        key: 'id', keyEditableOnCreate: true,
+        headers: ['id', 'titulo', 'universidad', 'tipo', 'docente'],
+        fields: [
+          { name: 'id', label: 'ID (PK)', type: 'number', required: true },
+          { name: 'docente', label: 'Docente (FK)', type: 'select', required: true,
+            parent: 'docente', valueKey: 'cedula', displayFn: d => `${d.cedula} - ${d.nombres} ${d.apellidos}` },
+          { name: 'titulo', label: 'Título obtenido', type: 'text', required: true },
+          { name: 'universidad', label: 'Universidad', type: 'text', required: true },
+          { name: 'fecha', label: 'Fecha graduación', type: 'date', required: true },
+          { name: 'tipo', label: 'Nivel / Tipo', type: 'text', required: true },
+          { name: 'ciudad', label: 'Ciudad', type: 'text', required: true },
+          { name: 'pais', label: 'País', type: 'text', required: true },
+          { name: 'ins_acreditada', label: 'Institución acreditada', type: 'select', required: true, valueType: 'number', options: [
+            { value: '1', label: 'Sí (1)' }, { value: '0', label: 'No (0)' }
+          ]},
+          { name: 'metodologia', label: 'Metodología', type: 'text', required: true },
+          { name: 'perfil_egresado', label: 'Perfil egresado', type: 'textarea', required: true }
+        ]
+      },
+      evaluacion_docente: {
+        group: 'v2_doc', label: 'Evaluación docente', endpoint: '/api/evaluacion_docente',
+        key: 'id', keyEditableOnCreate: false,
+        headers: ['id', 'semestre', 'calificacion', 'docente'],
+        fields: [
+          { name: 'id', label: 'ID', type: 'number', readonly: true },
+          { name: 'docente', label: 'Docente (FK)', type: 'select', required: true,
+            parent: 'docente', valueKey: 'cedula', displayFn: d => `${d.cedula} - ${d.nombres} ${d.apellidos}` },
+          { name: 'calificacion', label: 'Calificación (0 - 5)', type: 'number', step: '0.01', required: true },
+          { name: 'semestre', label: 'Semestre (ej. 2026-1)', type: 'text', required: true }
+        ]
+      },
+      reconocimiento: {
+        group: 'v2_doc', label: 'Reconocimiento', endpoint: '/api/reconocimiento',
+        key: 'id', keyEditableOnCreate: false,
+        headers: ['id', 'nombre', 'ambito', 'docente'],
+        fields: [
+          { name: 'id', label: 'ID', type: 'number', readonly: true },
+          { name: 'docente', label: 'Docente (FK)', type: 'select', required: true,
+            parent: 'docente', valueKey: 'cedula', displayFn: d => `${d.cedula} - ${d.nombres} ${d.apellidos}` },
+          { name: 'nombre', label: 'Nombre reconocimiento', type: 'text', required: true },
+          { name: 'tipo', label: 'Tipo', type: 'text', required: true },
+          { name: 'fecha', label: 'Fecha', type: 'date', required: true },
+          { name: 'institucion', label: 'Institución', type: 'text', required: true },
+          { name: 'ambito', label: 'Ámbito', type: 'text', required: true }
+        ]
+      },
+      experiecia: {
+        group: 'v2_doc', label: 'Experiencia previa', endpoint: '/api/experiecia',
+        key: 'id', keyEditableOnCreate: false,
+        headers: ['id', 'nombre_cargo', 'institucion', 'tipo', 'docente'],
+        fields: [
+          { name: 'id', label: 'ID', type: 'number', readonly: true },
+          { name: 'docente', label: 'Docente (FK)', type: 'select', required: true,
+            parent: 'docente', valueKey: 'cedula', displayFn: d => `${d.cedula} - ${d.nombres} ${d.apellidos}` },
+          { name: 'nombre_cargo', label: 'Nombre cargo', type: 'text', required: true },
+          { name: 'institucion', label: 'Institución', type: 'text', required: true },
+          { name: 'tipo', label: 'Tipo', type: 'text', required: true },
+          { name: 'fecha_inicio', label: 'Fecha inicio', type: 'date', required: true },
+          { name: 'fecha_fin', label: 'Fecha fin (opcional)', type: 'date', required: false }
+        ]
+      },
+      apoyo_profesoral: {
+        group: 'v2_doc', label: 'Apoyo profesoral (1:1)', endpoint: '/api/apoyo_profesoral',
+        key: 'estudios', keyEditableOnCreate: true,
+        headers: ['estudios', 'con_apoyo', 'institucion', 'tipo'],
+        fields: [
+          { name: 'estudios', label: 'Estudio (FK/PK)', type: 'select', required: true, valueType: 'number',
+            parent: 'estudios_realizados', valueKey: 'id', displayFn: e => `#${e.id} - ${e.titulo} (${e.universidad})` },
+          { name: 'con_apoyo', label: '¿Tiene apoyo?', type: 'select', required: true, valueType: 'number', options: [
+            { value: '1', label: 'Sí (1)' }, { value: '0', label: 'No (0)' }
+          ]},
+          { name: 'institucion', label: 'Institución otorgante', type: 'text', required: true },
+          { name: 'tipo', label: 'Tipo de apoyo', type: 'text', required: true }
+        ]
+      },
+      beca: {
+        group: 'v2_doc', label: 'Beca (1:1)', endpoint: '/api/beca',
+        key: 'estudios', keyEditableOnCreate: true,
+        headers: ['estudios', 'tipo', 'institucion', 'fecha_inicio'],
+        fields: [
+          { name: 'estudios', label: 'Estudio (FK/PK)', type: 'select', required: true, valueType: 'number',
+            parent: 'estudios_realizados', valueKey: 'id', displayFn: e => `#${e.id} - ${e.titulo} (${e.universidad})` },
+          { name: 'tipo', label: 'Tipo de beca', type: 'text', required: true },
+          { name: 'institucion', label: 'Institución otorgante', type: 'text', required: true },
+          { name: 'fecha_inicio', label: 'Fecha inicio', type: 'date', required: true },
+          { name: 'fecha_fin', label: 'Fecha fin (opcional)', type: 'date', required: false }
+        ]
+      },
+
+      /* ── GRUPO 3: Tablas Relacionales N:M (v2) ──────────────────────── */
+      estudio_ac: {
+        group: 'v2_rel', label: 'Estudio ↔ Área Con.', endpoint: '/api/estudio_ac',
+        compositeKey: ['estudio', 'area_conocimiento'],
+        headers: ['estudio', 'area_conocimiento'],
+        fields: [
+          { name: 'estudio', label: 'Estudio (FK 1)', type: 'select', required: true, valueType: 'number',
+            parent: 'estudios_realizados', valueKey: 'id', displayFn: e => `#${e.id} - ${e.titulo}` },
+          { name: 'area_conocimiento', label: 'Área conocimiento (FK 2)', type: 'select', required: true,
+            parent: 'area_conocimiento', valueKey: 'id', displayFn: a => `${a.id} - ${a.disciplina || a.area}` }
+        ]
+      },
+      docente_departamento: {
+        group: 'v2_rel', label: 'Docente ↔ Programa', endpoint: '/api/docente_departamento',
+        compositeKey: ['docente', 'departamento'],
+        headers: ['docente', 'departamento', 'dedicacion', 'modalidad'],
+        fields: [
+          { name: 'docente', label: 'Docente (FK 1)', type: 'select', required: true, valueType: 'number',
+            parent: 'docente', valueKey: 'cedula', displayFn: d => `${d.cedula} - ${d.nombres} ${d.apellidos}` },
+          { name: 'departamento', label: 'Programa / Dpto (FK 2)', type: 'select', required: true, valueType: 'number',
+            parent: 'programa', valueKey: 'id', displayFn: p => `${p.id} - ${p.nombre}` },
+          { name: 'dedicacion', label: 'Dedicación', type: 'text', required: true },
+          { name: 'modalidad', label: 'Modalidad', type: 'text', required: true },
+          { name: 'fecha_ingreso', label: 'Fecha ingreso', type: 'date', required: true },
+          { name: 'fecha_salida', label: 'Fecha salida (opcional)', type: 'date', required: false }
+        ]
+      },
+      intereses_futuros: {
+        group: 'v2_rel', label: 'Docente ↔ Término Clave', endpoint: '/api/intereses_futuros',
+        compositeKey: ['docente', 'termino_clave'],
+        headers: ['docente', 'termino_clave'],
+        fields: [
+          { name: 'docente', label: 'Docente (FK 1)', type: 'select', required: true, valueType: 'number',
+            parent: 'docente', valueKey: 'cedula', displayFn: d => `${d.cedula} - ${d.nombres} ${d.apellidos}` },
+          { name: 'termino_clave', label: 'Término Clave (FK 2)', type: 'select', required: true,
+            parent: 'termino_clave', valueKey: 'termino', displayFn: t => t.termino }
+        ]
+      },
+      red_docente: {
+        group: 'v2_rel', label: 'Red ↔ Docente', endpoint: '/api/red_docente',
+        compositeKey: ['red', 'docente'],
+        headers: ['red', 'docente', 'fecha_inicio', 'act_destacadas'],
+        fields: [
+          { name: 'red', label: 'Red académica (FK 1)', type: 'select', required: true, valueType: 'number',
+            parent: 'red', valueKey: 'idr', displayFn: r => `${r.idr} - ${r.nombre}` },
+          { name: 'docente', label: 'Docente (FK 2)', type: 'select', required: true, valueType: 'number',
+            parent: 'docente', valueKey: 'cedula', displayFn: d => `${d.cedula} - ${d.nombres} ${d.apellidos}` },
+          { name: 'fecha_inicio', label: 'Fecha inicio', type: 'date', required: true },
+          { name: 'fecha_fin', label: 'Fecha fin (opcional)', type: 'date', required: false },
+          { name: 'act_destacadas', label: 'Actividades destacadas', type: 'textarea', required: true }
+        ]
+      },
+
+      /* ── GRUPO 4: Módulo de Seguridad (v3) ──────────────────────────── */
+      usuario: {
+        group: 'v3_sec', label: 'Usuario', endpoint: '/api/usuario',
+        key: 'id', keyEditableOnCreate: false, adminOnly: true,
+        headers: ['id', 'username', 'email', 'nombre_completo', 'roles'],
+        fields: [
+          { name: 'id', label: 'ID', type: 'number', readonly: true },
+          { name: 'username', label: 'Username', type: 'text', required: true, readonlyOnEdit: true },
+          { name: 'password', label: 'Contraseña', type: 'password', required: true },
+          { name: 'email', label: 'Email', type: 'email', required: true },
+          { name: 'nombre_completo', label: 'Nombre completo (opcional)', type: 'text', required: false },
+          { name: 'rol_id', label: 'Rol inicial (opcional)', type: 'select', required: false, createOnly: true, valueType: 'number',
+            parent: 'rol', valueKey: 'id', displayFn: r => r.nombre }
+        ]
+      },
+      rol: {
+        group: 'v3_sec', label: 'Rol del sistema', endpoint: '/api/rol',
+        key: 'id', keyEditableOnCreate: false, adminOnly: true,
+        headers: ['id', 'nombre', 'descripcion'],
+        fields: [
+          { name: 'id', label: 'ID', type: 'number', readonly: true },
+          { name: 'nombre', label: 'Nombre del rol', type: 'text', required: true },
+          { name: 'descripcion', label: 'Descripción (opcional)', type: 'textarea', required: false }
+        ]
+      }
     };
 
     let activeEntity = 'docente';
     let currentRows = [];
     let crudMode = 'create'; // 'create' | 'edit'
+    let editingRow = null;
+    const parentCache = {};
 
     function initCrud() {
+      if (!getStoredToken()) {
+        openLoginModal('La Consola de Gestión CRUD requiere inicio de sesión.', 'warn');
+        return;
+      }
       buildCrudNav();
       changeCrudEntity(activeEntity);
     }
@@ -1061,7 +1415,7 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'nav-button' + (key === activeEntity ? ' active' : '');
-          btn.innerHTML = `<span>${cfg.label}</span><span class="nav-badge">${cfg.compositeKey ? 'N:M' : 'PK'}</span>`;
+          btn.innerHTML = `<span>${cfg.label}</span><span class="nav-badge">${cfg.compositeKey ? 'N:M' : (cfg.adminOnly ? 'V3' : 'PK')}</span>`;
           btn.onclick = () => changeCrudEntity(key);
           group.appendChild(btn);
         });
@@ -1076,13 +1430,32 @@
       if (newBtn) newBtn.style.display = puedeEscribir ? 'inline-flex' : 'none';
     }
 
+    async function loadParentOptions(parentKey) {
+      if (parentCache[parentKey]) return parentCache[parentKey];
+      const parentCfg = CRUD_ENTITIES[parentKey];
+      if (!parentCfg) return [];
+      try {
+        const res = await authFetch(API_BASE + parentCfg.endpoint);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        parentCache[parentKey] = Array.isArray(data) ? data : (data.datos || data.items || []);
+        return parentCache[parentKey];
+      } catch (err) {
+        console.warn(`No se pudieron cargar opciones para ${parentKey}:`, err);
+        return null;
+      }
+    }
+
     async function changeCrudEntity(key) {
       activeEntity = key;
+      editingRow = null;
       const cfg = CRUD_ENTITIES[key];
       document.getElementById('currentEntityTitle').textContent = cfg.label;
       document.getElementById('currentEntitySubtitle').textContent = `Recurso REST: ${cfg.endpoint}`;
+      const fb = document.getElementById('crudFeedback');
+      if (fb) fb.innerHTML = '';
       buildCrudNav();
-      buildFormFields();
+      setMode('create');
       await fetchCrudRows();
     }
 
@@ -1091,10 +1464,13 @@
       try {
         const res = await authFetch(API_BASE + cfg.endpoint);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        currentRows = await res.json() || [];
+        const data = await res.json();
+        currentRows = Array.isArray(data) ? data : (data.datos || data.items || []);
         document.getElementById('kpiCount').textContent = `${currentRows.length} registros`;
         renderCrudTable();
       } catch (err) {
+        currentRows = [];
+        renderCrudTable();
         showGlobalMessage(`No fue posible cargar registros: ${err.message}`, 'error');
       }
     }
@@ -1103,56 +1479,167 @@
       const cfg = CRUD_ENTITIES[activeEntity];
       const thead = document.getElementById('tableHead');
       const tbody = document.getElementById('tableBody');
-      const fields = cfg.fields;
+      const cols = cfg.headers || cfg.fields.map(f => f.name);
 
-      thead.innerHTML = `<tr>${fields.map(f => `<th>${f}</th>`).join('')}<th>Acciones</th></tr>`;
+      thead.innerHTML = `<tr>${cols.map(f => `<th>${f.replace(/_/g, ' ')}</th>`).join('')}<th>Acciones</th></tr>`;
       if (!currentRows.length) {
-        tbody.innerHTML = `<tr><td colspan="${fields.length + 1}" style="text-align:center;padding:1rem;">Sin registros activos.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${cols.length + 1}" style="text-align:center;padding:1rem;">Sin registros activos.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = currentRows.map(r => `
+      tbody.innerHTML = currentRows.map((r, idx) => `
         <tr>
-          ${fields.map(f => `<td>${r[f] !== null && r[f] !== undefined ? r[f] : '-'}</td>`).join('')}
-          <td>
-            <button class="btn-brand-outline small" style="padding:2px 6px;font-size:10px;" onclick="editCrudRow('${r[cfg.key || fields[0]]}')">Ver</button>
-            ${activeEntity === 'usuario' && tieneRol('Administrador') ? `<button class="btn-brand-secondary small" style="padding:2px 6px;font-size:10px;" onclick="openRolesModal(${r.id}, '${r.username}')">Roles</button>` : ''}
+          ${cols.map(f => {
+            const val = r[f];
+            if (Array.isArray(val)) return `<td>${val.length ? val.join(', ') : '—'}</td>`;
+            return `<td>${val !== null && val !== undefined ? val : '—'}</td>`;
+          }).join('')}
+          <td style="white-space:nowrap;">
+            <button type="button" class="btn-brand-outline small" style="padding:2px 8px;font-size:11px;" onclick="editCrudRow(${idx})">Ver / Editar</button>
+            ${activeEntity === 'usuario' && tieneRol('Administrador') ? `<button type="button" class="btn-brand-secondary small" style="padding:2px 8px;font-size:11px;margin-left:4px;" onclick="openRolesModal(${r.id}, '${r.username}')">Roles</button>` : ''}
           </td>
         </tr>
       `).join('');
     }
 
-    function buildFormFields() {
+    function buildFormFields(prefillRow = null) {
       const cfg = CRUD_ENTITIES[activeEntity];
       const box = document.getElementById('formFields');
-      box.innerHTML = cfg.fields.map(f => `
-        <div class="form-group">
-          <label for="field_${f}">${f.toUpperCase()}</label>
-          <input type="${f.includes('password') ? 'password' : 'text'}" id="field_${f}" name="${f}" ${f === 'id' && !cfg.keyEditable ? 'placeholder="Auto generado"' : ''} />
-        </div>
-      `).join('');
+      box.innerHTML = '';
+
+      cfg.fields.forEach(field => {
+        if (field.createOnly && crudMode === 'edit') return;
+
+        const wrap = document.createElement('div');
+        wrap.className = 'form-group';
+
+        const lbl = document.createElement('label');
+        lbl.setAttribute('for', `field_${field.name}`);
+        lbl.textContent = field.label + (field.required ? ' *' : '');
+
+        let input;
+        if (field.type === 'textarea') {
+          input = document.createElement('textarea');
+        } else if (field.type === 'select') {
+          input = document.createElement('select');
+          const defOpt = document.createElement('option');
+          defOpt.value = '';
+          defOpt.textContent = field.required ? '-- Seleccionar --' : '-- Ninguno (opcional) --';
+          input.appendChild(defOpt);
+
+          if (field.options) {
+            field.options.forEach(opt => {
+              const o = document.createElement('option');
+              o.value = opt.value;
+              o.textContent = opt.label;
+              input.appendChild(o);
+            });
+          } else if (field.parent) {
+            const loadingOpt = document.createElement('option');
+            loadingOpt.disabled = true;
+            loadingOpt.textContent = `Cargando ${CRUD_ENTITIES[field.parent]?.label || field.parent}…`;
+            input.appendChild(loadingOpt);
+
+            loadParentOptions(field.parent).then(items => {
+              input.innerHTML = '';
+              input.appendChild(defOpt);
+              if (items === null) {
+                const e = document.createElement('option');
+                e.disabled = true;
+                e.textContent = '(Error al cargar opciones)';
+                input.appendChild(e);
+              } else if (!items.length) {
+                const e = document.createElement('option');
+                e.disabled = true;
+                e.textContent = '(Sin registros disponibles)';
+                input.appendChild(e);
+              } else {
+                items.forEach(item => {
+                  const o = document.createElement('option');
+                  const val = item[field.valueKey || CRUD_ENTITIES[field.parent].key];
+                  o.value = String(val);
+                  o.textContent = field.displayFn ? field.displayFn(item) : String(val);
+                  input.appendChild(o);
+                });
+              }
+              if (prefillRow && prefillRow[field.name] !== undefined && prefillRow[field.name] !== null) {
+                input.value = String(prefillRow[field.name]);
+              }
+            });
+          }
+        } else {
+          input = document.createElement('input');
+          input.type = field.type || 'text';
+          if (field.step) input.step = field.step;
+        }
+
+        input.id = `field_${field.name}`;
+        input.name = field.name;
+
+        const isAutoIdOnCreate = crudMode === 'create' && field.name === cfg.key && !cfg.keyEditableOnCreate;
+        const isLockedKeyOnEdit = crudMode === 'edit' && (field.name === cfg.key || field.readonlyOnEdit || (cfg.compositeKey && cfg.compositeKey.includes(field.name)));
+        const isReadonly = Boolean(field.readonly || isAutoIdOnCreate || isLockedKeyOnEdit);
+
+        input.required = Boolean(field.required) && !isAutoIdOnCreate;
+        if (field.type === 'password' && crudMode === 'edit') {
+          input.required = false;
+          input.placeholder = 'Dejar vacío para conservar actual';
+        }
+        if (isAutoIdOnCreate) input.placeholder = 'Auto generado';
+        if (isReadonly) {
+          if (input.tagName === 'SELECT') input.disabled = true;
+          else input.readOnly = true;
+        }
+
+        if (prefillRow && prefillRow[field.name] !== undefined && prefillRow[field.name] !== null && !field.parent) {
+          const val = String(prefillRow[field.name]);
+          input.value = field.type === 'date' ? val.slice(0, 10) : val;
+        }
+
+        wrap.append(lbl, input);
+        box.appendChild(wrap);
+      });
     }
 
-    function setMode(mode) {
+    function setMode(mode, prefillRow = null) {
       crudMode = mode;
-      document.getElementById('formTitle').textContent = mode === 'create' ? 'Crear registro' : 'Modificar registro';
-      document.getElementById('deleteBtn').style.display = (mode === 'edit' && tieneRol('Administrador')) ? 'inline-flex' : 'none';
-      if (mode === 'create') resetForm();
+      const cfg = CRUD_ENTITIES[activeEntity];
+      const isEdit = mode === 'edit';
+      document.getElementById('formTitle').textContent = isEdit
+        ? (cfg.compositeKey ? 'Ver relación N:M' : 'Modificar registro')
+        : 'Crear registro';
+      const badge = document.getElementById('crudModeBadge');
+      if (badge) badge.textContent = isEdit ? (cfg.compositeKey ? 'N:M' : 'PUT') : 'POST';
+
+      const saveBtn = document.getElementById('saveBtn');
+      if (saveBtn) saveBtn.style.display = (isEdit && cfg.compositeKey) ? 'none' : 'inline-flex';
+      document.getElementById('deleteBtn').style.display = (isEdit && tieneRol('Administrador')) ? 'inline-flex' : 'none';
+      if (!isEdit) editingRow = null;
+
+      buildFormFields(prefillRow);
     }
 
     function resetForm() {
-      document.getElementById('entityForm').reset();
+      setMode('create');
     }
 
-    function editCrudRow(keyVal) {
-      const cfg = CRUD_ENTITIES[activeEntity];
-      const row = currentRows.find(r => String(r[cfg.key || cfg.fields[0]]) === String(keyVal));
+    function editCrudRow(rowIndex) {
+      const row = currentRows[rowIndex];
       if (!row) return;
-      setMode('edit');
-      cfg.fields.forEach(f => {
-        const inp = document.getElementById(`field_${f}`);
-        if (inp) inp.value = row[f] || '';
-      });
+      editingRow = row;
+      setMode('edit', row);
+      document.getElementById('entityEditorCard')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function extractApiErrorMessage(errData, statusCode) {
+      if (!errData) return `Error HTTP ${statusCode}`;
+      if (errData.mensaje) return errData.mensaje;
+      if (errData.errors && typeof errData.errors === 'object') {
+        const msgs = Object.entries(errData.errors)
+          .flatMap(([k, v]) => Array.isArray(v) ? v.map(m => `${k}: ${m}`) : [`${k}: ${v}`]);
+        if (msgs.length) return msgs.join(' | ');
+      }
+      return errData.detail || errData.title || `Error HTTP ${statusCode}`;
     }
 
     async function handleFormSubmit(e) {
@@ -1161,30 +1648,56 @@
         showGlobalMessage('Acceso denegado: solo el Administrador puede modificar registros.', 'error');
         return;
       }
+
       const cfg = CRUD_ENTITIES[activeEntity];
+      const isEdit = crudMode === 'edit';
       const payload = {};
-      cfg.fields.forEach(f => {
-        const val = document.getElementById(`field_${f}`)?.value;
-        if (val !== undefined && val !== '') payload[f] = val;
+
+      cfg.fields.forEach(field => {
+        if (field.createOnly && isEdit) return;
+        if (!isEdit && field.name === cfg.key && !cfg.keyEditableOnCreate) return;
+        if (isEdit && (field.name === cfg.key || field.readonlyOnEdit)) return;
+        if (activeEntity === 'usuario' && isEdit && field.name === 'password') {
+          const pVal = document.getElementById(`field_${field.name}`)?.value;
+          if (!pVal) return;
+        }
+
+        const el = document.getElementById(`field_${field.name}`);
+        if (!el) return;
+        const raw = el.value;
+
+        if (raw === '' || raw === null || raw === undefined) {
+          payload[field.name] = field.required ? '' : null;
+        } else if (field.type === 'number' || field.valueType === 'number' || (field.parent && CRUD_ENTITIES[field.parent]?.fields.find(pf => pf.name === (field.valueKey || CRUD_ENTITIES[field.parent].key))?.type === 'number')) {
+          payload[field.name] = Number(raw);
+        } else {
+          payload[field.name] = raw.trim();
+        }
       });
 
       try {
-        const isEdit = crudMode === 'edit';
-        const keyVal = payload[cfg.key || cfg.fields[0]];
-        const url = isEdit ? `${API_BASE}${cfg.endpoint}/${keyVal}` : `${API_BASE}${cfg.endpoint}`;
-        const method = isEdit ? 'PUT' : 'POST';
+        let url = `${API_BASE}${cfg.endpoint}`;
+        let method = 'POST';
+
+        if (isEdit && !cfg.compositeKey) {
+          const keyVal = editingRow ? editingRow[cfg.key] : document.getElementById(`field_${cfg.key}`)?.value;
+          url = `${API_BASE}${cfg.endpoint}/${encodeURIComponent(keyVal)}`;
+          method = 'PUT';
+        }
 
         const res = await authFetch(url, {
           method,
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
+
         if (!res.ok) {
           const errData = await res.json().catch(() => null);
-          throw new Error(errData?.mensaje || `Error HTTP ${res.status}`);
+          throw new Error(extractApiErrorMessage(errData, res.status));
         }
-        showGlobalMessage(`Registro guardado exitosamente.`, 'success');
-        resetForm();
+
+        delete parentCache[activeEntity];
+        showGlobalMessage('Registro guardado exitosamente.', 'success');
         setMode('create');
         await fetchCrudRows();
       } catch (err) {
@@ -1195,14 +1708,25 @@
     async function handleDelete() {
       if (!confirm('¿Deseas realizar el borrado lógico de este registro?')) return;
       const cfg = CRUD_ENTITIES[activeEntity];
-      const keyVal = document.getElementById(`field_${cfg.key || cfg.fields[0]}`)?.value;
-      if (!keyVal) return;
+      let url = '';
+
+      if (cfg.compositeKey && editingRow) {
+        const [k1, k2] = cfg.compositeKey;
+        url = `${API_BASE}${cfg.endpoint}/${encodeURIComponent(editingRow[k1])}/${encodeURIComponent(editingRow[k2])}`;
+      } else {
+        const keyVal = editingRow ? editingRow[cfg.key] : document.getElementById(`field_${cfg.key || cfg.fields[0].name}`)?.value;
+        if (!keyVal) return;
+        url = `${API_BASE}${cfg.endpoint}/${encodeURIComponent(keyVal)}`;
+      }
 
       try {
-        const res = await authFetch(`${API_BASE}${cfg.endpoint}/${keyVal}`, { method: 'DELETE' });
-        if (!res.ok && res.status !== 204) throw new Error(`HTTP ${res.status}`);
+        const res = await authFetch(url, { method: 'DELETE' });
+        if (!res.ok && res.status !== 204) {
+          const errData = await res.json().catch(() => null);
+          throw new Error(extractApiErrorMessage(errData, res.status));
+        }
+        delete parentCache[activeEntity];
         showGlobalMessage('Registro eliminado correctamente.', 'warn');
-        resetForm();
         setMode('create');
         await fetchCrudRows();
       } catch (err) {
